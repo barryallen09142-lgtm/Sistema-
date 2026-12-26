@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
-  <link rel="manifest" href="./manifest.json?v=2" />
+  <link rel="manifest" href="./manifest.json?v=3" />
   <title>Sistema</title>
   <style>
     :root {
@@ -45,6 +45,9 @@
     .sel-bar { position: sticky; top: 0; z-index: 35; height: 56px; padding: 0 10px; display: none; align-items: center; justify-content: space-between; background: var(--surface); border-bottom: 1px solid var(--border); }
     .sel-bar.open { display: flex; }
 
+    .trash-banner { display: none; align-items: center; justify-content: space-between; margin: 8px 12px 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 0.84rem; }
+    .trash-banner.open { display: flex; }
+
     .chips-wrap { display: flex; align-items: center; gap: 6px; padding: 8px 12px 6px; }
     .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; }
     .chips::-webkit-scrollbar { display: none; }
@@ -59,9 +62,13 @@
     .notes.list { display: flex; flex-direction: column; gap: 8px; }
     .note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; }
     .note-card.selected { outline: 2px solid var(--accent); }
-    .note-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
-    .note-snip { font-size: 0.8rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-    .note-img { width: 100%; max-height: 110px; object-fit: cover; border-radius: 8px; margin-bottom: 6px; }
+    .note-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; word-break: break-word; }
+    .note-snip { font-size: 0.8rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+    .note-img { width: 100%; max-height: 115px; object-fit: cover; border-radius: 8px; margin-bottom: 6px; }
+    .note-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .badge { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
+    .badge.rem { background: rgba(245, 158, 11, 0.2); color: #b45309; }
+    body.dark .badge.rem { color: #fbbf24; }
     .note-meta { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-top: 8px; }
 
     .empty { display: flex; flex-direction: column; align-items: center; padding: 54px 16px; gap: 18px; text-align: center; }
@@ -71,9 +78,9 @@
     .fab { position: fixed; right: 20px; bottom: 24px; z-index: 28; width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--ink); color: var(--bg); font-size: 2rem; display: grid; place-items: center; box-shadow: var(--shadow); cursor: pointer; }
     body.dark .fab { background: var(--accent); color: #09090b; }
 
-    .popover { position: fixed; top: 52px; right: 10px; z-index: 60; width: 224px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); display: none; overflow: hidden; }
+    .popover { position: fixed; top: 52px; right: 10px; z-index: 60; width: 232px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); display: none; overflow: hidden; }
     .popover.open { display: block; }
-    .popover button { width: 100%; display: flex; gap: 12px; padding: 13px 16px; border: none; background: transparent; text-align: left; font-size: 0.92rem; cursor: pointer; }
+    .popover button { width: 100%; display: flex; gap: 12px; padding: 12px 16px; border: none; background: transparent; text-align: left; font-size: 0.92rem; cursor: pointer; }
     .popover button:hover { background: var(--surface-2); }
 
     .backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.48); display: none; }
@@ -105,12 +112,13 @@
     .editor { position: fixed; inset: 0; z-index: 90; background: var(--editor-bg); display: none; flex-direction: column; }
     .editor.open { display: flex; }
     .ed-top { display: flex; justify-content: space-between; align-items: center; padding: 8px; }
-    .ed-meta { display: flex; justify-content: space-between; padding: 4px 16px 8px; font-size: 0.84rem; color: var(--muted); }
+    .ed-meta { display: flex; justify-content: space-between; align-items: center; padding: 4px 16px 8px; font-size: 0.82rem; color: var(--muted); }
     .ed-meta select { border: none; background: transparent; font-weight: 700; outline: none; }
-    .ed-body { flex: 1; overflow-y: auto; padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 10px; }
+    .ed-body { flex: 1; overflow-y: auto; padding: 4px 16px 18px; display: flex; flex-direction: column; gap: 10px; }
     .ed-title { border: none; background: transparent; font-size: 1.35rem; font-weight: 800; outline: none; width: 100%; }
-    .ed-rich { min-height: 140px; outline: none; font-size: 1rem; line-height: 1.55; }
+    .ed-rich { min-height: 150px; outline: none; font-size: 1rem; line-height: 1.55; }
     .ed-rich:empty::before { content: attr(data-ph); color: var(--muted); }
+    .ed-stats { padding: 4px 16px; font-size: 0.72rem; color: var(--muted); border-top: 1px solid var(--border); display: flex; justify-content: space-between; }
     .chk-row { display: flex; align-items: center; gap: 8px; }
     .chk-row input[type="text"] { flex: 1; border: none; border-bottom: 1px dashed var(--border); background: transparent; padding: 4px; outline: none; }
     .chk-row.done input[type="text"] { text-decoration: line-through; opacity: 0.55; }
@@ -126,12 +134,14 @@
     .draw-wrap.open { display: block; }
     .draw-wrap canvas { width: 100%; height: 210px; display: block; touch-action: none; }
     .draw-bg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-    .bg-opt { border: 2px solid var(--border); border-radius: 10px; padding: 14px 8px; text-align: center; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .bg-opt { border: 2px solid var(--border); border-radius: 10px; padding: 12px 6px; text-align: center; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .bg-opt.active { border-color: var(--accent); }
 
-    .ed-bar { display: flex; justify-content: space-around; padding: 8px 6px; background: var(--surface); border-top: 1px solid var(--border); }
+    .ed-bar { display: flex; justify-content: space-around; padding: 8px 4px; background: var(--surface); border-top: 1px solid var(--border); }
     .ed-panel { display: none; padding: 10px 14px; background: var(--surface); border-top: 1px solid var(--border); gap: 8px; flex-direction: column; }
     .ed-panel.open { display: flex; }
+    .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .swatch { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border); cursor: pointer; }
     .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; font-size: 1.3rem; text-align: center; max-height: 150px; overflow-y: auto; }
 
@@ -150,10 +160,10 @@
   <header class="appbar" id="appbar">
     <div class="appbar-left">
       <button class="icon-btn" id="btnMenu">☰</button>
-      <span class="title-txt">Sistema</span>
+      <span class="title-txt" id="topTitle">Sistema</span>
     </div>
     <div class="appbar-right">
-      <button class="pill" id="btnLocal">LOCAL</button>
+      <button class="pill" id="btnLocal">V3</button>
       <button class="icon-btn" id="btnSearch">🔍</button>
       <button class="icon-btn" id="btnCal">📅</button>
       <button class="icon-btn" id="btnMore">⋮</button>
@@ -176,7 +186,7 @@
     <button id="opView"><span>▤</span><span id="opViewTxt">Visão de lista</span></button>
     <button id="opSelect"><span>☑</span><span>Selecionar</span></button>
     <button id="opSort"><span>⇅</span><span>Ordenar</span></button>
-    <button id="opSync"><span>↻</span><span>Sincronizar</span></button>
+    <button id="opSync"><span>↻</span><span>Recarregar / limpar cache</span></button>
     <button id="opImport"><span>⤓</span><span>Importar (.json)</span></button>
   </div>
   <input type="file" id="jsonInput" accept="application/json,.json" hidden />
@@ -184,7 +194,7 @@
   <div class="backdrop" id="backdrop"></div>
   <aside class="drawer" id="drawer">
     <div class="brand">Siste<span>ma</span></div>
-    <div class="pro-card"><span>Caderno Pessoal</span><span style="background:#09090b;color:#f59e0b;padding:4px 10px;border-radius:999px;font-size:0.74rem;">V2</span></div>
+    <div class="pro-card"><span>Caderno Pessoal</span><span style="background:#09090b;color:#f59e0b;padding:4px 10px;border-radius:999px;font-size:0.74rem;">V3</span></div>
     <div class="d-group">
       <button class="d-item active" id="dAllToggle"><span>▭ Todas as notas <small id="cntAll">(0)</small></span><span>▾</span></button>
       <div id="dCatSub"></div>
@@ -205,6 +215,10 @@
   </aside>
 
   <main class="view active" id="viewNotes">
+    <div class="trash-banner" id="trashBanner">
+      <span>Itens na lixeira</span>
+      <button class="mini" id="btnEmptyTrash" style="color:var(--danger);">Esvaziar lixeira</button>
+    </div>
     <div class="chips-wrap">
       <div class="chips" id="chips"></div>
       <button class="icon-btn" id="btnCatMgr" title="Gerenciar Categoria">⊞</button>
@@ -279,10 +293,12 @@
       <div id="chkBox" style="display:flex;flex-direction:column;gap:6px;"></div>
       <div class="draw-wrap" id="drawWrap">
         <canvas id="drawCanvas" width="600" height="210"></canvas>
-        <div style="display:flex;gap:6px;padding:6px;background:#f4f4f5;flex-wrap:wrap;">
+        <div style="display:flex;gap:6px;padding:6px;background:#f4f4f5;flex-wrap:wrap;align-items:center;">
           <button type="button" class="mini" onclick="setPen('#09090b',3)">Preto</button>
-          <button type="button" class="mini" onclick="setPen('#f59e0b',7)">Marcador</button>
+          <button type="button" class="mini" onclick="setPen('#f59e0b',7)">Âmbar</button>
+          <button type="button" class="mini" onclick="setPen('#dc2626',4)">Vermelho</button>
           <button type="button" class="mini" onclick="setPen('#ffffff',18)">Borracha</button>
+          <input type="range" min="1" max="20" value="3" style="width:70px;" oninput="setPenWidth(this.value)" />
           <button type="button" class="mini" id="btnDrawBg">Fundo</button>
           <button type="button" class="mini" onclick="clearDraw()" style="margin-left:auto;">Limpar</button>
         </div>
@@ -298,12 +314,30 @@
       <img id="edImg" style="display:none;max-width:100%;border-radius:10px;" />
     </div>
 
+    <div class="ed-stats">
+      <span id="edWordCount">0 palavras · 0 caracteres</span>
+      <span id="edStatus"></span>
+    </div>
+
     <div class="ed-panel" id="panelFont">
-      <div style="display:flex;gap:6px;">
+      <div class="row-wrap">
         <button type="button" class="mini" onclick="document.execCommand('bold')"><strong>B</strong></button>
         <button type="button" class="mini" onclick="document.execCommand('italic')"><em>I</em></button>
         <button type="button" class="mini" onclick="document.execCommand('underline')"><u>U</u></button>
         <button type="button" class="mini" onclick="document.execCommand('strikeThrough')"><s>S</s></button>
+        <button type="button" class="mini" onclick="document.execCommand('justifyLeft')">≡</button>
+        <button type="button" class="mini" onclick="document.execCommand('justifyCenter')">☰</button>
+      </div>
+      <div class="row-wrap">
+        <span style="font-size:0.74rem;color:var(--muted);">Cor:</span>
+        <div class="swatch" style="background:#09090b;" onclick="document.execCommand('foreColor',false,'#09090b')"></div>
+        <div class="swatch" style="background:#d97706;" onclick="document.execCommand('foreColor',false,'#d97706')"></div>
+        <div class="swatch" style="background:#dc2626;" onclick="document.execCommand('foreColor',false,'#dc2626')"></div>
+        <div class="swatch" style="background:#16a34a;" onclick="document.execCommand('foreColor',false,'#16a34a')"></div>
+        <span style="font-size:0.74rem;color:var(--muted);margin-left:8px;">Realce:</span>
+        <div class="swatch" style="background:#fef08a;" onclick="document.execCommand('hiliteColor',false,'#fef08a')"></div>
+        <div class="swatch" style="background:#fed7aa;" onclick="document.execCommand('hiliteColor',false,'#fed7aa')"></div>
+        <div class="swatch" style="background:#e4e4e7;" onclick="document.execCommand('hiliteColor',false,'#e4e4e7')"></div>
       </div>
       <div class="font-grid">
         <button type="button" class="mini" style="font-family:Georgia,serif;" onclick="setFont('Georgia,serif')">Clássica</button>
@@ -346,6 +380,7 @@
     <button class="ed-menu-item" id="mExport"><span>⤓</span><span>Exportar (.txt)</span></button>
     <button class="ed-menu-item" id="mFav"><span>☆</span><span>Favoritos</span></button>
     <button class="ed-menu-item" id="mArc"><span>⤓</span><span>Arquivar</span></button>
+    <button class="ed-menu-item" id="mRestore" style="display:none;"><span>↺</span><span>Restaurar nota</span></button>
     <button class="ed-menu-item danger" id="mDel"><span>🗑</span><span>Excluir</span></button>
   </div>
 
@@ -373,7 +408,7 @@
     let mr = null, chunks = [], recSec = 0, recInt = null;
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(db));
-    const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2000); };
+    const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200); };
     const applyTheme = () => { document.body.classList.toggle("dark", !!db.dark); $("themeLbl").textContent = db.dark ? "On" : "Off"; };
 
     function renderDrawerCats() {
@@ -412,6 +447,9 @@
 
     function render() {
       applyTheme(); updateCounts();
+      const titles = { all: "Sistema", reminder: "Lembretes", favorite: "Favoritos", archived: "Arquivadas", trash: "Lixeira" };
+      $("topTitle").textContent = activeTag ? `#${activeTag}` : (titles[navFilter] || "Sistema");
+      $("trashBanner").classList.toggle("open", navFilter === "trash");
       $("selBar").classList.toggle("open", selectMode);
       $("appbar").style.display = selectMode ? "none" : "flex";
       $("selCount").textContent = `${selectedIds.size} selecionadas`;
@@ -426,16 +464,24 @@
       $("notesList").className = `notes ${db.viewMode}`;
       if (!list.length) {
         $("notesList").className = "notes list";
-        $("notesList").innerHTML = `<div class="empty"><svg width="160" height="140" viewBox="0 0 180 160" fill="none"><line x1="20" y1="142" x2="160" y2="142" stroke="#18181b" stroke-width="2"/><rect x="28" y="34" width="38" height="48" rx="6" fill="#fff" stroke="#18181b" stroke-width="2"/><circle cx="106" cy="46" r="16" fill="#18181b"/><path d="M72 142c0-26 14-44 34-44s34 18 34 44" fill="#fff" stroke="#18181b" stroke-width="2.2"/><path d="M104 112l34-24 6 8-34 24-10 3 4-11z" fill="#f59e0b" stroke="#18181b" stroke-width="1.5"/></svg><div class="bubble">Toque para adicionar sua primeira nota</div></div>`;
+        $("notesList").innerHTML = `<div class="empty"><svg width="160" height="140" viewBox="0 0 180 160" fill="none"><line x1="20" y1="142" x2="160" y2="142" stroke="#18181b" stroke-width="2"/><rect x="28" y="34" width="38" height="48" rx="6" fill="#fff" stroke="#18181b" stroke-width="2"/><circle cx="106" cy="46" r="16" fill="#18181b"/><path d="M72 142c0-26 14-44 34-44s34 18 34 44" fill="#fff" stroke="#18181b" stroke-width="2.2"/><path d="M104 112l34-24 6 8-34 24-10 3 4-11z" fill="#f59e0b" stroke="#18181b" stroke-width="1.5"/></svg><div class="bubble">${navFilter === "trash" ? "Lixeira vazia" : "Toque para adicionar sua primeira nota"}</div></div>`;
         return;
       }
-      $("notesList").innerHTML = list.map(n => `
-        <article class="note-card ${selectedIds.has(n.id) ? "selected" : ""}" style="${n.bg ? `background:${n.bg};color:#09090b;` : ""}" data-id="${n.id}">
-          ${n.image ? `<img class="note-img" src="${n.image}" alt="" />` : ""}
-          <div class="note-title">${n.pinned ? "📌 " : ""}${n.locked ? "🔒 " : ""}${esc(n.title || "Sem título")}</div>
-          <div class="note-snip">${n.locked ? "Nota bloqueada" : esc(strip(n.body) || (n.audio ? "🎙 Áudio" : ""))}</div>
-          <div class="note-meta"><span>${esc(n.category || "Sem categoria")}</span><span>${esc(n.dateLabel || "")}</span></div>
-        </article>`).join("");
+      $("notesList").innerHTML = list.map(n => {
+        const badges = [];
+        if (n.reminder) badges.push(`<span class="badge rem">⏰ ${esc(n.reminder)}</span>`);
+        if (n.audio) badges.push(`<span class="badge">🎙 Áudio</span>`);
+        if (n.checks?.length) badges.push(`<span class="badge">☑ ${n.checks.filter(x => x.done).length}/${n.checks.length}</span>`);
+        if (n.tags?.length) badges.push(...n.tags.slice(0, 2).map(t => `<span class="badge">#${esc(t)}</span>`));
+        return `
+          <article class="note-card ${selectedIds.has(n.id) ? "selected" : ""}" style="${n.bg ? `background:${n.bg};color:#09090b;` : ""}" data-id="${n.id}">
+            ${n.image ? `<img class="note-img" src="${n.image}" alt="" />` : ""}
+            <div class="note-title">${n.pinned ? "📌 " : ""}${n.favorite ? "★ " : ""}${n.locked ? "🔒 " : ""}${esc(n.title || "Sem título")}</div>
+            <div class="note-snip">${n.locked ? "Nota bloqueada" : esc(strip(n.body) || "")}</div>
+            ${badges.length ? `<div class="note-badges">${badges.join("")}</div>` : ""}
+            <div class="note-meta"><span>${esc(n.category || "Sem categoria")}</span><span>${esc(n.dateLabel || "")}</span></div>
+          </article>`;
+      }).join("");
       $("notesList").querySelectorAll(".note-card").forEach(el => el.onclick = () => {
         const id = el.dataset.id;
         if (selectMode) { selectedIds.has(id) ? selectedIds.delete(id) : selectedIds.add(id); render(); return; }
@@ -445,6 +491,12 @@
         openEditor(n);
       });
     }
+
+    $("btnEmptyTrash").onclick = () => {
+      if (!confirm("Esvaziar permanentemente a lixeira?")) return;
+      db.notes = db.notes.filter(n => !n.trashed);
+      save(); render(); toast("Lixeira esvaziada");
+    };
 
     const openDrawer = () => { $("backdrop").classList.add("open"); $("drawer").classList.add("open"); };
     const closeDrawer = () => { $("backdrop").classList.remove("open"); $("drawer").classList.remove("open"); };
@@ -456,7 +508,7 @@
       closeDrawer(); showView("viewNotes"); render();
     });
     $("dTheme").onclick = () => { db.dark = !db.dark; save(); applyTheme(); };
-    $("dBackup").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" })); a.download = `sistema-v2-${todayISO()}.json`; a.click(); };
+    $("dBackup").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" })); a.download = `sistema-v3-${todayISO()}.json`; a.click(); };
 
     function openCatMgr() {
       $("catRows").innerHTML = db.categories.map((c, i) => `
@@ -485,7 +537,10 @@
     $("opView").onclick = () => { db.viewMode = db.viewMode === "grid" ? "list" : "grid"; save(); render(); };
     $("opSelect").onclick = () => { selectMode = true; selectedIds.clear(); render(); };
     $("opSort").onclick = () => { db.sortBy = db.sortBy === "updated" ? "title" : "updated"; save(); render(); toast("Ordenado"); };
-    $("opSync").onclick = () => toast("Sincronizado localmente");
+    $("opSync").onclick = async () => {
+      if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+      location.reload();
+    };
     $("opImport").onclick = () => $("jsonInput").click();
     $("jsonInput").onchange = async e => { const f = e.target.files?.[0]; if (!f) return; try { const p = JSON.parse(await f.text()); if (Array.isArray(p.notes)) { db = { ...db, ...p }; save(); render(); toast("Importado"); } } catch { toast("JSON inválido"); } e.target.value = ""; };
 
@@ -522,7 +577,8 @@
 
     const canvas = $("drawCanvas"), ctx = canvas.getContext("2d");
     let pen = "#09090b", penW = 3, isDraw = false;
-    window.setPen = (c, w) => { pen = c; penW = w; };
+    window.setPen = (c, w) => { pen = c; penW = Number(w) || penW; };
+    window.setPenWidth = w => { penW = Number(w) || 3; };
     function paintDrawBg() {
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.strokeStyle = "#e4e4e7"; ctx.lineWidth = 1;
@@ -546,6 +602,14 @@
     $("emojiGrid").innerHTML = EMOJIS.map(e => `<button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="document.execCommand('insertText',false,'${e}')">${e}</button>`).join("");
     window.setFont = f => $("edBody").style.fontFamily = f;
 
+    function updateStats() {
+      const txt = strip($("edBody").innerHTML);
+      const words = txt ? txt.split(/\s+/).length : 0;
+      $("edWordCount").textContent = `${words} palavras · ${txt.length} caracteres`;
+      $("edStatus").textContent = editing?.reminder ? `⏰ ${editing.reminder}` : "";
+    }
+    $("edBody").addEventListener("input", updateStats);
+
     function openEditor(note, isoOverride) {
       editing = note ? { ...note } : { isoDate: isoOverride || selISO };
       $("edCat").innerHTML = ["Sem categoria", ...db.categories.filter(c => !c.hidden).map(c => c.name)].map(c => `<option ${c === (note?.category || "Sem categoria") ? "selected" : ""}>${esc(c)}</option>`).join("");
@@ -561,9 +625,10 @@
       $("edImg").src = imgData; $("edImg").style.display = imgData ? "block" : "none";
       $("audioCard").classList.toggle("open", !!audioData); $("audioPlayer").src = audioData;
       $("drawWrap").classList.toggle("open", !!drawingData);
+      $("mRestore").style.display = editing?.trashed ? "flex" : "none";
       paintDrawBg();
       if (drawingData) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0); img.src = drawingData; }
-      renderChecks(); $("panelFont").classList.remove("open"); $("panelEmoji").classList.remove("open"); $("editor").classList.add("open");
+      renderChecks(); updateStats(); $("panelFont").classList.remove("open"); $("panelEmoji").classList.remove("open"); $("editor").classList.add("open");
     }
     function renderChecks() {
       $("chkBox").innerHTML = checks.map((c, i) => `<div class="chk-row ${c.done?"done":""}"><input type="checkbox" ${c.done?"checked":""} onchange="checks[${i}].done=this.checked;renderChecks()"/><input type="text" value="${esc(c.text)}" oninput="checks[${i}].text=this.value" placeholder="Item"/><button class="mini" onclick="checks.splice(${i},1);renderChecks()">✕</button></div>`).join("");
@@ -600,7 +665,7 @@
     $("tbDraw").onclick = () => $("drawWrap").classList.toggle("open");
     $("tbImg").onclick = () => $("imgInput").click();
     $("imgInput").onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { imgData = r.result; $("edImg").src = imgData; $("edImg").style.display = "block"; }; r.readAsDataURL(f); };
-    $("tbBg").onclick = () => { const p = ["", "#fbf3d5", "#e0f2fe", "#dcfce7", "#fce7f3", "#f4f4f5"]; bgVal = p[(p.indexOf(bgVal) + 1) % p.length]; $("editor").style.background = bgVal || "var(--editor-bg)"; };
+    $("tbBg").onclick = () => { const p = ["", "#fbf3d5", "#f4f4f5", "#fef3c7", "#e7e5e4"]; bgVal = p[(p.indexOf(bgVal) + 1) % p.length]; $("editor").style.background = bgVal || "var(--editor-bg)"; };
     $("tbList").onclick = () => document.execCommand("insertUnorderedList");
 
     $("tbMic").onclick = async () => {
@@ -626,19 +691,19 @@
     $("audioDel").onclick = () => { audioData = ""; $("audioPlayer").src = ""; $("audioCard").classList.remove("open"); };
 
     $("qPin").onclick = () => { editing.pinned = !editing.pinned; toast(editing.pinned ? "Fixada" : "Desafixada"); };
-    $("qRem").onclick = () => { editing.reminder = prompt("Lembrete:") || ""; toast("Lembrete salvo"); };
+    $("qRem").onclick = () => { editing.reminder = prompt("Lembrete (ex: Hoje 18:00):", editing.reminder || "") || ""; updateStats(); toast("Lembrete salvo"); };
     $("qLock").onclick = () => { const p = prompt("Senha (vazio remove):"); if (p !== null) { editing.pin = p.trim(); editing.locked = !!editing.pin; toast(editing.locked ? "Bloqueada" : "Liberada"); } };
     $("mRead").onclick = () => { const ro = $("edBody").contentEditable === "false"; $("edBody").contentEditable = ro ? "true" : "false"; toast(ro ? "Edição" : "Leitura"); };
     $("mTag").onclick = () => { const t = prompt("Etiquetas (vírgula):", tagsVal.join(", ")); if (t !== null) tagsVal = t.split(",").map(s => s.trim()).filter(Boolean); };
     $("mExport").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([`${$("edTitle").value}\n\n${strip($("edBody").innerHTML)}`], { type: "text/plain" })); a.download = "nota.txt"; a.click(); };
     $("mFav").onclick = () => { editing.favorite = !editing.favorite; toast("Favorito atualizado"); };
     $("mArc").onclick = () => { commitNote({ archived: true }); $("editor").classList.remove("open"); render(); };
+    $("mRestore").onclick = () => { commitNote({ trashed: false, archived: false }); $("editor").classList.remove("open"); render(); toast("Nota restaurada"); };
     $("mDel").onclick = () => { commitNote({ trashed: true }); $("editor").classList.remove("open"); render(); };
-    $("btnLocal").onclick = () => toast("Projeto novo v2 · offline");
+    $("btnLocal").onclick = () => toast("Sistema v3 · autocontido");
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=2").catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=3").catch(() => {}));
     render();
   </script>
 </body>
 </html>
-
