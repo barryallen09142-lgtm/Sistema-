@@ -1,1 +1,644 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="manifest" href="./manifest.json?v=2" />
+  <title>Sistema</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-2: #f1efe9;
+      --ink: #09090b;
+      --muted: #71717a;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --editor-bg: #fbf3d5;
+      --border: rgba(9, 9, 11, 0.12);
+      --danger: #dc2626;
+      --ok: #16a34a;
+      --shadow: 0 12px 30px rgba(9, 9, 11, 0.16);
+    }
+    body.dark {
+      --bg: #09090b;
+      --surface: #141418;
+      --surface-2: #1f1f26;
+      --ink: #f4f4f5;
+      --muted: #a1a1aa;
+      --editor-bg: #1c1917;
+      --border: rgba(255, 255, 255, 0.12);
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+    button, input, select { font-family: inherit; color: inherit; }
+
+    .appbar { position: sticky; top: 0; z-index: 30; height: 56px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .appbar-left, .appbar-right { display: flex; align-items: center; gap: 2px; }
+    .icon-btn { width: 40px; height: 40px; border: none; background: transparent; border-radius: 50%; display: grid; place-items: center; font-size: 1.18rem; cursor: pointer; }
+    .icon-btn:active { background: var(--surface-2); }
+    .title-txt { font-weight: 800; font-size: 1.05rem; margin-left: 4px; }
+    .pill { background: var(--accent); color: #09090b; border: none; border-radius: 999px; padding: 4px 9px; font-size: 0.72rem; font-weight: 900; margin-right: 4px; cursor: pointer; }
+
+    .sel-bar { position: sticky; top: 0; z-index: 35; height: 56px; padding: 0 10px; display: none; align-items: center; justify-content: space-between; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .sel-bar.open { display: flex; }
+
+    .chips-wrap { display: flex; align-items: center; gap: 6px; padding: 8px 12px 6px; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: 0 0 auto; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .chip.active { background: var(--ink); color: var(--bg); border-color: transparent; }
+    body.dark .chip.active { background: var(--accent); color: #09090b; }
+
+    .view { display: none; padding: 8px 12px 104px; min-height: calc(100vh - 56px); }
+    .view.active { display: block; }
+
+    .notes.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: start; }
+    .notes.list { display: flex; flex-direction: column; gap: 8px; }
+    .note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; }
+    .note-card.selected { outline: 2px solid var(--accent); }
+    .note-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
+    .note-snip { font-size: 0.8rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .note-img { width: 100%; max-height: 110px; object-fit: cover; border-radius: 8px; margin-bottom: 6px; }
+    .note-meta { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-top: 8px; }
+
+    .empty { display: flex; flex-direction: column; align-items: center; padding: 54px 16px; gap: 18px; text-align: center; }
+    .bubble { position: relative; background: #18181b; color: #fafafa; padding: 13px 18px; border-radius: 16px; font-weight: 700; max-width: 270px; box-shadow: var(--shadow); }
+    .bubble::after { content: ""; position: absolute; right: 22px; bottom: -9px; border-width: 9px 8px 0; border-style: solid; border-color: #18181b transparent transparent; }
+
+    .fab { position: fixed; right: 20px; bottom: 24px; z-index: 28; width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--ink); color: var(--bg); font-size: 2rem; display: grid; place-items: center; box-shadow: var(--shadow); cursor: pointer; }
+    body.dark .fab { background: var(--accent); color: #09090b; }
+
+    .popover { position: fixed; top: 52px; right: 10px; z-index: 60; width: 224px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); display: none; overflow: hidden; }
+    .popover.open { display: block; }
+    .popover button { width: 100%; display: flex; gap: 12px; padding: 13px 16px; border: none; background: transparent; text-align: left; font-size: 0.92rem; cursor: pointer; }
+    .popover button:hover { background: var(--surface-2); }
+
+    .backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.48); display: none; }
+    .backdrop.open { display: block; }
+    .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 82vw; max-width: 320px; z-index: 75; background: var(--surface); overflow-y: auto; transform: translateX(-100%); transition: transform 0.2s; padding: 16px 14px 32px; }
+    .drawer.open { transform: translateX(0); }
+    .brand { font-size: 1.45rem; font-weight: 900; margin-bottom: 10px; }
+    .brand span { color: var(--accent); }
+    .pro-card { background: linear-gradient(110deg, var(--accent-dark), var(--accent)); color: #09090b; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin-bottom: 10px; }
+    .d-group { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 4px; margin-bottom: 10px; }
+    .d-item { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 12px; border: none; background: transparent; border-radius: 10px; font-size: 0.92rem; cursor: pointer; }
+    .d-item.active { background: var(--surface-2); font-weight: 800; }
+    .d-sub { padding-left: 28px; font-size: 0.86rem; color: var(--muted); }
+
+    .modal { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,0.55); display: none; align-items: flex-end; }
+    .modal.open { display: flex; }
+    .sheet { width: 100%; max-height: 85vh; overflow-y: auto; background: var(--surface); border-radius: 22px 22px 0 0; padding: 16px; }
+    .cat-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 8px; }
+    .mini { padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+
+    .cal-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 4px 12px; }
+    .cal-dow, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-dow div { font-size: 0.75rem; font-weight: 700; color: var(--muted); padding: 6px 0; }
+    .cal-day { height: 42px; border: none; background: transparent; border-radius: 50%; font-size: 0.95rem; font-weight: 600; cursor: pointer; position: relative; }
+    .cal-day.selected { background: var(--ink); color: var(--bg); font-weight: 800; }
+    body.dark .cal-day.selected { background: var(--accent); color: #09090b; }
+    .cal-day.has-note::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); }
+
+    .editor { position: fixed; inset: 0; z-index: 90; background: var(--editor-bg); display: none; flex-direction: column; }
+    .editor.open { display: flex; }
+    .ed-top { display: flex; justify-content: space-between; align-items: center; padding: 8px; }
+    .ed-meta { display: flex; justify-content: space-between; padding: 4px 16px 8px; font-size: 0.84rem; color: var(--muted); }
+    .ed-meta select { border: none; background: transparent; font-weight: 700; outline: none; }
+    .ed-body { flex: 1; overflow-y: auto; padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 10px; }
+    .ed-title { border: none; background: transparent; font-size: 1.35rem; font-weight: 800; outline: none; width: 100%; }
+    .ed-rich { min-height: 140px; outline: none; font-size: 1rem; line-height: 1.55; }
+    .ed-rich:empty::before { content: attr(data-ph); color: var(--muted); }
+    .chk-row { display: flex; align-items: center; gap: 8px; }
+    .chk-row input[type="text"] { flex: 1; border: none; border-bottom: 1px dashed var(--border); background: transparent; padding: 4px; outline: none; }
+    .chk-row.done input[type="text"] { text-decoration: line-through; opacity: 0.55; }
+
+    .audio-card { display: none; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
+    .audio-card.open { display: flex; }
+    .audio-card audio { flex: 1; height: 34px; }
+
+    .float-rec { position: fixed; right: 16px; bottom: 82px; z-index: 98; display: none; align-items: center; gap: 8px; background: #18181b; color: #fff; padding: 8px 12px; border-radius: 999px; box-shadow: var(--shadow); font-size: 0.82rem; font-weight: 700; }
+    .float-rec.open { display: flex; }
+
+    .draw-wrap { display: none; background: #fff; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+    .draw-wrap.open { display: block; }
+    .draw-wrap canvas { width: 100%; height: 210px; display: block; touch-action: none; }
+    .draw-bg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .bg-opt { border: 2px solid var(--border); border-radius: 10px; padding: 14px 8px; text-align: center; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .bg-opt.active { border-color: var(--accent); }
+
+    .ed-bar { display: flex; justify-content: space-around; padding: 8px 6px; background: var(--surface); border-top: 1px solid var(--border); }
+    .ed-panel { display: none; padding: 10px 14px; background: var(--surface); border-top: 1px solid var(--border); gap: 8px; flex-direction: column; }
+    .ed-panel.open { display: flex; }
+    .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; font-size: 1.3rem; text-align: center; max-height: 150px; overflow-y: auto; }
+
+    .ed-menu { position: fixed; top: 50px; right: 10px; z-index: 105; width: 256px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); display: none; overflow: hidden; }
+    .ed-menu.open { display: block; }
+    .ed-quick { display: grid; grid-template-columns: repeat(3, 1fr); padding: 10px 6px; border-bottom: 1px solid var(--border); font-size: 0.76rem; }
+    .ed-quick button { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    .ed-menu-item { width: 100%; display: flex; gap: 12px; padding: 11px 16px; border: none; background: transparent; text-align: left; font-size: 0.9rem; cursor: pointer; }
+    .ed-menu-item.danger { color: var(--danger); }
+
+    .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 140; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="appbar" id="appbar">
+    <div class="appbar-left">
+      <button class="icon-btn" id="btnMenu">☰</button>
+      <span class="title-txt">Sistema</span>
+    </div>
+    <div class="appbar-right">
+      <button class="pill" id="btnLocal">LOCAL</button>
+      <button class="icon-btn" id="btnSearch">🔍</button>
+      <button class="icon-btn" id="btnCal">📅</button>
+      <button class="icon-btn" id="btnMore">⋮</button>
+    </div>
+  </header>
+
+  <header class="sel-bar" id="selBar">
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button class="icon-btn" id="selClose">✕</button>
+      <strong id="selCount">0 selecionadas</strong>
+    </div>
+    <div style="display:flex;gap:4px;">
+      <button class="icon-btn" id="selMove" title="Mover">📁</button>
+      <button class="icon-btn" id="selArchive" title="Arquivar">⤓</button>
+      <button class="icon-btn" id="selTrash" title="Excluir">🗑</button>
+    </div>
+  </header>
+
+  <div class="popover" id="popover">
+    <button id="opView"><span>▤</span><span id="opViewTxt">Visão de lista</span></button>
+    <button id="opSelect"><span>☑</span><span>Selecionar</span></button>
+    <button id="opSort"><span>⇅</span><span>Ordenar</span></button>
+    <button id="opSync"><span>↻</span><span>Sincronizar</span></button>
+    <button id="opImport"><span>⤓</span><span>Importar (.json)</span></button>
+  </div>
+  <input type="file" id="jsonInput" accept="application/json,.json" hidden />
+
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="brand">Siste<span>ma</span></div>
+    <div class="pro-card"><span>Caderno Pessoal</span><span style="background:#09090b;color:#f59e0b;padding:4px 10px;border-radius:999px;font-size:0.74rem;">V2</span></div>
+    <div class="d-group">
+      <button class="d-item active" id="dAllToggle"><span>▭ Todas as notas <small id="cntAll">(0)</small></span><span>▾</span></button>
+      <div id="dCatSub"></div>
+      <button class="d-item" id="dOpenCatMgr" style="justify-content:center;"><span class="mini">Gerenciar Categoria</span></button>
+      <button class="d-item" id="dCal"><span>📅 Calendário</span><span>›</span></button>
+    </div>
+    <div class="d-group">
+      <button class="d-item" data-nav="reminder"><span>⏰ Lembrete</span><span id="cntRem">0</span></button>
+      <button class="d-item" data-nav="favorite"><span>☆ Favoritos</span><span id="cntFav">0</span></button>
+      <button class="d-item" data-nav="tags"><span># Etiquetas</span><span>›</span></button>
+      <button class="d-item" data-nav="archived"><span>⤓ Arquivar</span><span id="cntArc">0</span></button>
+      <button class="d-item" data-nav="trash"><span>🗑 Lixeira</span><span id="cntTrash">0</span></button>
+    </div>
+    <div class="d-group">
+      <button class="d-item" id="dBackup"><span>☁ Backup (.json)</span><span>›</span></button>
+      <button class="d-item" id="dTheme"><span>⚙ Modo escuro</span><span id="themeLbl">Off</span></button>
+    </div>
+  </aside>
+
+  <main class="view active" id="viewNotes">
+    <div class="chips-wrap">
+      <div class="chips" id="chips"></div>
+      <button class="icon-btn" id="btnCatMgr" title="Gerenciar Categoria">⊞</button>
+    </div>
+    <div class="notes grid" id="notesList"></div>
+    <button class="fab" id="fabNotes">+</button>
+  </main>
+
+  <section class="view" id="viewCal">
+    <div class="cal-bar">
+      <button class="icon-btn" id="calBack">←</button>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="icon-btn" id="calPrev">◀</button>
+        <strong id="calLabel">dezembro/2026</strong>
+        <button class="icon-btn" id="calNext">▶</button>
+      </div>
+      <button class="icon-btn" id="calToday">⋮</button>
+    </div>
+    <div class="cal-dow"><div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SAB</div></div>
+    <div class="cal-days" id="calDays"></div>
+    <div id="calItems" style="margin-top:12px;"></div>
+    <button class="fab" id="fabCal">+</button>
+  </section>
+
+  <div class="modal" id="catModal">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>Gerenciar Categoria</strong>
+        <button class="icon-btn" id="closeCatModal">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input id="catInput" placeholder="Nova categoria" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);" />
+        <button class="mini" id="catAddBtn" style="background:var(--accent);color:#09090b;border:none;padding:0 14px;">+ Adicionar</button>
+      </div>
+      <div id="catRows"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="searchModal">
+    <div class="sheet" style="height:88vh;max-height:88vh;border-radius:0;">
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input id="searchInput" type="search" placeholder="Pesquisar notas, etiquetas..." style="flex:1;padding:10px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg);" />
+        <button class="mini" id="closeSearch">Cancelar</button>
+      </div>
+      <div id="searchOut"></div>
+    </div>
+  </div>
+
+  <section class="editor" id="editor">
+    <div class="ed-top">
+      <button class="icon-btn" id="edSave">✓</button>
+      <div>
+        <button class="icon-btn" id="edUndo">↶</button>
+        <button class="icon-btn" id="edRedo">↷</button>
+      </div>
+      <div>
+        <button class="icon-btn" id="edShare">⎋</button>
+        <button class="icon-btn" id="edMore">⋮</button>
+      </div>
+    </div>
+    <div class="ed-meta">
+      <span id="edDate">Hoje</span>
+      <select id="edCat"></select>
+    </div>
+    <div class="ed-body">
+      <input class="ed-title" id="edTitle" placeholder="Título" />
+      <div class="ed-rich" id="edBody" contenteditable="true" data-ph="Anote aqui ou selecione um modelo"></div>
+      <div class="audio-card" id="audioCard">
+        <audio id="audioPlayer" controls></audio>
+        <button class="mini" id="audioDel">✕</button>
+      </div>
+      <div id="chkBox" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="draw-wrap" id="drawWrap">
+        <canvas id="drawCanvas" width="600" height="210"></canvas>
+        <div style="display:flex;gap:6px;padding:6px;background:#f4f4f5;flex-wrap:wrap;">
+          <button type="button" class="mini" onclick="setPen('#09090b',3)">Preto</button>
+          <button type="button" class="mini" onclick="setPen('#f59e0b',7)">Marcador</button>
+          <button type="button" class="mini" onclick="setPen('#ffffff',18)">Borracha</button>
+          <button type="button" class="mini" id="btnDrawBg">Fundo</button>
+          <button type="button" class="mini" onclick="clearDraw()" style="margin-left:auto;">Limpar</button>
+        </div>
+      </div>
+      <div class="draw-bg-grid" id="drawBgGrid" style="display:none;">
+        <div class="bg-opt active" data-dbg="blank">Em branco</div>
+        <div class="bg-opt" data-dbg="lined">Pautado</div>
+        <div class="bg-opt" data-dbg="grid">Quadriculado</div>
+        <div class="bg-opt" data-dbg="dots">Pontilhado</div>
+        <div class="bg-opt" data-dbg="planner">Planner 2026</div>
+        <div class="bg-opt" data-dbg="checklist">Lista</div>
+      </div>
+      <img id="edImg" style="display:none;max-width:100%;border-radius:10px;" />
+    </div>
+
+    <div class="ed-panel" id="panelFont">
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="mini" onclick="document.execCommand('bold')"><strong>B</strong></button>
+        <button type="button" class="mini" onclick="document.execCommand('italic')"><em>I</em></button>
+        <button type="button" class="mini" onclick="document.execCommand('underline')"><u>U</u></button>
+        <button type="button" class="mini" onclick="document.execCommand('strikeThrough')"><s>S</s></button>
+      </div>
+      <div class="font-grid">
+        <button type="button" class="mini" style="font-family:Georgia,serif;" onclick="setFont('Georgia,serif')">Clássica</button>
+        <button type="button" class="mini" style="font-family:'Courier New',monospace;" onclick="setFont('\'Courier New\',monospace')">Mono</button>
+        <button type="button" class="mini" style="font-family:system-ui,sans-serif;" onclick="setFont('system-ui,sans-serif')">Padrão</button>
+      </div>
+    </div>
+
+    <div class="ed-panel" id="panelEmoji">
+      <div class="emoji-grid" id="emojiGrid"></div>
+    </div>
+
+    <div class="ed-bar">
+      <button class="icon-btn" id="tbFont">Aa</button>
+      <button class="icon-btn" id="tbChk">☑</button>
+      <button class="icon-btn" id="tbMic">🎤</button>
+      <button class="icon-btn" id="tbDraw">✎</button>
+      <button class="icon-btn" id="tbImg">🖼</button>
+      <button class="icon-btn" id="tbEmoji">☺</button>
+      <button class="icon-btn" id="tbBg">◐</button>
+      <button class="icon-btn" id="tbList">☰</button>
+    </div>
+    <input type="file" id="imgInput" accept="image/*" hidden />
+  </section>
+
+  <div class="float-rec" id="floatRec">
+    <span>🎙 <span id="recTimer">00:00</span></span>
+    <button class="mini" id="recStop" style="background:var(--accent);color:#09090b;border:none;">Concluir</button>
+    <button class="mini" id="recCancel">✕</button>
+  </div>
+
+  <div class="ed-menu" id="edMenu">
+    <div class="ed-quick">
+      <button id="qPin"><span>📌</span><span>Fixar</span></button>
+      <button id="qRem"><span>⏰</span><span>Lembrete</span></button>
+      <button id="qLock"><span>🔒</span><span>Bloquear</span></button>
+    </div>
+    <button class="ed-menu-item" id="mRead"><span>📖</span><span>Modo de leitura</span></button>
+    <button class="ed-menu-item" id="mTag"><span>#</span><span>Adicionar etiquetas</span></button>
+    <button class="ed-menu-item" id="mExport"><span>⤓</span><span>Exportar (.txt)</span></button>
+    <button class="ed-menu-item" id="mFav"><span>☆</span><span>Favoritos</span></button>
+    <button class="ed-menu-item" id="mArc"><span>⤓</span><span>Arquivar</span></button>
+    <button class="ed-menu-item danger" id="mDel"><span>🗑</span><span>Excluir</span></button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KEY = "sistema_v2_db";
+    const $ = id => document.getElementById(id);
+    const uid = () => String(Date.now()) + Math.random().toString(36).slice(2, 6);
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+    const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
+    const strip = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return (d.textContent || "").trim(); };
+
+    let db = JSON.parse(localStorage.getItem(KEY) || "null") || {
+      categories: [
+        { id: "c1", name: "Escola", locked: false, hidden: false },
+        { id: "c2", name: "Compras", locked: false, hidden: false }
+      ],
+      notes: [], viewMode: "grid", sortBy: "updated", dark: false
+    };
+    let navFilter = "all", activeChip = "Todos", activeTag = "", drawerExpanded = true;
+    let selectMode = false, selectedIds = new Set();
+    let calDate = new Date(), selISO = todayISO();
+    let editing = null, checks = [], drawingData = "", drawBgMode = "blank", imgData = "", audioData = "", bgVal = "", tagsVal = [];
+    let mr = null, chunks = [], recSec = 0, recInt = null;
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+    const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2000); };
+    const applyTheme = () => { document.body.classList.toggle("dark", !!db.dark); $("themeLbl").textContent = db.dark ? "On" : "Off"; };
+
+    function renderDrawerCats() {
+      $("dCatSub").style.display = drawerExpanded ? "block" : "none";
+      $("dCatSub").innerHTML = db.categories.map(c =>
+        `<button class="d-item d-sub" data-chip="${esc(c.name)}"><span>▭ ${esc(c.name)} ${c.locked ? "🔒" : ""}</span><span>${db.notes.filter(n => !n.trashed && !n.archived && n.category === c.name).length}</span></button>`
+      ).join("");
+      $("dCatSub").querySelectorAll("[data-chip]").forEach(b => b.onclick = () => {
+        navFilter = "all"; activeChip = b.dataset.chip; closeDrawer(); showView("viewNotes"); render();
+      });
+    }
+
+    function updateCounts() {
+      const n = db.notes;
+      $("cntAll").textContent = `(${n.filter(x => !x.trashed && !x.archived).length})`;
+      $("cntRem").textContent = n.filter(x => !x.trashed && x.reminder).length;
+      $("cntFav").textContent = n.filter(x => !x.trashed && x.favorite).length;
+      $("cntArc").textContent = n.filter(x => !x.trashed && x.archived).length;
+      $("cntTrash").textContent = n.filter(x => x.trashed).length;
+      renderDrawerCats();
+    }
+
+    function filteredNotes() {
+      return db.notes.filter(n => {
+        if (navFilter === "trash") return !!n.trashed;
+        if (n.trashed) return false;
+        if (navFilter === "archived") return !!n.archived;
+        if (n.archived) return false;
+        if (navFilter === "favorite" && !n.favorite) return false;
+        if (navFilter === "reminder" && !n.reminder) return false;
+        if (activeTag && !(n.tags || []).includes(activeTag)) return false;
+        if (activeChip !== "Todos" && (n.category || "Sem categoria") !== activeChip) return false;
+        return true;
+      }).sort((a, b) => db.sortBy === "title" ? (a.title || "").localeCompare(b.title || "") : (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0));
+    }
+
+    function render() {
+      applyTheme(); updateCounts();
+      $("selBar").classList.toggle("open", selectMode);
+      $("appbar").style.display = selectMode ? "none" : "flex";
+      $("selCount").textContent = `${selectedIds.size} selecionadas`;
+      $("opViewTxt").textContent = db.viewMode === "grid" ? "Visão de lista" : "Visão de grade";
+
+      const chips = ["Todos", ...db.categories.filter(c => !c.hidden).map(c => c.name)];
+      if (!chips.includes(activeChip)) activeChip = "Todos";
+      $("chips").innerHTML = chips.map(c => `<button class="chip ${activeChip === c ? "active" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+      $("chips").querySelectorAll(".chip").forEach(b => b.onclick = () => { activeChip = b.dataset.c; render(); });
+
+      const list = filteredNotes();
+      $("notesList").className = `notes ${db.viewMode}`;
+      if (!list.length) {
+        $("notesList").className = "notes list";
+        $("notesList").innerHTML = `<div class="empty"><svg width="160" height="140" viewBox="0 0 180 160" fill="none"><line x1="20" y1="142" x2="160" y2="142" stroke="#18181b" stroke-width="2"/><rect x="28" y="34" width="38" height="48" rx="6" fill="#fff" stroke="#18181b" stroke-width="2"/><circle cx="106" cy="46" r="16" fill="#18181b"/><path d="M72 142c0-26 14-44 34-44s34 18 34 44" fill="#fff" stroke="#18181b" stroke-width="2.2"/><path d="M104 112l34-24 6 8-34 24-10 3 4-11z" fill="#f59e0b" stroke="#18181b" stroke-width="1.5"/></svg><div class="bubble">Toque para adicionar sua primeira nota</div></div>`;
+        return;
+      }
+      $("notesList").innerHTML = list.map(n => `
+        <article class="note-card ${selectedIds.has(n.id) ? "selected" : ""}" style="${n.bg ? `background:${n.bg};color:#09090b;` : ""}" data-id="${n.id}">
+          ${n.image ? `<img class="note-img" src="${n.image}" alt="" />` : ""}
+          <div class="note-title">${n.pinned ? "📌 " : ""}${n.locked ? "🔒 " : ""}${esc(n.title || "Sem título")}</div>
+          <div class="note-snip">${n.locked ? "Nota bloqueada" : esc(strip(n.body) || (n.audio ? "🎙 Áudio" : ""))}</div>
+          <div class="note-meta"><span>${esc(n.category || "Sem categoria")}</span><span>${esc(n.dateLabel || "")}</span></div>
+        </article>`).join("");
+      $("notesList").querySelectorAll(".note-card").forEach(el => el.onclick = () => {
+        const id = el.dataset.id;
+        if (selectMode) { selectedIds.has(id) ? selectedIds.delete(id) : selectedIds.add(id); render(); return; }
+        const n = db.notes.find(x => x.id === id);
+        if (!n) return;
+        if (n.locked && prompt("Senha:") !== n.pin) { toast("Senha incorreta"); return; }
+        openEditor(n);
+      });
+    }
+
+    const openDrawer = () => { $("backdrop").classList.add("open"); $("drawer").classList.add("open"); };
+    const closeDrawer = () => { $("backdrop").classList.remove("open"); $("drawer").classList.remove("open"); };
+    $("btnMenu").onclick = openDrawer; $("backdrop").onclick = closeDrawer;
+    $("dAllToggle").onclick = () => { navFilter = "all"; activeTag = ""; drawerExpanded = !drawerExpanded; renderDrawerCats(); showView("viewNotes"); render(); };
+    $("drawer").querySelectorAll("[data-nav]").forEach(b => b.onclick = () => {
+      navFilter = b.dataset.nav; activeTag = "";
+      if (navFilter === "tags") { const tags = [...new Set(db.notes.flatMap(n => n.tags || []))]; activeTag = (prompt(tags.length ? `Etiquetas: ${tags.join(", ")}` : "Sem etiquetas") || "").trim(); navFilter = "all"; }
+      closeDrawer(); showView("viewNotes"); render();
+    });
+    $("dTheme").onclick = () => { db.dark = !db.dark; save(); applyTheme(); };
+    $("dBackup").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" })); a.download = `sistema-v2-${todayISO()}.json`; a.click(); };
+
+    function openCatMgr() {
+      $("catRows").innerHTML = db.categories.map((c, i) => `
+        <div class="cat-row">
+          <div><strong>${esc(c.name)}</strong> <small style="color:var(--muted);">${c.hidden ? "oculta" : "visível"}</small></div>
+          <div style="display:flex;gap:4px;">
+            <button class="mini" onclick="moveCat(${i},-1)">↑</button>
+            <button class="mini" onclick="moveCat(${i},1)">↓</button>
+            <button class="mini" onclick="lockCat(${i})">${c.locked ? "🔒" : "🔓"}</button>
+            <button class="mini" onclick="hideCat(${i})">${c.hidden ? "Ver" : "Ocultar"}</button>
+            <button class="mini" onclick="delCat(${i})">✕</button>
+          </div>
+        </div>`).join("");
+      $("catModal").classList.add("open");
+    }
+    window.moveCat = (i, d) => { const j = i + d; if (j < 0 || j >= db.categories.length) return; [db.categories[i], db.categories[j]] = [db.categories[j], db.categories[i]]; save(); openCatMgr(); render(); };
+    window.lockCat = i => { db.categories[i].locked = !db.categories[i].locked; save(); openCatMgr(); };
+    window.hideCat = i => { db.categories[i].hidden = !db.categories[i].hidden; save(); openCatMgr(); render(); };
+    window.delCat = i => { db.categories.splice(i, 1); save(); openCatMgr(); render(); };
+    $("btnCatMgr").onclick = $("dOpenCatMgr").onclick = () => { closeDrawer(); openCatMgr(); };
+    $("closeCatModal").onclick = () => $("catModal").classList.remove("open");
+    $("catAddBtn").onclick = () => { const v = $("catInput").value.trim(); if (!v) return; db.categories.push({ id: uid(), name: v, locked: false, hidden: false }); $("catInput").value = ""; save(); openCatMgr(); render(); };
+
+    $("btnMore").onclick = e => { e.stopPropagation(); $("popover").classList.toggle("open"); };
+    document.addEventListener("click", () => { $("popover").classList.remove("open"); $("edMenu").classList.remove("open"); });
+    $("opView").onclick = () => { db.viewMode = db.viewMode === "grid" ? "list" : "grid"; save(); render(); };
+    $("opSelect").onclick = () => { selectMode = true; selectedIds.clear(); render(); };
+    $("opSort").onclick = () => { db.sortBy = db.sortBy === "updated" ? "title" : "updated"; save(); render(); toast("Ordenado"); };
+    $("opSync").onclick = () => toast("Sincronizado localmente");
+    $("opImport").onclick = () => $("jsonInput").click();
+    $("jsonInput").onchange = async e => { const f = e.target.files?.[0]; if (!f) return; try { const p = JSON.parse(await f.text()); if (Array.isArray(p.notes)) { db = { ...db, ...p }; save(); render(); toast("Importado"); } } catch { toast("JSON inválido"); } e.target.value = ""; };
+
+    $("selClose").onclick = () => { selectMode = false; selectedIds.clear(); render(); };
+    $("selArchive").onclick = () => { db.notes.forEach(n => { if (selectedIds.has(n.id)) n.archived = true; }); save(); selectMode = false; selectedIds.clear(); render(); };
+    $("selTrash").onclick = () => { db.notes.forEach(n => { if (selectedIds.has(n.id)) n.trashed = true; }); save(); selectMode = false; selectedIds.clear(); render(); };
+    $("selMove").onclick = () => { const c = prompt("Categoria:", db.categories[0]?.name || "Escola"); if (!c) return; db.notes.forEach(n => { if (selectedIds.has(n.id)) n.category = c; }); save(); selectMode = false; selectedIds.clear(); render(); };
+
+    function showView(id) { document.querySelectorAll(".view").forEach(v => v.classList.remove("active")); $(id).classList.add("active"); $("appbar").style.display = id === "viewNotes" && !selectMode ? "flex" : "none"; }
+    $("btnCal").onclick = $("dCal").onclick = () => { closeDrawer(); showView("viewCal"); renderCal(); };
+    $("calBack").onclick = () => { showView("viewNotes"); render(); };
+    function renderCal() {
+      const y = calDate.getFullYear(), m = calDate.getMonth();
+      $("calLabel").textContent = new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      const first = new Date(y, m, 1).getDay(), total = new Date(y, m + 1, 0).getDate();
+      const dates = new Set(db.notes.filter(n => !n.trashed).map(n => n.isoDate));
+      let h = Array(first).fill("<div></div>").join("");
+      for (let d = 1; d <= total; d++) { const iso = `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`; h += `<button class="cal-day ${iso===selISO?"selected":""} ${dates.has(iso)?"has-note":""}" onclick="selISO='${iso}';renderCal()">${d}</button>`; }
+      $("calDays").innerHTML = h;
+      const items = db.notes.filter(n => !n.trashed && n.isoDate === selISO);
+      $("calItems").innerHTML = items.length ? items.map(n => `<div class="note-card" style="margin-bottom:8px;" onclick="openEditor(db.notes.find(x=>x.id==='${n.id}'))"><div class="note-title">${esc(n.title||"Sem título")}</div><div class="note-snip">${esc(strip(n.body))}</div></div>`).join("") : '<p style="text-align:center;color:var(--muted);padding:48px 0;">Nenhuma nota para esta data<br>Pressione "+" para adicionar.</p>';
+    }
+    $("calPrev").onclick = () => { calDate.setMonth(calDate.getMonth() - 1); renderCal(); };
+    $("calNext").onclick = () => { calDate.setMonth(calDate.getMonth() + 1); renderCal(); };
+    $("calToday").onclick = () => { calDate = new Date(); selISO = todayISO(); renderCal(); };
+
+    $("btnSearch").onclick = () => { $("searchModal").classList.add("open"); $("searchInput").value = ""; $("searchOut").innerHTML = ""; $("searchInput").focus(); };
+    $("closeSearch").onclick = () => $("searchModal").classList.remove("open");
+    $("searchInput").oninput = () => {
+      const q = $("searchInput").value.trim().toLowerCase();
+      const hits = q ? db.notes.filter(n => !n.trashed && ((n.title||"")+" "+strip(n.body)+" "+(n.tags||[]).join(" ")).toLowerCase().includes(q)) : [];
+      $("searchOut").innerHTML = hits.length ? hits.map(n => `<div class="note-card" style="margin-bottom:8px;" onclick="$('searchModal').classList.remove('open');openEditor(db.notes.find(x=>x.id==='${n.id}'))"><div class="note-title">${esc(n.title||"Sem título")}</div></div>`).join("") : '<p style="text-align:center;color:var(--muted);padding:40px 0;">Ainda sem notas</p>';
+    };
+
+    const canvas = $("drawCanvas"), ctx = canvas.getContext("2d");
+    let pen = "#09090b", penW = 3, isDraw = false;
+    window.setPen = (c, w) => { pen = c; penW = w; };
+    function paintDrawBg() {
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#e4e4e7"; ctx.lineWidth = 1;
+      if (drawBgMode === "lined" || drawBgMode === "planner") for (let y = 32; y < canvas.height; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+      if (drawBgMode === "grid") { for (let x = 0; x < canvas.width; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); } for (let y = 0; y < canvas.height; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); } }
+      if (drawBgMode === "dots") { ctx.fillStyle = "#a1a1aa"; for (let x = 16; x < canvas.width; x += 24) for (let y = 16; y < canvas.height; y += 24) ctx.fillRect(x, y, 2, 2); }
+      if (drawBgMode === "checklist") for (let y = 36; y < canvas.height; y += 34) { ctx.strokeRect(16, y - 12, 16, 16); }
+    }
+    window.clearDraw = () => { paintDrawBg(); drawingData = ""; };
+    const pt = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) }; };
+    canvas.addEventListener("pointerdown", e => { isDraw = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener("pointermove", e => { if (!isDraw) return; const p = pt(e); ctx.strokeStyle = pen; ctx.lineWidth = penW; ctx.lineCap = "round"; ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    window.addEventListener("pointerup", () => { if (!isDraw) return; isDraw = false; drawingData = canvas.toDataURL("image/png"); });
+    $("btnDrawBg").onclick = () => $("drawBgGrid").style.display = $("drawBgGrid").style.display === "none" ? "grid" : "none";
+    $("drawBgGrid").querySelectorAll(".bg-opt").forEach(o => o.onclick = () => {
+      $("drawBgGrid").querySelectorAll(".bg-opt").forEach(x => x.classList.remove("active"));
+      o.classList.add("active"); drawBgMode = o.dataset.dbg; paintDrawBg();
+    });
+
+    const EMOJIS = ["😀","😂","😍","🔥","✨","📌","✅","📝","🛒","📚","💡","🎯","❤️","🙏","🚀","☕","📅","🔒","🎙","⭐"];
+    $("emojiGrid").innerHTML = EMOJIS.map(e => `<button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="document.execCommand('insertText',false,'${e}')">${e}</button>`).join("");
+    window.setFont = f => $("edBody").style.fontFamily = f;
+
+    function openEditor(note, isoOverride) {
+      editing = note ? { ...note } : { isoDate: isoOverride || selISO };
+      $("edCat").innerHTML = ["Sem categoria", ...db.categories.filter(c => !c.hidden).map(c => c.name)].map(c => `<option ${c === (note?.category || "Sem categoria") ? "selected" : ""}>${esc(c)}</option>`).join("");
+      $("edTitle").value = note?.title || "";
+      $("edBody").innerHTML = note?.body || "";
+      $("edBody").style.fontFamily = note?.font || "system-ui,sans-serif";
+      const now = new Date();
+      $("edDate").textContent = note?.dateLabel || `Hoje, ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+      checks = note?.checks ? JSON.parse(JSON.stringify(note.checks)) : [];
+      drawingData = note?.drawing || ""; drawBgMode = note?.drawBgMode || "blank";
+      imgData = note?.image || ""; audioData = note?.audio || ""; bgVal = note?.bg || ""; tagsVal = note?.tags ? [...note.tags] : [];
+      $("editor").style.background = bgVal || "var(--editor-bg)";
+      $("edImg").src = imgData; $("edImg").style.display = imgData ? "block" : "none";
+      $("audioCard").classList.toggle("open", !!audioData); $("audioPlayer").src = audioData;
+      $("drawWrap").classList.toggle("open", !!drawingData);
+      paintDrawBg();
+      if (drawingData) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0); img.src = drawingData; }
+      renderChecks(); $("panelFont").classList.remove("open"); $("panelEmoji").classList.remove("open"); $("editor").classList.add("open");
+    }
+    function renderChecks() {
+      $("chkBox").innerHTML = checks.map((c, i) => `<div class="chk-row ${c.done?"done":""}"><input type="checkbox" ${c.done?"checked":""} onchange="checks[${i}].done=this.checked;renderChecks()"/><input type="text" value="${esc(c.text)}" oninput="checks[${i}].text=this.value" placeholder="Item"/><button class="mini" onclick="checks.splice(${i},1);renderChecks()">✕</button></div>`).join("");
+    }
+    $("fabNotes").onclick = () => openEditor(null, todayISO());
+    $("fabCal").onclick = () => openEditor(null, selISO);
+
+    function commitNote(extra = {}) {
+      const title = $("edTitle").value.trim(), body = $("edBody").innerHTML;
+      if (!title && !strip(body) && !checks.length && !drawingData && !imgData && !audioData && !editing?.id) return;
+      const now = new Date();
+      const rec = {
+        id: editing?.id || uid(), title, body, font: $("edBody").style.fontFamily,
+        category: $("edCat").value, checks, drawing: drawingData, drawBgMode, image: imgData, audio: audioData, bg: bgVal, tags: tagsVal,
+        pinned: !!editing?.pinned, favorite: !!editing?.favorite, archived: !!editing?.archived, trashed: !!editing?.trashed,
+        reminder: editing?.reminder || "", locked: !!editing?.locked, pin: editing?.pin || "",
+        isoDate: editing?.isoDate || todayISO(),
+        dateLabel: editing?.dateLabel || `Hoje, ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`,
+        updatedAt: Date.now(), ...extra
+      };
+      const i = db.notes.findIndex(x => x.id === rec.id);
+      if (i >= 0) db.notes[i] = rec; else db.notes.unshift(rec);
+      save(); editing = rec;
+    }
+    $("edSave").onclick = () => { commitNote(); $("editor").classList.remove("open"); render(); if ($("viewCal").classList.contains("active")) renderCal(); };
+    $("edUndo").onclick = () => document.execCommand("undo");
+    $("edRedo").onclick = () => document.execCommand("redo");
+    $("edShare").onclick = async () => { const txt = `${$("edTitle").value}\n\n${strip($("edBody").innerHTML)}`; if (navigator.share) { try { await navigator.share({ text: txt }); return; } catch {} } navigator.clipboard?.writeText(txt); toast("Copiado"); };
+    $("edMore").onclick = e => { e.stopPropagation(); $("edMenu").classList.toggle("open"); };
+
+    $("tbFont").onclick = () => { $("panelFont").classList.toggle("open"); $("panelEmoji").classList.remove("open"); };
+    $("tbEmoji").onclick = () => { $("panelEmoji").classList.toggle("open"); $("panelFont").classList.remove("open"); };
+    $("tbChk").onclick = () => { checks.push({ text: "", done: false }); renderChecks(); };
+    $("tbDraw").onclick = () => $("drawWrap").classList.toggle("open");
+    $("tbImg").onclick = () => $("imgInput").click();
+    $("imgInput").onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { imgData = r.result; $("edImg").src = imgData; $("edImg").style.display = "block"; }; r.readAsDataURL(f); };
+    $("tbBg").onclick = () => { const p = ["", "#fbf3d5", "#e0f2fe", "#dcfce7", "#fce7f3", "#f4f4f5"]; bgVal = p[(p.indexOf(bgVal) + 1) % p.length]; $("editor").style.background = bgVal || "var(--editor-bg)"; };
+    $("tbList").onclick = () => document.execCommand("insertUnorderedList");
+
+    $("tbMic").onclick = async () => {
+      if (mr && mr.state === "recording") { mr.stop(); return; }
+      if (!navigator.mediaDevices?.getUserMedia) { toast("Microfone indisponível"); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = []; mr = new MediaRecorder(stream);
+        mr.ondataavailable = ev => chunks.push(ev.data);
+        mr.onstop = () => {
+          clearInterval(recInt); $("floatRec").classList.remove("open");
+          const reader = new FileReader();
+          reader.onload = () => { audioData = reader.result; $("audioPlayer").src = audioData; $("audioCard").classList.add("open"); toast("Áudio anexado"); };
+          reader.readAsDataURL(new Blob(chunks, { type: "audio/webm" }));
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mr.start(); recSec = 0; $("recTimer").textContent = "00:00"; $("floatRec").classList.add("open");
+        recInt = setInterval(() => { recSec++; $("recTimer").textContent = `${String(Math.floor(recSec/60)).padStart(2,"0")}:${String(recSec%60).padStart(2,"0")}`; }, 1000);
+      } catch { toast("Permissão negada"); }
+    };
+    $("recStop").onclick = () => mr?.state === "recording" && mr.stop();
+    $("recCancel").onclick = () => { if (mr?.state === "recording") { mr.onstop = null; mr.stop(); } clearInterval(recInt); $("floatRec").classList.remove("open"); };
+    $("audioDel").onclick = () => { audioData = ""; $("audioPlayer").src = ""; $("audioCard").classList.remove("open"); };
+
+    $("qPin").onclick = () => { editing.pinned = !editing.pinned; toast(editing.pinned ? "Fixada" : "Desafixada"); };
+    $("qRem").onclick = () => { editing.reminder = prompt("Lembrete:") || ""; toast("Lembrete salvo"); };
+    $("qLock").onclick = () => { const p = prompt("Senha (vazio remove):"); if (p !== null) { editing.pin = p.trim(); editing.locked = !!editing.pin; toast(editing.locked ? "Bloqueada" : "Liberada"); } };
+    $("mRead").onclick = () => { const ro = $("edBody").contentEditable === "false"; $("edBody").contentEditable = ro ? "true" : "false"; toast(ro ? "Edição" : "Leitura"); };
+    $("mTag").onclick = () => { const t = prompt("Etiquetas (vírgula):", tagsVal.join(", ")); if (t !== null) tagsVal = t.split(",").map(s => s.trim()).filter(Boolean); };
+    $("mExport").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([`${$("edTitle").value}\n\n${strip($("edBody").innerHTML)}`], { type: "text/plain" })); a.download = "nota.txt"; a.click(); };
+    $("mFav").onclick = () => { editing.favorite = !editing.favorite; toast("Favorito atualizado"); };
+    $("mArc").onclick = () => { commitNote({ archived: true }); $("editor").classList.remove("open"); render(); };
+    $("mDel").onclick = () => { commitNote({ trashed: true }); $("editor").classList.remove("open"); render(); };
+    $("btnLocal").onclick = () => toast("Projeto novo v2 · offline");
+
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=2").catch(() => {}));
+    render();
+  </script>
+</body>
+</html>
 
