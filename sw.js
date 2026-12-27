@@ -1,4 +1,4 @@
-const CACHE = "sistema-v4.2-cache";
+const CACHE = "sistema-v5.0-cache";
 
 self.addEventListener("install", e => self.skipWaiting());
 
