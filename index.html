@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
-  <link rel="manifest" href="./manifest.json?v=5.0" />
+  <link rel="manifest" href="./manifest.json?v=6.0" />
   <title>Sistema</title>
   <style>
     :root {
@@ -110,7 +110,6 @@
     .mini { padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .mini.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
 
-    /* Modal Compartilhar como (modelo imagem 2 com roxo do site) */
     .share-backdrop { position: fixed; inset: 0; z-index: 165; background: rgba(9, 9, 11, 0.56); display: none; align-items: center; justify-content: center; padding: 18px; }
     .share-backdrop.open { display: flex; }
     .share-card { width: 100%; max-width: 390px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 22px; padding: 20px 18px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
@@ -196,7 +195,6 @@
     .ed-menu-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border: none; background: transparent; text-align: left; font-size: 0.9rem; cursor: pointer; }
     .ed-menu-item.danger { color: var(--danger); }
 
-    /* Estúdio de desenho */
     .draw-studio { position: fixed; inset: 0; z-index: 125; background: #05070a; color: #0b1320; display: none; flex-direction: column; }
     .draw-studio.open { display: flex; }
     .ds-top { height: 62px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; background: #fcf7ec; border-radius: 28px 28px 0 0; box-shadow: 0 1px 0 rgba(11, 19, 32, 0.06); position: relative; z-index: 2; }
@@ -379,7 +377,6 @@
     </div>
   </div>
 
-  <!-- Modal Compartilhar como (modelo da imagem 2 em roxo) -->
   <div class="share-backdrop" id="shareModal">
     <div class="share-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
       <div class="share-title" id="shareTitle">Compartilhar como</div>
@@ -546,7 +543,6 @@
     <button class="ed-menu-item danger" id="mDel"><span>🗑</span><span>Excluir</span></button>
   </div>
 
-  <!-- Estúdio de desenho com barra superior da imagem 1 -->
   <section class="draw-studio" id="drawStudio">
     <header class="ds-top">
       <button type="button" class="ds-top-btn" id="dsSave" title="Salvar e concluir" aria-label="Salvar">
@@ -712,11 +708,7 @@
     $("colorApply").onclick = () => { $("colorModal").classList.remove("open"); pushRecentColor(selectedColorHex); if (onColorPickedCallback) onColorPickedCallback(selectedColorHex); else document.execCommand(colorTargetCmd, false, selectedColorHex); };
     $("sizePopover").innerHTML = FONT_SIZES.map(sz => `<button type="button" class="fmt-pop-btn" onclick="applyFontSizeSelection(${sz})">${sz}</button>`).join("");
 
-    // Modal Compartilhar como
-    function openShareModal(ctx = "drawing") {
-      shareContext = ctx;
-      $("shareModal").classList.add("open");
-    }
+    function openShareModal(ctx = "drawing") { shareContext = ctx; $("shareModal").classList.add("open"); }
     function closeShareModal() { $("shareModal").classList.remove("open"); }
     $("shareModal").onclick = e => { if (e.target === $("shareModal")) closeShareModal(); };
     $("shareSistemaInfo").onclick = e => { e.stopPropagation(); toast("Salva em formato nativo do Sistema (.json)"); };
@@ -832,10 +824,17 @@
     $("calBack").onclick = () => { $("viewCal").classList.remove("active"); $("viewNotes").classList.add("active"); render(); };
     function renderCal() { const y = calDate.getFullYear(), m = calDate.getMonth(); $("calLabel").textContent = new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }); const first = new Date(y, m, 1).getDay(), total = new Date(y, m + 1, 0).getDate(); let h = Array(first).fill("<div></div>").join(""); for (let d = 1; d <= total; d++) { const iso = `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`; h += `<button class="cal-day ${iso===selISO?"selected":""}" onclick="selISO='${iso}';renderCal()">${d}</button>`; } $("calDays").innerHTML = h; }
 
+    // Checklist sem foco automático ao adicionar item (teclado só sobe ao tocar no campo)
     let dragFromIdx = null;
     function syncChecklistVisibility() { $("chkWrap").classList.toggle("open", checks.length > 0); }
-    function focusCheckInput(index) { const inputs = $("chkBox").querySelectorAll('input[type="text"]'); inputs[Math.max(0, Math.min(index, inputs.length - 1))]?.focus(); }
-    function addCheckAt(index, focusIt = true) { checks.splice(index, 0, { text: "", done: false }); renderChecks(focusIt ? index : -1); }
+    function focusCheckInput(index) {
+      const inputs = $("chkBox").querySelectorAll('input[type="text"]');
+      inputs[Math.max(0, Math.min(index, inputs.length - 1))]?.focus();
+    }
+    function addCheckAt(index, focusIt = false) {
+      checks.splice(index, 0, { text: "", done: false });
+      renderChecks(focusIt ? index : -1);
+    }
     function renderChecks(focusIndex = -1) {
       syncChecklistVisibility();
       const box = $("chkBox");
@@ -866,8 +865,14 @@
       });
       if (focusIndex >= 0) requestAnimationFrame(() => focusCheckInput(focusIndex));
     }
-    $("chkAddItem").onclick = () => addCheckAt(checks.length, true);
-    $("tbChk").onclick = () => addCheckAt(checks.length, true);
+    $("chkAddItem").onclick = () => {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      addCheckAt(checks.length, false);
+    };
+    $("tbChk").onclick = () => {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      addCheckAt(checks.length, false);
+    };
 
     function updateStats() { const t = strip($("edBody").innerHTML); $("edWordCount").textContent = `${t ? t.split(/\s+/).length : 0} palavras · ${t.length} caracteres`; }
     function openEditor(note, isoOverride) {
