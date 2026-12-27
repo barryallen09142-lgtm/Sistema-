@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
-  <link rel="manifest" href="./manifest.json?v=3" />
+  <link rel="manifest" href="./manifest.json?v=3.1" />
   <title>Sistema</title>
   <style>
     :root {
@@ -13,9 +13,10 @@
       --surface-2: #f1efe9;
       --ink: #09090b;
       --muted: #71717a;
-      --accent: #f59e0b;
-      --accent-dark: #d97706;
-      --editor-bg: #fbf3d5;
+      --accent: #6d28d9;
+      --accent-dark: #5b21b6;
+      --accent-soft: #ddd6fe;
+      --editor-bg: #f5f3ff;
       --border: rgba(9, 9, 11, 0.12);
       --danger: #dc2626;
       --ok: #16a34a;
@@ -40,7 +41,7 @@
     .icon-btn { width: 40px; height: 40px; border: none; background: transparent; border-radius: 50%; display: grid; place-items: center; font-size: 1.18rem; cursor: pointer; }
     .icon-btn:active { background: var(--surface-2); }
     .title-txt { font-weight: 800; font-size: 1.05rem; margin-left: 4px; }
-    .pill { background: var(--accent); color: #09090b; border: none; border-radius: 999px; padding: 4px 9px; font-size: 0.72rem; font-weight: 900; margin-right: 4px; cursor: pointer; }
+    .pill { background: var(--accent); color: #ffffff; border: none; border-radius: 999px; padding: 4px 9px; font-size: 0.72rem; font-weight: 900; margin-right: 4px; cursor: pointer; }
 
     .sel-bar { position: sticky; top: 0; z-index: 35; height: 56px; padding: 0 10px; display: none; align-items: center; justify-content: space-between; background: var(--surface); border-bottom: 1px solid var(--border); }
     .sel-bar.open { display: flex; }
@@ -53,7 +54,7 @@
     .chips::-webkit-scrollbar { display: none; }
     .chip { flex: 0 0 auto; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .chip.active { background: var(--ink); color: var(--bg); border-color: transparent; }
-    body.dark .chip.active { background: var(--accent); color: #09090b; }
+    body.dark .chip.active { background: var(--accent); color: #ffffff; }
 
     .view { display: none; padding: 8px 12px 104px; min-height: calc(100vh - 56px); }
     .view.active { display: block; }
@@ -67,8 +68,8 @@
     .note-img { width: 100%; max-height: 115px; object-fit: cover; border-radius: 8px; margin-bottom: 6px; }
     .note-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
     .badge { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
-    .badge.rem { background: rgba(245, 158, 11, 0.2); color: #b45309; }
-    body.dark .badge.rem { color: #fbbf24; }
+    .badge.rem { background: rgba(109, 40, 217, 0.16); color: #5b21b6; }
+    body.dark .badge.rem { background: rgba(109, 40, 217, 0.28); color: #ddd6fe; }
     .note-meta { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-top: 8px; }
 
     .empty { display: flex; flex-direction: column; align-items: center; padding: 54px 16px; gap: 18px; text-align: center; }
@@ -76,7 +77,7 @@
     .bubble::after { content: ""; position: absolute; right: 22px; bottom: -9px; border-width: 9px 8px 0; border-style: solid; border-color: #18181b transparent transparent; }
 
     .fab { position: fixed; right: 20px; bottom: 24px; z-index: 28; width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--ink); color: var(--bg); font-size: 2rem; display: grid; place-items: center; box-shadow: var(--shadow); cursor: pointer; }
-    body.dark .fab { background: var(--accent); color: #09090b; }
+    body.dark .fab { background: var(--accent); color: #ffffff; }
 
     .popover { position: fixed; top: 52px; right: 10px; z-index: 60; width: 232px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); display: none; overflow: hidden; }
     .popover.open { display: block; }
@@ -89,7 +90,8 @@
     .drawer.open { transform: translateX(0); }
     .brand { font-size: 1.45rem; font-weight: 900; margin-bottom: 10px; }
     .brand span { color: var(--accent); }
-    .pro-card { background: linear-gradient(110deg, var(--accent-dark), var(--accent)); color: #09090b; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin-bottom: 10px; }
+    .pro-card { background: linear-gradient(110deg, var(--accent-dark), var(--accent)); color: #ffffff; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin-bottom: 10px; }
+    .pro-badge { background: #141418; color: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; }
     .d-group { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 4px; margin-bottom: 10px; }
     .d-item { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 12px; border: none; background: transparent; border-radius: 10px; font-size: 0.92rem; cursor: pointer; }
     .d-item.active { background: var(--surface-2); font-weight: 800; }
@@ -106,7 +108,7 @@
     .cal-dow div { font-size: 0.75rem; font-weight: 700; color: var(--muted); padding: 6px 0; }
     .cal-day { height: 42px; border: none; background: transparent; border-radius: 50%; font-size: 0.95rem; font-weight: 600; cursor: pointer; position: relative; }
     .cal-day.selected { background: var(--ink); color: var(--bg); font-weight: 800; }
-    body.dark .cal-day.selected { background: var(--accent); color: #09090b; }
+    body.dark .cal-day.selected { background: var(--accent); color: #ffffff; }
     .cal-day.has-note::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); }
 
     .editor { position: fixed; inset: 0; z-index: 90; background: var(--editor-bg); display: none; flex-direction: column; }
@@ -163,7 +165,7 @@
       <span class="title-txt" id="topTitle">Sistema</span>
     </div>
     <div class="appbar-right">
-      <button class="pill" id="btnLocal">V3</button>
+      <button class="pill" id="btnLocal">V3.1</button>
       <button class="icon-btn" id="btnSearch">🔍</button>
       <button class="icon-btn" id="btnCal">📅</button>
       <button class="icon-btn" id="btnMore">⋮</button>
@@ -194,7 +196,10 @@
   <div class="backdrop" id="backdrop"></div>
   <aside class="drawer" id="drawer">
     <div class="brand">Siste<span>ma</span></div>
-    <div class="pro-card"><span>Caderno Pessoal</span><span style="background:#09090b;color:#f59e0b;padding:4px 10px;border-radius:999px;font-size:0.74rem;">V3</span></div>
+    <div class="pro-card">
+      <span>Caderno Pessoal</span>
+      <span class="pro-badge">V3.1</span>
+    </div>
     <div class="d-group">
       <button class="d-item active" id="dAllToggle"><span>▭ Todas as notas <small id="cntAll">(0)</small></span><span>▾</span></button>
       <div id="dCatSub"></div>
@@ -251,7 +256,7 @@
       </div>
       <div style="display:flex;gap:8px;margin-bottom:12px;">
         <input id="catInput" placeholder="Nova categoria" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);" />
-        <button class="mini" id="catAddBtn" style="background:var(--accent);color:#09090b;border:none;padding:0 14px;">+ Adicionar</button>
+        <button class="mini" id="catAddBtn" style="background:var(--accent);color:#ffffff;border:none;padding:0 14px;">+ Adicionar</button>
       </div>
       <div id="catRows"></div>
     </div>
@@ -295,7 +300,7 @@
         <canvas id="drawCanvas" width="600" height="210"></canvas>
         <div style="display:flex;gap:6px;padding:6px;background:#f4f4f5;flex-wrap:wrap;align-items:center;">
           <button type="button" class="mini" onclick="setPen('#09090b',3)">Preto</button>
-          <button type="button" class="mini" onclick="setPen('#f59e0b',7)">Âmbar</button>
+          <button type="button" class="mini" onclick="setPen('#6d28d9',7)">Roxo</button>
           <button type="button" class="mini" onclick="setPen('#dc2626',4)">Vermelho</button>
           <button type="button" class="mini" onclick="setPen('#ffffff',18)">Borracha</button>
           <input type="range" min="1" max="20" value="3" style="width:70px;" oninput="setPenWidth(this.value)" />
@@ -331,12 +336,12 @@
       <div class="row-wrap">
         <span style="font-size:0.74rem;color:var(--muted);">Cor:</span>
         <div class="swatch" style="background:#09090b;" onclick="document.execCommand('foreColor',false,'#09090b')"></div>
-        <div class="swatch" style="background:#d97706;" onclick="document.execCommand('foreColor',false,'#d97706')"></div>
+        <div class="swatch" style="background:#6d28d9;" onclick="document.execCommand('foreColor',false,'#6d28d9')"></div>
         <div class="swatch" style="background:#dc2626;" onclick="document.execCommand('foreColor',false,'#dc2626')"></div>
         <div class="swatch" style="background:#16a34a;" onclick="document.execCommand('foreColor',false,'#16a34a')"></div>
         <span style="font-size:0.74rem;color:var(--muted);margin-left:8px;">Realce:</span>
+        <div class="swatch" style="background:#ddd6fe;" onclick="document.execCommand('hiliteColor',false,'#ddd6fe')"></div>
         <div class="swatch" style="background:#fef08a;" onclick="document.execCommand('hiliteColor',false,'#fef08a')"></div>
-        <div class="swatch" style="background:#fed7aa;" onclick="document.execCommand('hiliteColor',false,'#fed7aa')"></div>
         <div class="swatch" style="background:#e4e4e7;" onclick="document.execCommand('hiliteColor',false,'#e4e4e7')"></div>
       </div>
       <div class="font-grid">
@@ -365,7 +370,7 @@
 
   <div class="float-rec" id="floatRec">
     <span>🎙 <span id="recTimer">00:00</span></span>
-    <button class="mini" id="recStop" style="background:var(--accent);color:#09090b;border:none;">Concluir</button>
+    <button class="mini" id="recStop" style="background:var(--accent);color:#ffffff;border:none;">Concluir</button>
     <button class="mini" id="recCancel">✕</button>
   </div>
 
@@ -464,7 +469,7 @@
       $("notesList").className = `notes ${db.viewMode}`;
       if (!list.length) {
         $("notesList").className = "notes list";
-        $("notesList").innerHTML = `<div class="empty"><svg width="160" height="140" viewBox="0 0 180 160" fill="none"><line x1="20" y1="142" x2="160" y2="142" stroke="#18181b" stroke-width="2"/><rect x="28" y="34" width="38" height="48" rx="6" fill="#fff" stroke="#18181b" stroke-width="2"/><circle cx="106" cy="46" r="16" fill="#18181b"/><path d="M72 142c0-26 14-44 34-44s34 18 34 44" fill="#fff" stroke="#18181b" stroke-width="2.2"/><path d="M104 112l34-24 6 8-34 24-10 3 4-11z" fill="#f59e0b" stroke="#18181b" stroke-width="1.5"/></svg><div class="bubble">${navFilter === "trash" ? "Lixeira vazia" : "Toque para adicionar sua primeira nota"}</div></div>`;
+        $("notesList").innerHTML = `<div class="empty"><svg width="160" height="140" viewBox="0 0 180 160" fill="none"><line x1="20" y1="142" x2="160" y2="142" stroke="#18181b" stroke-width="2"/><rect x="28" y="34" width="38" height="48" rx="6" fill="#fff" stroke="#18181b" stroke-width="2"/><circle cx="106" cy="46" r="16" fill="#18181b"/><path d="M72 142c0-26 14-44 34-44s34 18 34 44" fill="#fff" stroke="#18181b" stroke-width="2.2"/><path d="M104 112l34-24 6 8-34 24-10 3 4-11z" fill="#6d28d9" stroke="#18181b" stroke-width="1.5"/></svg><div class="bubble">${navFilter === "trash" ? "Lixeira vazia" : "Toque para adicionar sua primeira nota"}</div></div>`;
         return;
       }
       $("notesList").innerHTML = list.map(n => {
@@ -508,7 +513,7 @@
       closeDrawer(); showView("viewNotes"); render();
     });
     $("dTheme").onclick = () => { db.dark = !db.dark; save(); applyTheme(); };
-    $("dBackup").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" })); a.download = `sistema-v3-${todayISO()}.json`; a.click(); };
+    $("dBackup").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" })); a.download = `sistema-v3.1-${todayISO()}.json`; a.click(); };
 
     function openCatMgr() {
       $("catRows").innerHTML = db.categories.map((c, i) => `
@@ -665,7 +670,7 @@
     $("tbDraw").onclick = () => $("drawWrap").classList.toggle("open");
     $("tbImg").onclick = () => $("imgInput").click();
     $("imgInput").onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { imgData = r.result; $("edImg").src = imgData; $("edImg").style.display = "block"; }; r.readAsDataURL(f); };
-    $("tbBg").onclick = () => { const p = ["", "#fbf3d5", "#f4f4f5", "#fef3c7", "#e7e5e4"]; bgVal = p[(p.indexOf(bgVal) + 1) % p.length]; $("editor").style.background = bgVal || "var(--editor-bg)"; };
+    $("tbBg").onclick = () => { const p = ["", "#f5f3ff", "#f4f4f5", "#ede9fe", "#e7e5e4"]; bgVal = p[(p.indexOf(bgVal) + 1) % p.length]; $("editor").style.background = bgVal || "var(--editor-bg)"; };
     $("tbList").onclick = () => document.execCommand("insertUnorderedList");
 
     $("tbMic").onclick = async () => {
@@ -700,9 +705,9 @@
     $("mArc").onclick = () => { commitNote({ archived: true }); $("editor").classList.remove("open"); render(); };
     $("mRestore").onclick = () => { commitNote({ trashed: false, archived: false }); $("editor").classList.remove("open"); render(); toast("Nota restaurada"); };
     $("mDel").onclick = () => { commitNote({ trashed: true }); $("editor").classList.remove("open"); render(); };
-    $("btnLocal").onclick = () => toast("Sistema v3 · autocontido");
+    $("btnLocal").onclick = () => toast("Sistema v3.1 · tema roxo");
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=3").catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=3.1").catch(() => {}));
     render();
   </script>
 </body>
