@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
-  <link rel="manifest" href="./manifest.json?v=4.2" />
+  <link rel="manifest" href="./manifest.json?v=5.0" />
   <title>Sistema</title>
   <style>
     :root {
@@ -165,9 +165,14 @@
     .ed-rich:empty::before { content: attr(data-ph); color: var(--muted); }
     .ed-rich.text-focus-active { outline: 2px solid rgba(37, 99, 235, 0.45); border-radius: 10px; background: rgba(37, 99, 235, 0.04); padding: 6px; }
     .ed-stats { padding: 6px 16px; font-size: 0.72rem; color: var(--muted); border-top: 1.5px solid var(--sep); display: flex; justify-content: space-between; background: var(--surface); }
-    .chk-row { display: flex; align-items: center; gap: 8px; }
-    .chk-row input[type="text"] { flex: 1; border: none; border-bottom: 1px dashed var(--border); background: transparent; padding: 4px; outline: none; }
+
+    /* Checklist modelo v5.0 (Enter / -> cria linha abaixo + botão X) */
+    .chk-box { display: flex; flex-direction: column; gap: 6px; }
+    .chk-row { display: flex; align-items: center; gap: 12px; padding: 6px 2px; border-bottom: 1px dashed var(--border); }
+    .chk-check { width: 22px; height: 22px; border-radius: 4px; border: 2px solid var(--muted); background: transparent; cursor: pointer; accent-color: var(--accent); flex: 0 0 auto; }
+    .chk-row input[type="text"] { flex: 1; border: none; background: transparent; padding: 6px 2px; font-size: 1rem; outline: none; min-width: 0; }
     .chk-row.done input[type="text"] { text-decoration: line-through; opacity: 0.55; }
+    .chk-del { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font-size: 1rem; display: grid; place-items: center; cursor: pointer; flex: 0 0 auto; }
 
     .audio-card { display: none; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
     .audio-card.open { display: flex; }
@@ -215,7 +220,7 @@
     .ed-menu-item:hover { background: var(--surface-2); }
     .ed-menu-item.danger { color: var(--danger); }
 
-    /* Estúdio de desenho v4.2 */
+    /* Estúdio de desenho v5.0 */
     .draw-studio { position: fixed; inset: 0; z-index: 125; background: #f8fafc; color: #09090b; display: none; flex-direction: column; }
     .draw-studio.open { display: flex; }
     .ds-top { height: 56px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; background: #ffffff; border-bottom: 1px solid #e4e4e7; }
@@ -299,7 +304,7 @@
       <span class="title-txt" id="topTitle">Sistema</span>
     </div>
     <div class="appbar-right">
-      <button class="pill" id="btnLocal">V4.2</button>
+      <button class="pill" id="btnLocal">V5.0</button>
       <button class="icon-btn" id="btnSearch" aria-label="Buscar">🔍</button>
       <button class="icon-btn" id="btnCal" aria-label="Calendário">📅</button>
       <button class="icon-btn" id="btnMore" aria-label="Mais opções">⋮</button>
@@ -348,7 +353,7 @@
     <div class="brand">Siste<span>ma</span></div>
     <div class="pro-card">
       <span>Caderno Pessoal</span>
-      <span class="pro-badge">V4.2</span>
+      <span class="pro-badge">V5.0</span>
     </div>
     <div class="d-group">
       <button class="d-item active" id="dAllToggle">
@@ -516,7 +521,7 @@
         <audio id="audioPlayer" controls></audio>
         <button class="mini" id="audioDel">✕</button>
       </div>
-      <div id="chkBox" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="chk-box" id="chkBox"></div>
       <img id="edImg" style="display:none;max-width:100%;border-radius:10px;" />
     </div>
 
@@ -619,7 +624,6 @@
       </button>
     </div>
     <input type="file" id="imgInput" accept="image/*" hidden />
-    <input type="file" id="dsStickerInput" accept="image/*" hidden />
   </section>
 
   <div class="float-rec" id="floatRec">
@@ -672,10 +676,6 @@
 
     <div class="ds-float-tools" id="dsFloatTools">
       <button type="button" class="ds-tool-pill" id="dsToggleFloat" title="Expandir/recolher">›</button>
-      <button type="button" class="ds-tool-pill ds-extra-item" id="dsStickerBtn" title="Adesivo">◔</button>
-      <button type="button" class="ds-tool-pill ds-extra-item" id="dsTapeBtn" title="Fita">▤</button>
-      <button type="button" class="ds-tool-pill ds-extra-item" id="dsTextBtn" title="Texto">T</button>
-      <button type="button" class="ds-tool-pill ds-extra-item" id="dsImgBtn" title="Imagem">🖼</button>
       <button type="button" class="ds-tool-pill ds-extra-item" id="dsBgBtn" title="Quadros de pintura">📄</button>
       <button type="button" class="ds-tool-pill ds-extra-item" id="dsClearBtn" title="Limpar folha">🧹</button>
     </div>
@@ -1174,7 +1174,7 @@
     function exportBackupJson() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
-      a.download = `sistema-v4.2-${todayISO()}.json`; a.click(); toast("Backup exportado");
+      a.download = `sistema-v5.0-${todayISO()}.json`; a.click(); toast("Backup exportado");
     }
     $("dBackup").onclick = exportBackupJson;
 
@@ -1271,6 +1271,63 @@
     }
     $("edBody").addEventListener("input", updateStats);
 
+    // Checklist v5.0: Enter / -> cria linha abaixo, Backspace em vazio remove e volta foco
+    function addCheckAt(index, focusIt = true) {
+      checks.splice(index, 0, { text: "", done: false });
+      renderChecks(index);
+      if (focusIt) {
+        setTimeout(() => {
+          const inp = $("chkBox").querySelectorAll('input[type="text"]')[index];
+          inp?.focus();
+        }, 10);
+      }
+    }
+    function renderChecks(focusIndex = -1) {
+      const box = $("chkBox");
+      box.innerHTML = checks.map((c, i) => `
+        <div class="chk-row ${c.done ? "done" : ""}">
+          <input type="checkbox" class="chk-check" ${c.done ? "checked" : ""} />
+          <input type="text" value="${esc(c.text)}" enterkeyhint="enter" placeholder="Novo item" />
+          <button type="button" class="chk-del" title="Remover item">✕</button>
+        </div>
+      `).join("");
+
+      box.querySelectorAll(".chk-row").forEach((row, i) => {
+        const cb = row.querySelector('input[type="checkbox"]');
+        const inp = row.querySelector('input[type="text"]');
+        const del = row.querySelector(".chk-del");
+
+        cb.onchange = () => {
+          checks[i].done = cb.checked;
+          row.classList.toggle("done", cb.checked);
+        };
+        inp.oninput = () => {
+          checks[i].text = inp.value;
+        };
+        inp.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.keyCode === 13) {
+            e.preventDefault();
+            addCheckAt(i + 1, true);
+          } else if (e.key === "Backspace" && inp.value === "" && checks.length > 1) {
+            e.preventDefault();
+            checks.splice(i, 1);
+            renderChecks();
+            const prev = box.querySelectorAll('input[type="text"]')[Math.max(0, i - 1)];
+            prev?.focus();
+          }
+        });
+        del.onclick = () => {
+          checks.splice(i, 1);
+          renderChecks();
+        };
+      });
+
+      if (focusIndex >= 0) {
+        const target = box.querySelectorAll('input[type="text"]')[focusIndex];
+        target?.focus();
+      }
+    }
+
     function openEditor(note, isoOverride) {
       editing = note ? { ...note } : { isoDate: isoOverride || selISO };
       $("edCat").innerHTML = ["Sem categoria", ...db.categories.filter(c => !c.hidden).map(c => c.name)].map(c => `<option ${c === (note?.category || "Sem categoria") ? "selected" : ""}>${esc(c)}</option>`).join("");
@@ -1291,19 +1348,17 @@
       savedRange = null; closeFmtPopovers();
       renderChecks(); syncFmtStates(); updateStats(); $("panelFont").classList.remove("open"); $("panelEmoji").classList.remove("open"); $("editor").classList.add("open");
     }
-    function renderChecks() {
-      $("chkBox").innerHTML = checks.map((c, i) => `<div class="chk-row ${c.done?"done":""}"><input type="checkbox" ${c.done?"checked":""} onchange="checks[${i}].done=this.checked;renderChecks()"/><input type="text" value="${esc(c.text)}" oninput="checks[${i}].text=this.value" placeholder="Item"/><button class="mini" onclick="checks.splice(${i},1);renderChecks()">✕</button></div>`).join("");
-    }
     $("fabNotes").onclick = () => openEditor(null, todayISO());
     $("fabCal").onclick = () => openEditor(null, selISO);
 
     function commitNote(extra = {}) {
+      const cleanChecks = checks.filter(c => (c.text || "").trim() !== "" || c.done);
       const title = $("edTitle").value.trim(), body = $("edBody").innerHTML;
-      if (!title && !strip(body) && !checks.length && !drawingData && !imgData && !audioData && !editing?.id) return;
+      if (!title && !strip(body) && !cleanChecks.length && !drawingData && !imgData && !audioData && !editing?.id) return;
       const now = new Date();
       const rec = {
         id: editing?.id || uid(), title, body, font: $("edBody").style.fontFamily, fontSize: currentFontSizePx,
-        category: $("edCat").value, checks, drawing: drawingData, drawBgMode, image: imgData, audio: audioData, bg: bgVal, tags: tagsVal,
+        category: $("edCat").value, checks: cleanChecks, drawing: drawingData, drawBgMode, image: imgData, audio: audioData, bg: bgVal, tags: tagsVal,
         pinned: !!editing?.pinned, favorite: !!editing?.favorite, archived: !!editing?.archived, trashed: !!editing?.trashed,
         reminder: editing?.reminder || "", locked: !!editing?.locked, pin: editing?.pin || "",
         isoDate: editing?.isoDate || todayISO(),
@@ -1322,7 +1377,7 @@
 
     $("tbFont").onclick = () => { saveSelection(); $("panelFont").classList.toggle("open"); $("panelEmoji").classList.remove("open"); closeFmtPopovers(); syncFmtStates(); };
     $("tbEmoji").onclick = () => { saveSelection(); $("panelEmoji").classList.toggle("open"); $("panelFont").classList.remove("open"); closeFmtPopovers(); };
-    $("tbChk").onclick = () => { checks.push({ text: "", done: false }); renderChecks(); };
+    $("tbChk").onclick = () => { addCheckAt(checks.length, true); };
     $("tbImg").onclick = () => $("imgInput").click();
     $("imgInput").onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { imgData = r.result; $("edImg").src = imgData; $("edImg").style.display = "block"; }; r.readAsDataURL(f); };
     $("tbBg").onclick = () => { const p = ["", "#f5f3ff", "#f4f4f5", "#ede9fe", "#e7e5e4"]; bgVal = p[(p.indexOf(bgVal) + 1) % p.length]; $("editor").style.background = bgVal || "var(--editor-bg)"; };
@@ -1380,9 +1435,9 @@
       openLockModal({ title: "CENTRAL DE AJUDA · SISTEMA", desc: "Use Aa para fontes/cores, abas de emojis por tema, ↶/↷ para desfazer/refazer e 🔒 para bloquear notas com senha.", hideInput: true, onConfirm: () => {} });
     };
     $("mDel").onclick = () => { commitNote({ trashed: true }); $("editor").classList.remove("open"); render(); };
-    $("btnLocal").onclick = () => toast("Sistema v4.2 · pronto para GitHub");
+    $("btnLocal").onclick = () => toast("Sistema v5.0 · pronto para GitHub");
 
-    // Estúdio de desenho v4.2
+    // Estúdio de desenho v5.0
     const DS_PEN_MODELS = [
       { id: "marker", color: "#7c3aed", width: 14, alpha: 0.9, label: "Caneta aquarela", kind: "marker" },
       { id: "highlighter", color: "#facc15", width: 22, alpha: 0.45, label: "Marca-texto", kind: "highlighter" },
@@ -1647,14 +1702,6 @@
     };
 
     $("dsToggleFloat").onclick = () => { const wrap = $("dsFloatTools"); wrap.classList.toggle("collapsed"); $("dsToggleFloat").textContent = wrap.classList.contains("collapsed") ? "‹" : "›"; };
-    $("dsStickerBtn").onclick = () => { const s = prompt("Cole um emoji para adesivo:", "⭐"); if (!s) return; dsCtx.save(); dsCtx.font = "96px sans-serif"; dsCtx.textAlign = "center"; dsCtx.textBaseline = "middle"; dsCtx.fillText(s, dsCanvas.width * 0.5, dsCanvas.height * 0.4); dsCtx.restore(); pushDsHistory(); };
-    $("dsTapeBtn").onclick = () => { dsCtx.save(); dsCtx.fillStyle = "rgba(169, 141, 243, 0.55)"; dsCtx.fillRect(dsCanvas.width * 0.25, 90, dsCanvas.width * 0.5, 44); dsCtx.restore(); pushDsHistory(); };
-    $("dsTextBtn").onclick = () => { const txt = prompt("Texto no desenho:"); if (!txt) return; const pen = getActivePen(); dsCtx.save(); dsCtx.fillStyle = pen.eraser ? "#09090b" : pen.color; dsCtx.font = "bold 36px system-ui, sans-serif"; dsCtx.fillText(txt, 70, 220); dsCtx.restore(); pushDsHistory(); };
-    $("dsImgBtn").onclick = () => $("dsStickerInput").click();
-    $("dsStickerInput").onchange = e => {
-      const f = e.target.files?.[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const w = dsCanvas.width * 0.45, h = (img.height / img.width) * w; dsCtx.drawImage(img, (dsCanvas.width - w) / 2, (dsCanvas.height - h) / 2, w, h); pushDsHistory(); }; img.src = r.result; }; r.readAsDataURL(f); e.target.value = "";
-    };
 
     $("tbDraw").onclick = () => {
       dsBgId = drawBgMode || "blank";
@@ -1718,7 +1765,7 @@
       loadImgToDs(prev); $("drawBgModal").classList.remove("open"); toast("Quadro aplicado");
     };
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=4.2").catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=5.0").catch(() => {}));
     render();
   </script>
 </body>
