@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#6d28d9" />
-  <link rel="manifest" href="./manifest.json?v=5.2" />
-  <title>Sistema · v5.2</title>
+  <meta name="theme-color" content="#09090b" />
+  <link rel="manifest" href="./manifest.json?v=5.0" />
+  <title>Sistema</title>
   <style>
     :root {
       --bg: #faf8f5;
@@ -17,7 +17,7 @@
       --accent: #6d28d9;
       --accent-dark: #5b21b6;
       --accent-soft: #ddd6fe;
-      --editor-bg: #fcf7ec;
+      --editor-bg: #f5f3ff;
       --border: rgba(9, 9, 11, 0.14);
       --danger: #dc2626;
       --ok: #16a34a;
@@ -273,7 +273,7 @@
       <span class="title-txt" id="topTitle">Sistema</span>
     </div>
     <div class="appbar-right">
-      <button class="pill" id="btnLocal">V5.2</button>
+      <button class="pill" id="btnLocal">V5.0</button>
       <button class="icon-btn" id="btnSearch" aria-label="Buscar">🔍</button>
       <button class="icon-btn" id="btnCal" aria-label="Calendário">📅</button>
       <button class="icon-btn" id="btnMore" aria-label="Mais opções">⋮</button>
@@ -304,7 +304,7 @@
   <div class="backdrop" id="backdrop"></div>
   <aside class="drawer" id="drawer">
     <div class="brand">Siste<span>ma</span></div>
-    <div class="pro-card"><span>Caderno Pessoal</span><span class="pro-badge">V5.2</span></div>
+    <div class="pro-card"><span>Caderno Pessoal</span><span class="pro-badge">V5.0</span></div>
     <div class="d-group">
       <button class="d-item active" id="dAllToggle"><span>▭ Todas as notas <small id="cntAll">(0)</small></span><span>▾</span></button>
       <div id="dCatSub"></div>
@@ -662,16 +662,15 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const VERSION = "v5.2";
-    const KEY = "sistema_v5_2_db";
-    const RECENT_COLORS_KEY = "sistema_recent_colors_v5_2";
+    const KEY = "sistema_v2_db";
+    const RECENT_COLORS_KEY = "sistema_recent_colors_v1";
     const $ = id => document.getElementById(id);
     const uid = () => String(Date.now()) + Math.random().toString(36).slice(2, 6);
     const todayISO = () => new Date().toISOString().slice(0, 10);
     const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
     const strip = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return (d.textContent || "").trim(); };
 
-    let db = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("sistema_v2_db") || "null") || {
+    let db = JSON.parse(localStorage.getItem(KEY) || "null") || {
       categories: [
         { id: "c1", name: "Escola", locked: false, hidden: false },
         { id: "c2", name: "Compras", locked: false, hidden: false }
@@ -767,7 +766,7 @@
       commitNote();
       const payload = {
         app: "Sistema",
-        version: VERSION,
+        version: "5.0",
         exportedAt: new Date().toISOString(),
         note: editing || {
           title: $("edTitle").value.trim(),
@@ -804,7 +803,7 @@
     const closeDrawer = () => { $("backdrop").classList.remove("open"); $("drawer").classList.remove("open"); };
     $("btnMenu").onclick = openDrawer; $("backdrop").onclick = closeDrawer;
     $("dTheme").onclick = () => { db.dark = !db.dark; save(); render(); };
-    $("dBackup").onclick = () => downloadFile(JSON.stringify(db, null, 2), `sistema-${VERSION}-${todayISO()}.json`);
+    $("dBackup").onclick = () => downloadFile(JSON.stringify(db, null, 2), `sistema-v5.0-${todayISO()}.json`);
     $("btnMore").onclick = e => { e.stopPropagation(); $("popover").classList.toggle("open"); };
     document.addEventListener("click", e => {
       $("popover").classList.remove("open"); $("edMenu").classList.remove("open");
@@ -1025,7 +1024,7 @@
     $("dbgConfirm").onclick = () => { $("drawBgModal").classList.remove("open"); toast("Quadro aplicado"); };
 
     buildColorPicker();
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=5.2").catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=5.0").catch(() => {}));
     render();
   </script>
 </body>
