@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
-  <link rel="manifest" href="./manifest.json?v=3.2" />
+  <link rel="manifest" href="./manifest.json?v=3.5" />
   <title>Sistema</title>
   <style>
     :root {
@@ -22,6 +22,9 @@
       --danger: #dc2626;
       --ok: #16a34a;
       --shadow: 0 12px 30px rgba(9, 9, 11, 0.16);
+      --art-stroke: #18181b;
+      --art-fill: #18181b;
+      --art-card: #ffffff;
     }
     body.dark {
       --bg: #09090b;
@@ -33,6 +36,9 @@
       --editor-bg: #17161a;
       --border: rgba(255, 255, 255, 0.13);
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+      --art-stroke: #f4f4f5;
+      --art-fill: #f4f4f5;
+      --art-card: #141418;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
@@ -78,6 +84,11 @@
     .note-meta { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-top: 8px; }
 
     .empty { display: flex; flex-direction: column; align-items: center; padding: 54px 16px; gap: 18px; text-align: center; }
+    .empty-art { width: 170px; height: 148px; display: block; }
+    .empty-art .art-stroke { stroke: var(--art-stroke); }
+    .empty-art .art-fill { fill: var(--art-fill); }
+    .empty-art .art-card { fill: var(--art-card); stroke: var(--art-stroke); }
+    .empty-art .art-pen { fill: var(--accent); stroke: var(--art-stroke); }
     .bubble { position: relative; background: #18181b; color: #fafafa; padding: 13px 18px; border-radius: 16px; font-weight: 700; max-width: 270px; box-shadow: var(--shadow); }
     .bubble::after { content: ""; position: absolute; right: 22px; bottom: -9px; border-width: 9px 8px 0; border-style: solid; border-color: #18181b transparent transparent; }
 
@@ -109,10 +120,9 @@
     .cat-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 8px; }
     .mini { padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 
-    /* Modal estilo "Sistema" para bloqueio/senha */
     .lock-backdrop { position: fixed; inset: 0; z-index: 130; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 18px; }
     .lock-backdrop.open { display: flex; }
-    .lock-box { width: 100%; max-width: 350px; background: #101016; color: #f4f4f5; border: 1.5px solid #6d28d9; box-shadow: 0 0 0 1px rgba(221, 214, 254, 0.16), 0 18px 45px rgba(109, 40, 217, 0.35); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .lock-box { width: 100%; max-width: 360px; background: #101016; color: #f4f4f5; border: 1.5px solid #6d28d9; box-shadow: 0 0 0 1px rgba(221, 214, 254, 0.16), 0 18px 45px rgba(109, 40, 217, 0.35); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
     .lock-head { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(221, 214, 254, 0.25); font-weight: 900; letter-spacing: 0.04em; color: #ddd6fe; font-size: 0.88rem; }
     .lock-input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(221, 214, 254, 0.3); background: #181822; color: #ffffff; font-size: 0.95rem; outline: none; }
     .lock-input:focus { border-color: #a855f7; }
@@ -161,15 +171,24 @@
     .ed-panel { display: none; padding: 10px 14px; background: var(--surface); border-top: 1.5px solid var(--sep); gap: 8px; flex-direction: column; }
     .ed-panel.open { display: flex; }
     .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .swatch { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border); cursor: pointer; }
+    .swatch { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border); cursor: pointer; display: grid; place-items: center; font-size: 0.7rem; font-weight: 900; }
     .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; font-size: 1.3rem; text-align: center; max-height: 150px; overflow-y: auto; }
+    .font-size-sel { border: 1px solid var(--border); background: var(--surface-2); border-radius: 8px; padding: 5px 8px; font-size: 0.78rem; font-weight: 700; }
 
-    .ed-menu { position: fixed; top: 50px; right: 10px; z-index: 105; width: 256px; background: var(--surface); border: 1px solid var(--sep); border-radius: 16px; box-shadow: var(--shadow); display: none; overflow: hidden; }
+    .emoji-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; border-bottom: 1px solid var(--sep); }
+    .emoji-tabs::-webkit-scrollbar { display: none; }
+    .emoji-tab { flex: 0 0 auto; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .emoji-tab.active { background: var(--accent); color: #ffffff; border-color: transparent; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; font-size: 1.32rem; text-align: center; max-height: 158px; overflow-y: auto; }
+    .emoji-btn { border: none; background: transparent; border-radius: 8px; padding: 4px 0; cursor: pointer; }
+    .emoji-btn:active { background: var(--surface-2); }
+
+    .ed-menu { position: fixed; top: 50px; right: 10px; z-index: 105; width: 266px; background: var(--surface); border: 1px solid var(--sep); border-radius: 16px; box-shadow: var(--shadow); display: none; overflow: hidden; max-height: 82vh; overflow-y: auto; }
     .ed-menu.open { display: block; }
     .ed-quick { display: grid; grid-template-columns: repeat(3, 1fr); padding: 10px 6px; border-bottom: 1px solid var(--sep); font-size: 0.76rem; }
-    .ed-quick button { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
-    .ed-menu-item { width: 100%; display: flex; gap: 12px; padding: 11px 16px; border: none; background: transparent; text-align: left; font-size: 0.9rem; cursor: pointer; }
+    .ed-quick button { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; }
+    .ed-menu-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border: none; background: transparent; text-align: left; font-size: 0.9rem; cursor: pointer; }
+    .ed-menu-item:hover { background: var(--surface-2); }
     .ed-menu-item.danger { color: var(--danger); }
 
     .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 140; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
@@ -183,7 +202,7 @@
       <span class="title-txt" id="topTitle">Sistema</span>
     </div>
     <div class="appbar-right">
-      <button class="pill" id="btnLocal">V3.2</button>
+      <button class="pill" id="btnLocal">V3.5</button>
       <button class="icon-btn" id="btnSearch" aria-label="Buscar">🔍</button>
       <button class="icon-btn" id="btnCal" aria-label="Calendário">📅</button>
       <button class="icon-btn" id="btnMore" aria-label="Mais opções">⋮</button>
@@ -216,7 +235,7 @@
     <div class="brand">Siste<span>ma</span></div>
     <div class="pro-card">
       <span>Caderno Pessoal</span>
-      <span class="pro-badge">V3.2</span>
+      <span class="pro-badge">V3.5</span>
     </div>
     <div class="d-group">
       <button class="d-item active" id="dAllToggle">
@@ -269,7 +288,7 @@
     </div>
     <div class="d-group">
       <button class="d-item" id="dBackup"><span>☁ Backup (.json)</span><span>›</span></button>
-      <button class="d-item" id="dTheme"><span>⚙ Modo escuro</span><span id="themeLbl">Off</span></button>
+      <button class="d-item" id="dTheme"><span id="themeName">⚙ Modo escuro</span><span id="themeLbl">On</span></button>
     </div>
   </aside>
 
@@ -326,7 +345,6 @@
     </div>
   </div>
 
-  <!-- Modal estilo "Sistema" para senha / bloqueio -->
   <div class="lock-backdrop" id="lockModal">
     <div class="lock-box">
       <div class="lock-head">
@@ -402,32 +420,45 @@
         <button type="button" class="mini" onclick="document.execCommand('strikeThrough')"><s>S</s></button>
         <button type="button" class="mini" onclick="document.execCommand('justifyLeft')">≡</button>
         <button type="button" class="mini" onclick="document.execCommand('justifyCenter')">☰</button>
+        <select class="font-size-sel" id="fontSizeSel" onchange="setFontSizePx(this.value)">
+          <option value="14">14</option>
+          <option value="16" selected>16</option>
+          <option value="18">18</option>
+          <option value="22">22</option>
+        </select>
       </div>
       <div class="row-wrap">
-        <span style="font-size:0.74rem;color:var(--muted);">Cor:</span>
-        <div class="swatch" style="background:#09090b;" onclick="document.execCommand('foreColor',false,'#09090b')"></div>
-        <div class="swatch" style="background:#6d28d9;" onclick="document.execCommand('foreColor',false,'#6d28d9')"></div>
-        <div class="swatch" style="background:#ea580c;" onclick="document.execCommand('foreColor',false,'#ea580c')"></div>
-        <div class="swatch" style="background:#ec4899;" onclick="document.execCommand('foreColor',false,'#ec4899')"></div>
-        <div class="swatch" style="background:#dc2626;" onclick="document.execCommand('foreColor',false,'#dc2626')"></div>
-        <div class="swatch" style="background:#16a34a;" onclick="document.execCommand('foreColor',false,'#16a34a')"></div>
+        <span style="font-size:0.74rem;color:var(--muted);">A</span>
+        <div class="swatch" style="background:transparent;" title="Limpar cor" onclick="document.execCommand('removeFormat')">⊘</div>
+        <div class="swatch" style="background:#fda4af;" onclick="document.execCommand('foreColor',false,'#fda4af')"></div>
+        <div class="swatch" style="background:#fde047;" onclick="document.execCommand('foreColor',false,'#fde047')"></div>
+        <div class="swatch" style="background:#a3e635;" onclick="document.execCommand('foreColor',false,'#a3e635')"></div>
+        <div class="swatch" style="background:#67e8f9;" onclick="document.execCommand('foreColor',false,'#67e8f9')"></div>
+        <div class="swatch" style="background:#c4b5fd;" onclick="document.execCommand('foreColor',false,'#c4b5fd')"></div>
+        <div class="swatch" style="background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#8b5cf6,#ec4899,#f43f5e);" onclick="document.execCommand('foreColor',false,'#6d28d9')"></div>
       </div>
       <div class="row-wrap">
-        <span style="font-size:0.74rem;color:var(--muted);">Realce:</span>
-        <div class="swatch" style="background:#ddd6fe;" onclick="document.execCommand('hiliteColor',false,'#ddd6fe')"></div>
-        <div class="swatch" style="background:#fde68a;" onclick="document.execCommand('hiliteColor',false,'#fde68a')"></div>
-        <div class="swatch" style="background:#fbcfe8;" onclick="document.execCommand('hiliteColor',false,'#fbcfe8')"></div>
-        <div class="swatch" style="background:#fed7aa;" onclick="document.execCommand('hiliteColor',false,'#fed7aa')"></div>
-        <div class="swatch" style="background:#e4e4e7;" onclick="document.execCommand('hiliteColor',false,'#e4e4e7')"></div>
+        <span style="font-size:0.74rem;color:var(--muted);text-decoration:underline;">A</span>
+        <div class="swatch" style="background:#0f172a;" onclick="document.execCommand('hiliteColor',false,'#0f172a')"></div>
+        <div class="swatch" style="background:#2563eb;" onclick="document.execCommand('hiliteColor',false,'#2563eb')"></div>
+        <div class="swatch" style="background:#ef4444;" onclick="document.execCommand('hiliteColor',false,'#ef4444')"></div>
+        <div class="swatch" style="background:#f97316;" onclick="document.execCommand('hiliteColor',false,'#f97316')"></div>
+        <div class="swatch" style="background:#16a34a;" onclick="document.execCommand('hiliteColor',false,'#16a34a')"></div>
+        <div class="swatch" style="background:#7c3aed;" onclick="document.execCommand('hiliteColor',false,'#7c3aed')"></div>
+        <div class="swatch" style="background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#8b5cf6,#ec4899,#f43f5e);" onclick="document.execCommand('hiliteColor',false,'#ddd6fe')"></div>
       </div>
       <div class="font-grid">
         <button type="button" class="mini" style="font-family:Georgia,serif;" onclick="setFont('Georgia,serif')">Clássica</button>
         <button type="button" class="mini" style="font-family:'Courier New',monospace;" onclick="setFont('\'Courier New\',monospace')">Mono</button>
         <button type="button" class="mini" style="font-family:system-ui,sans-serif;" onclick="setFont('system-ui,sans-serif')">Padrão</button>
+        <button type="button" class="mini" style="font-family:'Trebuchet MS',sans-serif;" onclick="setFont('\'Trebuchet MS\',sans-serif')">Caderno</button>
+        <button type="button" class="mini" style="font-family:'Palatino Linotype',serif;" onclick="setFont('\'Palatino Linotype\',serif')">Editorial</button>
+        <button type="button" class="mini" style="font-family:'Brush Script MT',cursive;" onclick="setFont('\'Brush Script MT\',cursive')">Manuscrita</button>
       </div>
     </div>
 
     <div class="ed-panel" id="panelEmoji">
+      <div class="emoji-tabs" id="emojiTabs"></div>
       <div class="emoji-grid" id="emojiGrid"></div>
     </div>
 
@@ -466,17 +497,64 @@
 
   <div class="ed-menu" id="edMenu">
     <div class="ed-quick">
-      <button id="qPin"><span>📌</span><span>Fixar</span></button>
-      <button id="qRem"><span>⏰</span><span>Lembrete</span></button>
-      <button id="qLock"><span>🔒</span><span>Bloquear</span></button>
+      <button id="qPin">
+        <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/></svg>
+        <span>Fixar</span>
+      </button>
+      <button id="qRem">
+        <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4M10 11h4M5 3L2 6M22 6l-3-3"/></svg>
+        <span>Lembrete</span>
+      </button>
+      <button id="qLock">
+        <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+        <span>Bloquear</span>
+      </button>
     </div>
-    <button class="ed-menu-item" id="mRead"><span>📖</span><span>Modo de leitura</span></button>
-    <button class="ed-menu-item" id="mTag"><span>#</span><span>Adicionar etiquetas</span></button>
-    <button class="ed-menu-item" id="mExport"><span>⤓</span><span>Exportar (.txt)</span></button>
-    <button class="ed-menu-item" id="mFav"><span>☆</span><span>Favoritos</span></button>
-    <button class="ed-menu-item" id="mArc"><span>⤓</span><span>Arquivar</span></button>
+    <button class="ed-menu-item" id="mRead">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h7a3 3 0 013 3v12a3 3 0 00-3-3H2V5zM22 5h-7a3 3 0 00-3 3v12a3 3 0 013-3h7V5z"/></svg>
+      <span>Modo de leitura</span>
+    </button>
+    <button class="ed-menu-item" id="mTag">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h15M4 15h15M10 4L8 20M16 4l-2 16"/></svg>
+      <span>Adicionar etiquetas</span>
+    </button>
+    <button class="ed-menu-item" id="mWidget">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></svg>
+      <span>Adicionar widget</span>
+    </button>
+    <button class="ed-menu-item" id="mPdf">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 17V7h4a2.5 2.5 0 010 5H9"/></svg>
+      <span>Exportar para PDF</span>
+    </button>
+    <button class="ed-menu-item" id="mSearchIn">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <span>Pesquisar</span>
+    </button>
+    <button class="ed-menu-item" id="mDetails">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <span>Detalhes da nota</span>
+    </button>
+    <button class="ed-menu-item" id="mFav">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.8 6.1 21l1.2-6.5-4.8-4.6 6.6-.9L12 3z"/></svg>
+      <span>Adicionar aos favoritos</span>
+    </button>
+    <button class="ed-menu-item" id="mArc">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a2 2 0 002 2h10a2 2 0 002-2V9M10 13h4"/></svg>
+      <span>Arquivar</span>
+    </button>
     <button class="ed-menu-item" id="mRestore" style="display:none;"><span>↺</span><span>Restaurar nota</span></button>
-    <button class="ed-menu-item danger" id="mDel"><span>🗑</span><span>Excluir</span></button>
+    <button class="ed-menu-item" id="mSyncBackup">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H7a4.5 4.5 0 01-.7-8.95A6 6 0 0118 8.5a4 4 0 01-.5 7.98"/><path d="M12 16v-5M9.5 13.5L12 11l2.5 2.5"/></svg>
+      <span>Sincronizar e backup</span>
+    </button>
+    <button class="ed-menu-item" id="mHelp">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8.5 8.5 0 01-8.5 8.5H4l1.7-3.4A8.5 8.5 0 1121 12z"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/></svg>
+      <span>Central de ajuda</span>
+    </button>
+    <button class="ed-menu-item danger" id="mDel">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
+      <span>Excluir</span>
+    </button>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -505,19 +583,25 @@
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(db));
     const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200); };
-    const applyTheme = () => { document.body.classList.toggle("dark", !!db.dark); $("themeLbl").textContent = db.dark ? "On" : "Off"; };
+    const applyTheme = () => {
+      document.body.classList.toggle("dark", !!db.dark);
+      $("themeName").textContent = db.dark ? "⚙ Modo escuro" : "☀ Modo claro";
+      $("themeLbl").textContent = "On";
+    };
 
-    function openLockModal({ title, desc, placeholder, initialValue, onConfirm }) {
+    function openLockModal({ title, desc, placeholder, initialValue, hideInput, onConfirm }) {
       $("lockTitle").textContent = title;
       $("lockDesc").textContent = desc;
+      $("lockInput").style.display = hideInput ? "none" : "block";
       $("lockInput").placeholder = placeholder || "Digite a senha";
       $("lockInput").value = initialValue || "";
       lockCallback = onConfirm;
       $("lockModal").classList.add("open");
-      setTimeout(() => $("lockInput").focus(), 40);
+      if (!hideInput) setTimeout(() => $("lockInput").focus(), 40);
     }
     function closeLockModal() {
       $("lockModal").classList.remove("open");
+      $("lockInput").style.display = "block";
       lockCallback = null;
     }
     $("lockCancel").onclick = closeLockModal;
@@ -582,7 +666,17 @@
       $("notesList").className = `notes ${db.viewMode}`;
       if (!list.length) {
         $("notesList").className = "notes list";
-        $("notesList").innerHTML = `<div class="empty"><svg width="160" height="140" viewBox="0 0 180 160" fill="none"><line x1="20" y1="142" x2="160" y2="142" stroke="#18181b" stroke-width="2"/><rect x="28" y="34" width="38" height="48" rx="6" fill="#fff" stroke="#18181b" stroke-width="2"/><circle cx="106" cy="46" r="16" fill="#18181b"/><path d="M72 142c0-26 14-44 34-44s34 18 34 44" fill="#fff" stroke="#18181b" stroke-width="2.2"/><path d="M104 112l34-24 6 8-34 24-10 3 4-11z" fill="#6d28d9" stroke="#18181b" stroke-width="1.5"/></svg><div class="bubble">${navFilter === "trash" ? "Lixeira vazia" : "Toque para adicionar sua primeira nota"}</div></div>`;
+        $("notesList").innerHTML = `
+          <div class="empty">
+            <svg class="empty-art" viewBox="0 0 180 160" fill="none">
+              <line class="art-stroke" x1="20" y1="142" x2="160" y2="142" stroke-width="2.4"/>
+              <rect class="art-card" x="28" y="34" width="38" height="48" rx="6" stroke-width="2.4"/>
+              <circle class="art-fill" cx="106" cy="46" r="16"/>
+              <path class="art-card" d="M72 142c0-26 14-44 34-44s34 18 34 44" stroke-width="2.4"/>
+              <path class="art-pen" d="M104 112l34-24 6 8-34 24-10 3 4-11z" stroke-width="1.8"/>
+            </svg>
+            <div class="bubble">${navFilter === "trash" ? "Lixeira vazia" : "Toque para adicionar sua primeira nota"}</div>
+          </div>`;
         return;
       }
       $("notesList").innerHTML = list.map(n => {
@@ -623,9 +717,15 @@
     }
 
     $("btnEmptyTrash").onclick = () => {
-      if (!confirm("Esvaziar permanentemente a lixeira?")) return;
-      db.notes = db.notes.filter(n => !n.trashed);
-      save(); render(); toast("Lixeira esvaziada");
+      openLockModal({
+        title: "NOTIFICAÇÃO · LIXEIRA",
+        desc: "Deseja esvaziar permanentemente todos os itens da lixeira? Essa ação não pode ser desfeita.",
+        hideInput: true,
+        onConfirm: () => {
+          db.notes = db.notes.filter(n => !n.trashed);
+          save(); render(); toast("Lixeira esvaziada");
+        }
+      });
     };
 
     const openDrawer = () => { $("backdrop").classList.add("open"); $("drawer").classList.add("open"); };
@@ -637,8 +737,15 @@
       if (navFilter === "tags") { const tags = [...new Set(db.notes.flatMap(n => n.tags || []))]; activeTag = (prompt(tags.length ? `Etiquetas: ${tags.join(", ")}` : "Sem etiquetas") || "").trim(); navFilter = "all"; }
       closeDrawer(); showView("viewNotes"); render();
     });
-    $("dTheme").onclick = () => { db.dark = !db.dark; save(); applyTheme(); };
-    $("dBackup").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" })); a.download = `sistema-v3.2-${todayISO()}.json`; a.click(); };
+    $("dTheme").onclick = () => { db.dark = !db.dark; save(); applyTheme(); render(); };
+    function exportBackupJson() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
+      a.download = `sistema-v3.5-${todayISO()}.json`;
+      a.click();
+      toast("Backup exportado");
+    }
+    $("dBackup").onclick = exportBackupJson;
 
     function openCatMgr() {
       $("catRows").innerHTML = db.categories.map((c, i) => `
@@ -697,7 +804,8 @@
     $("calNext").onclick = () => { calDate.setMonth(calDate.getMonth() + 1); renderCal(); };
     $("calToday").onclick = () => { calDate = new Date(); selISO = todayISO(); renderCal(); };
 
-    $("btnSearch").onclick = () => { $("searchModal").classList.add("open"); $("searchInput").value = ""; $("searchOut").innerHTML = ""; $("searchInput").focus(); };
+    const openSearch = () => { $("searchModal").classList.add("open"); $("searchInput").value = ""; $("searchOut").innerHTML = ""; $("searchInput").focus(); };
+    $("btnSearch").onclick = openSearch;
     $("closeSearch").onclick = () => $("searchModal").classList.remove("open");
     $("searchInput").oninput = () => {
       const q = $("searchInput").value.trim().toLowerCase();
@@ -728,9 +836,26 @@
       o.classList.add("active"); drawBgMode = o.dataset.dbg; paintDrawBg();
     });
 
-    const EMOJIS = ["😀","😂","😍","🔥","✨","📌","✅","📝","🛒","📚","💡","🎯","❤️","🙏","🚀","☕","📅","🔒","🎙","⭐"];
-    $("emojiGrid").innerHTML = EMOJIS.map(e => `<button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="document.execCommand('insertText',false,'${e}')">${e}</button>`).join("");
-    window.setFont = f => $("edBody").style.fontFamily = f;
+    const EMOJI_CATS = [
+      { id: "faces", label: "Rostos", items: ["😀","😂","😍","🤩","😎","🥳","🤔","😅","😭","😡","😴","🤒","🥲","🤗","🫡","🫣","🤓","😤","🥺","🤯","😇","😈","🫶","🙌"] },
+      { id: "money", label: "Finanças", items: ["💰","💵","💳","🪙","🏦","💎","📈","📉","🧾","🏷️","🛒","💼","📊","🔐","💱","⚖️","📦","🧮","🪪","🏧","💹","📑"] },
+      { id: "goals", label: "Metas", items: ["🔥","⚡","🔋","🏆","🥇","🥈","🥉","🎯","👑","🏅","🚀","✅","📌","⏰","📅","🧭","🛠️","🎓","📚","💡","📝","🔔","🏁","⭐"] },
+      { id: "social", label: "Social", items: ["💬","💌","📨","📞","📱","🤝","👏","👍","👎","❤️","💖","👥","🫂","🗣️","📣","🌐","✉️","📇","🎉","🎁","☕","🍽️","🏠","🧳"] },
+      { id: "sports", label: "Esporte", items: ["⚽","🏀","🏈","⚾","🎾","🏐","🏓","🏸","⛳","🛹","🛼","⏱️","🏋️","🚴","🏊","🥊","🧘","🎯","🏆","🚩","⚡","🔥","💪","🎽"] },
+      { id: "tech", label: "Tech", items: ["💻","🖥️","⌨️","🖱️","📱","🖨️","🔌","🔋","📡","☁️","🔒","⚙️","🧩","📂","🗂️","🖍️","✏️","📐","🎙️","🎧","📷","🛡️","💾","🧠"] }
+    ];
+    let activeEmojiCat = EMOJI_CATS[0].id;
+    function renderEmojiPicker() {
+      $("emojiTabs").innerHTML = EMOJI_CATS.map(c => `<button type="button" class="emoji-tab ${c.id === activeEmojiCat ? "active" : ""}" data-ec="${c.id}">${c.label}</button>`).join("");
+      $("emojiTabs").querySelectorAll(".emoji-tab").forEach(b => b.onclick = () => { activeEmojiCat = b.dataset.ec; renderEmojiPicker(); });
+      const cat = EMOJI_CATS.find(c => c.id === activeEmojiCat) || EMOJI_CATS[0];
+      $("emojiGrid").innerHTML = cat.items.map(e => `<button type="button" class="emoji-btn" onclick="insertEmoji('${e}')">${e}</button>`).join("");
+    }
+    window.insertEmoji = e => { $("edBody").focus(); document.execCommand("insertText", false, e); updateStats(); };
+    renderEmojiPicker();
+
+    window.setFont = f => { $("edBody").style.fontFamily = f; updateStats(); };
+    window.setFontSizePx = px => { $("edBody").style.fontSize = `${Number(px) || 16}px`; };
 
     function updateStats() {
       const txt = strip($("edBody").innerHTML);
@@ -746,6 +871,9 @@
       $("edTitle").value = note?.title || "";
       $("edBody").innerHTML = note?.body || "";
       $("edBody").style.fontFamily = note?.font || "system-ui,sans-serif";
+      const fz = parseInt(note?.fontSize || "16", 10) || 16;
+      $("edBody").style.fontSize = `${fz}px`;
+      $("fontSizeSel").value = String(fz);
       const now = new Date();
       $("edDate").textContent = note?.dateLabel || `Hoje, ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
       checks = note?.checks ? JSON.parse(JSON.stringify(note.checks)) : [];
@@ -772,6 +900,7 @@
       const now = new Date();
       const rec = {
         id: editing?.id || uid(), title, body, font: $("edBody").style.fontFamily,
+        fontSize: parseInt($("fontSizeSel").value || "16", 10) || 16,
         category: $("edCat").value, checks, drawing: drawingData, drawBgMode, image: imgData, audio: audioData, bg: bgVal, tags: tagsVal,
         pinned: !!editing?.pinned, favorite: !!editing?.favorite, archived: !!editing?.archived, trashed: !!editing?.trashed,
         reminder: editing?.reminder || "", locked: !!editing?.locked, pin: editing?.pin || "",
@@ -837,14 +966,40 @@
     };
     $("mRead").onclick = () => { const ro = $("edBody").contentEditable === "false"; $("edBody").contentEditable = ro ? "true" : "false"; toast(ro ? "Edição" : "Leitura"); };
     $("mTag").onclick = () => { const t = prompt("Etiquetas (vírgula):", tagsVal.join(", ")); if (t !== null) tagsVal = t.split(",").map(s => s.trim()).filter(Boolean); };
-    $("mExport").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([`${$("edTitle").value}\n\n${strip($("edBody").innerHTML)}`], { type: "text/plain" })); a.download = "nota.txt"; a.click(); };
+    $("mWidget").onclick = () => {
+      commitNote();
+      const payload = JSON.stringify({ id: editing?.id || "", title: $("edTitle").value.trim() || "Sem título", category: $("edCat").value, snippet: strip($("edBody").innerHTML).slice(0, 140) });
+      navigator.clipboard?.writeText(payload).catch(() => {});
+      toast("Payload de widget copiado");
+    };
+    $("mPdf").onclick = () => { commitNote(); window.print(); };
+    $("mSearchIn").onclick = () => { commitNote(); $("editor").classList.remove("open"); openSearch(); };
+    $("mDetails").onclick = () => {
+      const txt = strip($("edBody").innerHTML);
+      const words = txt ? txt.split(/\s+/).length : 0;
+      openLockModal({
+        title: "DETALHES DA NOTA",
+        desc: `Categoria: ${$("edCat").value} · Palavras: ${words} · Caracteres: ${txt.length} · Data: ${$("edDate").textContent}`,
+        hideInput: true,
+        onConfirm: () => {}
+      });
+    };
     $("mFav").onclick = () => { editing.favorite = !editing.favorite; toast("Favorito atualizado"); };
     $("mArc").onclick = () => { commitNote({ archived: true }); $("editor").classList.remove("open"); render(); };
     $("mRestore").onclick = () => { commitNote({ trashed: false, archived: false }); $("editor").classList.remove("open"); render(); toast("Nota restaurada"); };
+    $("mSyncBackup").onclick = () => { commitNote(); exportBackupJson(); };
+    $("mHelp").onclick = () => {
+      openLockModal({
+        title: "CENTRAL DE AJUDA · SISTEMA",
+        desc: "Use Aa para fontes/cores, abas de emojis por tema, ↶/↷ para desfazer/refazer e 🔒 para bloquear notas com senha.",
+        hideInput: true,
+        onConfirm: () => {}
+      });
+    };
     $("mDel").onclick = () => { commitNote({ trashed: true }); $("editor").classList.remove("open"); render(); };
-    $("btnLocal").onclick = () => toast("Sistema v3.2 · tema roxo");
+    $("btnLocal").onclick = () => toast("Sistema v3.5 · tema roxo");
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=3.2").catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=3.5").catch(() => {}));
     render();
   </script>
 </body>
