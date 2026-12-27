@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
-  <link rel="manifest" href="./manifest.json?v=3.8" />
+  <link rel="manifest" href="./manifest.json?v=4.2" />
   <title>Sistema</title>
   <style>
     :root {
@@ -97,8 +97,9 @@
 
     .popover { position: fixed; top: 52px; right: 10px; z-index: 60; width: 232px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); display: none; overflow: hidden; }
     .popover.open { display: block; }
-    .popover button { width: 100%; display: flex; gap: 12px; padding: 12px 16px; border: none; background: transparent; text-align: left; font-size: 0.92rem; cursor: pointer; }
+    .popover button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: none; background: transparent; text-align: left; font-size: 0.94rem; font-weight: 600; cursor: pointer; position: relative; }
     .popover button:hover { background: var(--surface-2); }
+    .pop-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; margin-left: auto; }
 
     .backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.52); display: none; }
     .backdrop.open { display: block; }
@@ -120,17 +121,17 @@
     .cat-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 8px; }
     .mini { padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 
-    .lock-backdrop { position: fixed; inset: 0; z-index: 130; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 18px; }
+    .lock-backdrop { position: fixed; inset: 0; z-index: 160; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 18px; }
     .lock-backdrop.open { display: flex; }
     .lock-box { width: 100%; max-width: 360px; background: #101016; color: #f4f4f5; border: 1.5px solid #6d28d9; box-shadow: 0 0 0 1px rgba(221, 214, 254, 0.16), 0 18px 45px rgba(109, 40, 217, 0.35); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
     .lock-head { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(221, 214, 254, 0.25); font-weight: 900; letter-spacing: 0.04em; color: #ddd6fe; font-size: 0.88rem; }
     .lock-input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(221, 214, 254, 0.3); background: #181822; color: #ffffff; font-size: 0.95rem; outline: none; }
     .lock-input:focus { border-color: #a855f7; }
     .lock-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px; }
-    .lock-btn { padding: 10px; border-radius: 10px; border: 1px solid rgba(221, 214, 254, 0.4); background: rgba(109, 40, 217, 0.18); color: #ffffff; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; }
+    .lock-btn { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(221, 214, 254, 0.4); background: rgba(109, 40, 217, 0.18); color: #ffffff; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap; }
     .lock-btn.primary { background: #6d28d9; border-color: #8b5cf6; }
 
-    .color-backdrop { position: fixed; inset: 0; z-index: 135; background: rgba(0, 0, 0, 0.62); display: none; align-items: flex-end; }
+    .color-backdrop { position: fixed; inset: 0; z-index: 155; background: rgba(0, 0, 0, 0.62); display: none; align-items: flex-end; }
     .color-backdrop.open { display: flex; }
     .color-sheet { width: 100%; max-width: 520px; margin: 0 auto; background: var(--surface); border-radius: 22px 22px 0 0; padding: 16px 16px 22px; border-top: 1.5px solid var(--sep); box-shadow: var(--shadow); }
     .color-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
@@ -160,8 +161,9 @@
     .ed-meta select { border: none; background: transparent; font-weight: 700; outline: none; }
     .ed-body { flex: 1; overflow-y: auto; padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 10px; }
     .ed-title { border: none; background: transparent; font-size: 1.35rem; font-weight: 800; outline: none; width: 100%; }
-    .ed-rich { min-height: 150px; outline: none; font-size: 1rem; line-height: 1.55; }
+    .ed-rich { min-height: 150px; outline: none; font-size: 1rem; line-height: 1.55; transition: outline 0.15s, background 0.15s; }
     .ed-rich:empty::before { content: attr(data-ph); color: var(--muted); }
+    .ed-rich.text-focus-active { outline: 2px solid rgba(37, 99, 235, 0.45); border-radius: 10px; background: rgba(37, 99, 235, 0.04); padding: 6px; }
     .ed-stats { padding: 6px 16px; font-size: 0.72rem; color: var(--muted); border-top: 1.5px solid var(--sep); display: flex; justify-content: space-between; background: var(--surface); }
     .chk-row { display: flex; align-items: center; gap: 8px; }
     .chk-row input[type="text"] { flex: 1; border: none; border-bottom: 1px dashed var(--border); background: transparent; padding: 4px; outline: none; }
@@ -179,13 +181,14 @@
     .ed-panel.open { display: flex; }
     .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .swatch { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border); cursor: pointer; display: grid; place-items: center; font-size: 0.7rem; font-weight: 900; }
+    .swatch.active { outline: 2.5px solid #2563eb; outline-offset: 2px; }
     .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
     .fmt-toolbar { position: relative; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .fmt-sep { width: 1px; height: 22px; background: var(--sep); margin: 0 2px; }
     .fmt-btn { min-width: 36px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
-    .fmt-btn.active { background: rgba(109, 40, 217, 0.16); border-color: var(--accent); color: var(--ink); }
-    body.dark .fmt-btn.active { background: rgba(109, 40, 217, 0.34); color: #f5f3ff; }
+    .fmt-btn.active { background: rgba(37, 99, 235, 0.16); border-color: #2563eb; color: #1d4ed8; }
+    body.dark .fmt-btn.active { background: rgba(109, 40, 217, 0.36); border-color: #a855f7; color: #f5f3ff; }
 
     .fmt-popover { position: fixed; z-index: 120; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 8px; display: none; gap: 6px; align-items: center; }
     .fmt-popover.open { display: flex; }
@@ -212,22 +215,58 @@
     .ed-menu-item:hover { background: var(--surface-2); }
     .ed-menu-item.danger { color: var(--danger); }
 
+    /* Estúdio de desenho v4.2 */
     .draw-studio { position: fixed; inset: 0; z-index: 125; background: #f8fafc; color: #09090b; display: none; flex-direction: column; }
     .draw-studio.open { display: flex; }
     .ds-top { height: 56px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; background: #ffffff; border-bottom: 1px solid #e4e4e7; }
     .ds-canvas-wrap { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #eef2f6; padding: 10px; }
     .ds-canvas-wrap canvas { width: 100%; height: 100%; max-width: 920px; background: #ffffff; border-radius: 12px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12); touch-action: none; }
-    .ds-float-tools { position: fixed; top: 68px; right: 12px; z-index: 127; display: flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 999px; padding: 4px 8px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1); }
+
+    .ds-float-tools { position: fixed; top: 68px; right: 12px; z-index: 127; display: flex; align-items: center; gap: 4px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 3px 6px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1); }
+    .ds-float-tools.collapsed .ds-extra-item { display: none; }
+    .ds-tool-pill { width: 32px; height: 32px; border: none; background: transparent; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #0f172a; }
+    .ds-tool-pill:hover { background: #f1f5f9; }
+
+    .ds-controls-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: #ffffff; border-top: 1px solid #e4e4e7; font-size: 0.78rem; }
+    .ds-size-group { display: flex; align-items: center; gap: 6px; flex: 1; }
+    .ds-size-group input[type="range"] { flex: 1; accent-color: #6d28d9; }
+    .ds-active-color-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700; cursor: pointer; }
+    .ds-color-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.25); }
+
     .ds-menu { position: fixed; top: 54px; right: 10px; z-index: 132; width: 248px; background: #ffffff; color: #09090b; border: 1px solid #e4e4e7; border-radius: 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22); display: none; overflow: hidden; }
     .ds-menu.open { display: block; }
     .ds-menu button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: none; background: transparent; text-align: left; font-size: 0.94rem; font-weight: 600; cursor: pointer; }
     .ds-menu button:hover { background: #f4f4f5; }
     .ds-menu button.danger { color: #dc2626; }
+
     .ds-dock { background: #ffffff; border-top: 1px solid #e4e4e7; padding: 6px 8px 10px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; align-items: end; }
-    .ds-pen { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding-top: 6px; border-radius: 10px 10px 0 0; transition: transform 0.15s; }
+    .ds-pen { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding-top: 6px; border-radius: 10px 10px 0 0; transition: transform 0.15s; position: relative; }
     .ds-pen.active { transform: translateY(-8px); background: #f3e8ff; }
-    .ds-pen-body { width: 26px; height: 54px; border-radius: 7px 7px 2px 2px; border: 1.5px solid rgba(15, 23, 42, 0.22); position: relative; }
     .ds-pen-tip { width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 14px solid #0f172a; margin-bottom: -2px; }
+    .ds-pen-body { width: 26px; height: 52px; border-radius: 7px 7px 2px 2px; border: 1.5px solid rgba(15, 23, 42, 0.24); position: relative; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; }
+    .ds-pen-band { width: 100%; height: 8px; background: rgba(15, 23, 42, 0.78); }
+    .ds-palette-body { width: 32px; height: 52px; border-radius: 10px; border: 1.5px solid rgba(15, 23, 42, 0.2); background: conic-gradient(#ef4444, #f59e0b, #84cc16, #06b6d4, #6366f1, #ec4899, #ef4444); display: grid; place-items: center; }
+    .ds-palette-core { width: 16px; height: 16px; border-radius: 50%; background: #ffffff; border: 2px solid #0f172a; }
+    .ds-pen-lbl { font-size: 0.62rem; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+    .ds-tool-pop { position: fixed; left: 12px; right: 12px; bottom: 146px; z-index: 136; max-width: 360px; margin: 0 auto; background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 20px; padding: 16px 18px 18px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18); display: none; flex-direction: column; gap: 14px; }
+    .ds-tool-pop.open { display: flex; }
+    .ds-tool-pop::after { content: ""; position: absolute; bottom: -9px; left: var(--pop-arrow, 50%); transform: translateX(-50%) rotate(45deg); width: 16px; height: 16px; background: #ffffff; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+    .ds-pop-title { text-align: center; font-size: 1.05rem; font-weight: 700; color: #0f172a; }
+    .ds-pop-preview { height: 96px; border-radius: 14px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .ds-pop-label { font-size: 0.9rem; font-weight: 600; color: #334155; }
+    .ds-pop-slider { width: 100%; accent-color: #0284c7; height: 6px; cursor: pointer; }
+    .ds-line-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .ds-line-btn { height: 46px; border-radius: 12px; border: 1.5px solid transparent; background: transparent; display: grid; place-items: center; cursor: pointer; color: #0f172a; font-size: 1.15rem; }
+    .ds-line-btn.active { background: #e0f2fe; border-color: #7dd3fc; color: #0284c7; }
+    .ds-color-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .ds-color-dot-btn { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(15, 23, 42, 0.14); cursor: pointer; position: relative; }
+    .ds-color-dot-btn.active { outline: 2.5px solid #a855f7; outline-offset: 2px; }
+    .ds-color-wheel { background: conic-gradient(#ef4444,#f59e0b,#84cc16,#06b6d4,#3b82f6,#a855f7,#ec4899,#ef4444); }
+    .ds-eraser-circle-wrap { height: 112px; display: grid; place-items: center; }
+    .ds-eraser-circle { border-radius: 50%; background: #e2e8f0; transition: width 0.1s, height 0.1s; }
+    .ds-clear-all-btn { width: 100%; height: 50px; border-radius: 999px; border: 1.5px solid #e2e8f0; background: #ffffff; color: #ea580c; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; }
+    .ds-clear-all-btn:active { background: #fff7ed; }
 
     .dbg-modal { position: fixed; inset: 0; z-index: 138; background: #ffffff; color: #09090b; display: none; flex-direction: column; }
     .dbg-modal.open { display: flex; }
@@ -249,7 +288,7 @@
     .dbg-footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 18px 18px; background: linear-gradient(transparent, #ffffff 32%); }
     .dbg-select-btn { width: 100%; height: 48px; border: none; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #0284c7); color: #ffffff; font-weight: 900; letter-spacing: 0.05em; cursor: pointer; }
 
-    .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 140; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 170; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
     .toast.show { opacity: 1; }
   </style>
 </head>
@@ -260,7 +299,7 @@
       <span class="title-txt" id="topTitle">Sistema</span>
     </div>
     <div class="appbar-right">
-      <button class="pill" id="btnLocal">V3.8</button>
+      <button class="pill" id="btnLocal">V4.2</button>
       <button class="icon-btn" id="btnSearch" aria-label="Buscar">🔍</button>
       <button class="icon-btn" id="btnCal" aria-label="Calendário">📅</button>
       <button class="icon-btn" id="btnMore" aria-label="Mais opções">⋮</button>
@@ -280,11 +319,27 @@
   </header>
 
   <div class="popover" id="popover">
-    <button id="opView"><span>▤</span><span id="opViewTxt">Visão de lista</span></button>
-    <button id="opSelect"><span>☑</span><span>Selecionar</span></button>
-    <button id="opSort"><span>⇅</span><span>Ordenar</span></button>
-    <button id="opSync"><span>↻</span><span>Recarregar / limpar cache</span></button>
-    <button id="opImport"><span>⤓</span><span>Importar (.json)</span></button>
+    <button id="opView">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span id="opViewTxt">Visão em grade</span>
+    </button>
+    <button id="opSelect">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8 12l2.5 2.5L16 9"/></svg>
+      <span>Selecionar</span>
+    </button>
+    <button id="opSort">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M7 20l-3-3M7 20l3-3M11 6h9M11 12h7M11 18h5"/></svg>
+      <span>Ordenar</span>
+      <span class="pop-dot" id="sortDot"></span>
+    </button>
+    <button id="opSync">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 01-15.3 6.4L3 16M3 12a9 9 0 0115.3-6.4L21 8"/><path d="M3 21v-5h5M21 3v5h-5"/></svg>
+      <span>Sincronizar</span>
+    </button>
+    <button id="opImport">
+      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+      <span>Importar</span>
+    </button>
   </div>
   <input type="file" id="jsonInput" accept="application/json,.json" hidden />
 
@@ -293,7 +348,7 @@
     <div class="brand">Siste<span>ma</span></div>
     <div class="pro-card">
       <span>Caderno Pessoal</span>
-      <span class="pro-badge">V3.8</span>
+      <span class="pro-badge">V4.2</span>
     </div>
     <div class="d-group">
       <button class="d-item active" id="dAllToggle">
@@ -473,14 +528,15 @@
     <div class="ed-panel" id="panelFont">
       <div class="fmt-toolbar">
         <button type="button" class="fmt-btn" id="fmtBold" onclick="toggleFmt('bold', this)"><strong>B</strong></button>
-        <button type="button" class="fmt-btn" id="fmtItalic" onclick="toggleFmt('italic', this)"><em>I</em></button>
+        <button type="button" class="fmt-btn" id="fmtItalic" title="Itálico" onclick="toggleFmt('italic', this)"><em>/</em></button>
         <button type="button" class="fmt-btn" id="fmtUnderline" onclick="toggleFmt('underline', this)"><u>U</u></button>
         <button type="button" class="fmt-btn" id="fmtStrike" onclick="toggleFmt('strikeThrough', this)"><s>S</s></button>
+        <button type="button" class="fmt-btn" id="fmtShadow" title="Sombra no pé das letras" onclick="toggleTextShadow(this)">Sombra</button>
         <span class="fmt-sep"></span>
         <button type="button" class="fmt-btn" id="btnAlignPop" aria-label="Alinhamento" onclick="toggleFmtPopover('align', event)">
           <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
         </button>
-        <button type="button" class="fmt-btn" id="btnListFmt" title="Lista" onclick="execEd('insertUnorderedList')">
+        <button type="button" class="fmt-btn" id="btnListFmt" title="Lista" onclick="toggleFmt('insertUnorderedList', this)">
           <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1.3" fill="currentColor"/><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="5" cy="18" r="1.3" fill="currentColor"/></svg>
         </button>
         <span class="fmt-sep"></span>
@@ -489,14 +545,14 @@
           <span id="sizeBtnArrow" style="font-size:0.7rem;">▾</span>
         </button>
       </div>
-      <div class="row-wrap">
+      <div class="row-wrap" id="textColorRow">
         <span style="font-size:0.74rem;color:var(--muted);">A</span>
-        <div class="swatch" style="background:transparent;" title="Limpar cor" onclick="execEd('foreColor', null)">⊘</div>
-        <div class="swatch" style="background:#fda4af;" onclick="applyColorDirect('foreColor','#fda4af')"></div>
-        <div class="swatch" style="background:#fde047;" onclick="applyColorDirect('foreColor','#fde047')"></div>
-        <div class="swatch" style="background:#a3e635;" onclick="applyColorDirect('foreColor','#a3e635')"></div>
-        <div class="swatch" style="background:#67e8f9;" onclick="applyColorDirect('foreColor','#67e8f9')"></div>
-        <div class="swatch" style="background:#c4b5fd;" onclick="applyColorDirect('foreColor','#c4b5fd')"></div>
+        <div class="swatch" style="background:transparent;" title="Limpar cor" onclick="toggleColorSwatch('foreColor', null, this)">⊘</div>
+        <div class="swatch" data-color="#fda4af" style="background:#fda4af;" onclick="toggleColorSwatch('foreColor','#fda4af',this)"></div>
+        <div class="swatch" data-color="#fde047" style="background:#fde047;" onclick="toggleColorSwatch('foreColor','#fde047',this)"></div>
+        <div class="swatch" data-color="#a3e635" style="background:#a3e635;" onclick="toggleColorSwatch('foreColor','#a3e635',this)"></div>
+        <div class="swatch" data-color="#67e8f9" style="background:#67e8f9;" onclick="toggleColorSwatch('foreColor','#67e8f9',this)"></div>
+        <div class="swatch" data-color="#c4b5fd" style="background:#c4b5fd;" onclick="toggleColorSwatch('foreColor','#c4b5fd',this)"></div>
         <div class="swatch" style="background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#8b5cf6,#ec4899,#f43f5e);" title="Mais cores" onclick="openColorPicker('foreColor')"></div>
       </div>
       <div class="row-wrap">
@@ -563,6 +619,7 @@
       </button>
     </div>
     <input type="file" id="imgInput" accept="image/*" hidden />
+    <input type="file" id="dsStickerInput" accept="image/*" hidden />
   </section>
 
   <div class="float-rec" id="floatRec">
@@ -586,85 +643,98 @@
         <span>Bloquear</span>
       </button>
     </div>
-    <button class="ed-menu-item" id="mRead">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h7a3 3 0 013 3v12a3 3 0 00-3-3H2V5zM22 5h-7a3 3 0 00-3 3v12a3 3 0 013-3h7V5z"/></svg>
-      <span>Modo de leitura</span>
-    </button>
-    <button class="ed-menu-item" id="mTag">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h15M4 15h15M10 4L8 20M16 4l-2 16"/></svg>
-      <span>Adicionar etiquetas</span>
-    </button>
-    <button class="ed-menu-item" id="mWidget">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></svg>
-      <span>Adicionar widget</span>
-    </button>
-    <button class="ed-menu-item" id="mPdf">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 17V7h4a2.5 2.5 0 010 5H9"/></svg>
-      <span>Exportar para PDF</span>
-    </button>
-    <button class="ed-menu-item" id="mSearchIn">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-      <span>Pesquisar</span>
-    </button>
-    <button class="ed-menu-item" id="mDetails">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-      <span>Detalhes da nota</span>
-    </button>
-    <button class="ed-menu-item" id="mFav">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.8 6.1 21l1.2-6.5-4.8-4.6 6.6-.9L12 3z"/></svg>
-      <span>Adicionar aos favoritos</span>
-    </button>
-    <button class="ed-menu-item" id="mArc">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a2 2 0 002 2h10a2 2 0 002-2V9M10 13h4"/></svg>
-      <span>Arquivar</span>
-    </button>
+    <button class="ed-menu-item" id="mRead"><span>📖</span><span>Modo de leitura</span></button>
+    <button class="ed-menu-item" id="mTag"><span>#</span><span>Adicionar etiquetas</span></button>
+    <button class="ed-menu-item" id="mWidget"><span>⧉</span><span>Adicionar widget</span></button>
+    <button class="ed-menu-item" id="mPdf"><span>📄</span><span>Exportar para PDF</span></button>
+    <button class="ed-menu-item" id="mSearchIn"><span>🔍</span><span>Pesquisar</span></button>
+    <button class="ed-menu-item" id="mDetails"><span>ⓘ</span><span>Detalhes da nota</span></button>
+    <button class="ed-menu-item" id="mFav"><span>★</span><span>Adicionar aos favoritos</span></button>
+    <button class="ed-menu-item" id="mArc"><span>⤓</span><span>Arquivar</span></button>
     <button class="ed-menu-item" id="mRestore" style="display:none;"><span>↺</span><span>Restaurar nota</span></button>
-    <button class="ed-menu-item" id="mSyncBackup">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H7a4.5 4.5 0 01-.7-8.95A6 6 0 0118 8.5a4 4 0 01-.5 7.98"/><path d="M12 16v-5M9.5 13.5L12 11l2.5 2.5"/></svg>
-      <span>Sincronizar e backup</span>
-    </button>
-    <button class="ed-menu-item" id="mHelp">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8.5 8.5 0 01-8.5 8.5H4l1.7-3.4A8.5 8.5 0 1121 12z"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/></svg>
-      <span>Central de ajuda</span>
-    </button>
-    <button class="ed-menu-item danger" id="mDel">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
-      <span>Excluir</span>
-    </button>
+    <button class="ed-menu-item" id="mSyncBackup"><span>☁</span><span>Sincronizar e backup</span></button>
+    <button class="ed-menu-item" id="mHelp"><span>?</span><span>Central de ajuda</span></button>
+    <button class="ed-menu-item danger" id="mDel"><span>🗑</span><span>Excluir</span></button>
   </div>
 
   <section class="draw-studio" id="drawStudio">
     <div class="ds-top">
-      <button type="button" class="icon-btn" id="dsSave" title="Salvar desenho">✓</button>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <button type="button" class="icon-btn" id="dsBackQuadros" title="Salvar e sair">‹</button>
+        <button type="button" class="icon-btn" id="dsSave" title="Salvar desenho">✓</button>
+      </div>
       <div style="display:flex;gap:8px;">
         <button type="button" class="icon-btn" id="dsUndo" title="Desfazer">↶</button>
         <button type="button" class="icon-btn" id="dsRedo" title="Refazer">↷</button>
       </div>
       <button type="button" class="icon-btn" id="dsMore" title="Opções">⋮</button>
     </div>
-    <div class="ds-float-tools">
-      <button type="button" class="icon-btn" id="dsBgBtn" title="Fundo do papel">📄</button>
-      <button type="button" class="icon-btn" id="dsClearBtn" title="Limpar folha">🧹</button>
+
+    <div class="ds-float-tools" id="dsFloatTools">
+      <button type="button" class="ds-tool-pill" id="dsToggleFloat" title="Expandir/recolher">›</button>
+      <button type="button" class="ds-tool-pill ds-extra-item" id="dsStickerBtn" title="Adesivo">◔</button>
+      <button type="button" class="ds-tool-pill ds-extra-item" id="dsTapeBtn" title="Fita">▤</button>
+      <button type="button" class="ds-tool-pill ds-extra-item" id="dsTextBtn" title="Texto">T</button>
+      <button type="button" class="ds-tool-pill ds-extra-item" id="dsImgBtn" title="Imagem">🖼</button>
+      <button type="button" class="ds-tool-pill ds-extra-item" id="dsBgBtn" title="Quadros de pintura">📄</button>
+      <button type="button" class="ds-tool-pill ds-extra-item" id="dsClearBtn" title="Limpar folha">🧹</button>
     </div>
+
     <div class="ds-canvas-wrap">
       <canvas id="dsCanvas" width="900" height="1200"></canvas>
     </div>
+
+    <div class="ds-controls-bar">
+      <button type="button" class="ds-active-color-btn" id="dsColorBtn" title="Mudar cor do lápis atual">
+        <span class="ds-color-dot" id="dsColorDot"></span>
+        <span id="dsActivePenName">Lápis preto</span>
+      </button>
+      <div class="ds-size-group">
+        <span>Traço</span>
+        <input type="range" id="dsWidthRange" min="1" max="42" value="4" />
+        <span id="dsWidthLbl">4px</span>
+      </div>
+      <button type="button" class="mini" id="dsCycleModelBtn" title="Trocar modelo de lápis">Modelo ↻</button>
+    </div>
+
+    <div class="ds-tool-pop" id="dsPenPop">
+      <div class="ds-pop-title" id="dsPenPopTitle">Caneta aquarela</div>
+      <div class="ds-pop-preview">
+        <svg id="dsPenPreviewSvg" viewBox="0 0 240 70" width="220" height="64" fill="none">
+          <path id="dsPenPreviewPath" d="M22 44 C70 12, 120 64, 218 28" stroke="#a855f7" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="ds-pop-label">Tamanho</div>
+      <input type="range" class="ds-pop-slider" id="dsPenSizeSlider" min="1" max="42" value="6" />
+      <div class="ds-pop-label">Linha</div>
+      <div class="ds-line-row" id="dsLineRow">
+        <button type="button" class="ds-line-btn active" data-shape="free" title="Livre">〰</button>
+        <button type="button" class="ds-line-btn" data-shape="line" title="Reta">／</button>
+        <button type="button" class="ds-line-btn" data-shape="circle" title="Círculo">○</button>
+        <button type="button" class="ds-line-btn" data-shape="rect" title="Quadrado">□</button>
+      </div>
+      <div class="ds-pop-label">Cor</div>
+      <div class="ds-color-row" id="dsColorRow"></div>
+    </div>
+
+    <div class="ds-tool-pop" id="dsEraserPop">
+      <div class="ds-pop-title">Borracha</div>
+      <div class="ds-eraser-circle-wrap">
+        <div class="ds-eraser-circle" id="dsEraserCircle" style="width:52px;height:52px;"></div>
+      </div>
+      <div class="ds-pop-label">Tamanho</div>
+      <input type="range" class="ds-pop-slider" id="dsEraserSizeSlider" min="6" max="80" value="26" />
+      <button type="button" class="ds-clear-all-btn" id="dsEraseAllBtn">APAGAR TUDO</button>
+    </div>
+
     <div class="ds-dock" id="dsDock"></div>
   </section>
 
   <div class="ds-menu" id="dsMenu">
-    <button type="button" id="dsShareImg">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 5"/></svg>
-      <span>Compartilhar como imagem</span>
-    </button>
-    <button type="button" id="dsSharePdf">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M9 17v-5h2.5a1.5 1.5 0 010 3H9"/></svg>
-      <span>Compartilhar como PDF</span>
-    </button>
-    <button type="button" class="danger" id="dsDelete">
-      <svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
-      <span>Excluir</span>
-    </button>
+    <button type="button" id="dsMenuQuadros"><span>📄</span><span>Selecionar quadro de pintura</span></button>
+    <button type="button" id="dsShareImg"><span>🖼</span><span>Compartilhar como imagem</span></button>
+    <button type="button" id="dsSharePdf"><span>📄</span><span>Compartilhar como PDF</span></button>
+    <button type="button" class="danger" id="dsDelete"><span>🗑</span><span>Excluir</span></button>
   </div>
 
   <div class="dbg-modal" id="drawBgModal">
@@ -711,14 +781,16 @@
     let mr = null, chunks = [], recSec = 0, recInt = null;
     let lockCallback = null;
 
-    // Seleção e formatação rica
     let savedRange = null;
     let colorTargetCmd = "foreColor";
+    let onColorPickedCallback = null;
     let selectedColorHex = "#c83724";
     let recentColors = JSON.parse(localStorage.getItem(RECENT_COLORS_KEY) || "null") || ["#c83724", "#ec5834", "#a98df3"];
     const FONT_SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 40];
     let currentAlignCmd = "justifyLeft";
     let currentFontSizePx = 16;
+    let activeForeColor = "";
+    let activeShadowColor = "rgba(37, 99, 235, 0.55)";
 
     function saveSelection() {
       const sel = window.getSelection();
@@ -738,15 +810,34 @@
       recentColors = [norm, ...recentColors.filter(c => c.toLowerCase() !== norm)].slice(0, 8);
       localStorage.setItem(RECENT_COLORS_KEY, JSON.stringify(recentColors));
     }
+
+    function syncFmtStates() {
+      const ed = $("edBody");
+      const hasFocus = document.activeElement === ed || (savedRange && ed.contains(savedRange.commonAncestorContainer));
+      ed.classList.toggle("text-focus-active", !!hasFocus);
+      try {
+        $("fmtBold")?.classList.toggle("active", document.queryCommandState("bold"));
+        $("fmtItalic")?.classList.toggle("active", document.queryCommandState("italic"));
+        $("fmtUnderline")?.classList.toggle("active", document.queryCommandState("underline"));
+        $("fmtStrike")?.classList.toggle("active", document.queryCommandState("strikeThrough"));
+        $("btnListFmt")?.classList.toggle("active", document.queryCommandState("insertUnorderedList"));
+      } catch {}
+      const hasShadow = ed.style.textShadow && ed.style.textShadow !== "none";
+      $("fmtShadow")?.classList.toggle("active", !!hasShadow);
+      document.querySelectorAll("#textColorRow .swatch[data-color]").forEach(sw => {
+        sw.classList.toggle("active", !!activeForeColor && sw.dataset.color.toLowerCase() === activeForeColor.toLowerCase());
+      });
+    }
+
     function execEd(cmd, val = null) {
       restoreSelection();
       if (cmd === "foreColor" && !val) document.execCommand("removeFormat", false, null);
       else if (val) document.execCommand(cmd, false, val);
       else document.execCommand(cmd, false, null);
-      saveSelection();
-      updateStats();
+      saveSelection(); syncFmtStates(); updateStats();
     }
     window.execEd = execEd;
+
     window.applyColorDirect = (cmd, hex) => {
       pushRecentColor(hex);
       if (cmd === "hiliteColor") {
@@ -754,9 +845,55 @@
         catch { document.execCommand("backColor", false, hex); }
       } else {
         document.execCommand("foreColor", false, hex);
+        activeForeColor = hex;
+        activeShadowColor = hex;
       }
-      saveSelection();
-      updateStats();
+      saveSelection(); syncFmtStates(); updateStats();
+    };
+
+    window.toggleColorSwatch = (cmd, hex) => {
+      restoreSelection();
+      if (!hex || activeForeColor.toLowerCase() === hex.toLowerCase()) {
+        activeForeColor = "";
+        document.execCommand("removeFormat", false, null);
+        $("edBody").style.color = "";
+        syncFmtStates();
+        return;
+      }
+      activeForeColor = hex;
+      activeShadowColor = hex;
+      window.applyColorDirect(cmd, hex);
+      if ($("edBody").style.textShadow && $("edBody").style.textShadow !== "none") {
+        $("edBody").style.textShadow = `0 3px 0 ${hex}`;
+      }
+      syncFmtStates();
+    };
+
+    window.toggleTextShadow = () => {
+      restoreSelection();
+      const ed = $("edBody");
+      const sel = window.getSelection();
+      const shadowVal = `0 3px 0 ${activeShadowColor}`;
+      if (sel && sel.rangeCount && !sel.getRangeAt(0).collapsed && ed.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+        const range = sel.getRangeAt(0);
+        const host = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+        const span = host?.closest?.("span[data-shadow]");
+        if (span && ed.contains(span)) {
+          span.style.textShadow = "";
+          span.removeAttribute("data-shadow");
+        } else {
+          const s = document.createElement("span");
+          s.dataset.shadow = "1";
+          s.style.textShadow = shadowVal;
+          try { range.surroundContents(s); }
+          catch { const frag = range.extractContents(); s.appendChild(frag); range.insertNode(s); }
+        }
+        saveSelection();
+      } else {
+        const isOn = ed.style.textShadow && ed.style.textShadow !== "none";
+        ed.style.textShadow = isOn ? "" : shadowVal;
+      }
+      syncFmtStates(); updateStats();
     };
 
     function hslToHex(h, s, l) {
@@ -776,10 +913,7 @@
         hues.forEach(h => {
           const hex = hslToHex(h, 82, l);
           const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "color-cell";
-          btn.style.background = hex;
-          btn.title = hex;
+          btn.type = "button"; btn.className = "color-cell"; btn.style.background = hex; btn.title = hex;
           btn.onclick = () => { selectedColorHex = hex; renderRecentColors(); };
           matrix.appendChild(btn);
         });
@@ -790,10 +924,7 @@
         const v = Math.round(248 - (i * 240) / 11);
         const hex = `#${v.toString(16).padStart(2, "0").repeat(3)}`;
         const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "color-cell";
-        btn.style.background = hex;
-        btn.title = hex;
+        btn.type = "button"; btn.className = "color-cell"; btn.style.background = hex; btn.title = hex;
         btn.onclick = () => { selectedColorHex = hex; renderRecentColors(); };
         grays.appendChild(btn);
       }
@@ -806,8 +937,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = `recent-dot ${hex.toLowerCase() === selectedColorHex.toLowerCase() ? "active" : ""}`;
-        b.style.background = hex;
-        b.title = hex;
+        b.style.background = hex; b.title = hex;
         b.onclick = () => { selectedColorHex = hex; renderRecentColors(); };
         wrap.appendChild(b);
       });
@@ -816,31 +946,32 @@
         el.classList.toggle("active", el.title && el.title.toLowerCase() === selectedColorHex.toLowerCase());
       });
     }
-    window.openColorPicker = cmd => {
+    window.openColorPicker = (cmd, initialHex = null, onPick = null) => {
       saveSelection();
       colorTargetCmd = cmd;
-      selectedColorHex = recentColors[0] || (cmd === "hiliteColor" ? "#a98df3" : "#c83724");
-      $("colorTitle").textContent = cmd === "hiliteColor" ? "Cores · Marca-texto" : "Cores · Texto";
+      onColorPickedCallback = typeof onPick === "function" ? onPick : null;
+      selectedColorHex = initialHex || recentColors[0] || (cmd === "hiliteColor" ? "#a98df3" : "#c83724");
+      $("colorTitle").textContent = cmd === "drawPen" ? "Cores · Lápis de desenho" : (cmd === "hiliteColor" ? "Cores · Marca-texto" : "Cores · Texto");
       renderRecentColors();
       $("colorModal").classList.add("open");
     };
-    $("colorClose").onclick = () => $("colorModal").classList.remove("open");
-    $("colorModal").onclick = e => { if (e.target === $("colorModal")) $("colorModal").classList.remove("open"); };
+    $("colorClose").onclick = () => { onColorPickedCallback = null; $("colorModal").classList.remove("open"); };
+    $("colorModal").onclick = e => { if (e.target === $("colorModal")) { onColorPickedCallback = null; $("colorModal").classList.remove("open"); } };
     $("colorClear").onclick = () => {
-      $("colorModal").classList.remove("open");
+      const cb = onColorPickedCallback; onColorPickedCallback = null; $("colorModal").classList.remove("open");
+      if (colorTargetCmd === "drawPen") { if (cb) cb("#18181b"); return; }
+      activeForeColor = "";
       restoreSelection();
-      if (colorTargetCmd === "hiliteColor") {
-        try { document.execCommand("hiliteColor", false, "transparent"); }
-        catch { document.execCommand("backColor", false, "transparent"); }
-      } else {
-        document.execCommand("removeFormat", false, null);
-      }
-      saveSelection(); updateStats(); toast("Cor removida");
+      if (colorTargetCmd === "hiliteColor") { try { document.execCommand("hiliteColor", false, "transparent"); } catch { document.execCommand("backColor", false, "transparent"); } }
+      else document.execCommand("removeFormat", false, null);
+      saveSelection(); syncFmtStates(); updateStats(); toast("Cor removida");
     };
     $("colorApply").onclick = () => {
-      $("colorModal").classList.remove("open");
+      const cb = onColorPickedCallback; onColorPickedCallback = null; $("colorModal").classList.remove("open");
+      pushRecentColor(selectedColorHex);
+      if (colorTargetCmd === "drawPen") { if (cb) cb(selectedColorHex); renderRecentColors(); toast("Cor do lápis atualizada"); return; }
       restoreSelection();
-      applyColorDirect(colorTargetCmd, selectedColorHex);
+      window.applyColorDirect(colorTargetCmd, selectedColorHex);
       renderRecentColors(); toast("Cor aplicada");
     };
 
@@ -864,55 +995,40 @@
       pop.style.left = `${left}px`; pop.style.top = `${top}px`; pop.style.setProperty("--arrow-x", `${arrowX}px`);
     }
     window.toggleFmtPopover = (kind, ev) => {
-      ev.stopPropagation();
-      saveSelection();
+      ev.stopPropagation(); saveSelection();
       const target = kind === "align" ? $("alignPopover") : $("sizePopover");
       const wasOpen = target.classList.contains("open");
       closeFmtPopovers();
-      if (!wasOpen) {
-        positionPopover(target, ev.currentTarget);
-        if (kind === "size") $("sizeBtnArrow").textContent = "▴";
-      }
+      if (!wasOpen) { positionPopover(target, ev.currentTarget); if (kind === "size") $("sizeBtnArrow").textContent = "▴"; }
     };
     window.toggleFmt = (cmd, btn) => {
       execEd(cmd);
-      if (btn) btn.classList.toggle("active", document.queryCommandState(cmd));
+      if (btn && cmd === "insertUnorderedList") btn.classList.toggle("active", document.queryCommandState(cmd));
     };
     window.applyAlign = (cmd, btn) => {
-      currentAlignCmd = cmd;
-      execEd(cmd);
+      currentAlignCmd = cmd; execEd(cmd);
       document.querySelectorAll("#alignPopover .fmt-pop-btn").forEach(b => b.classList.toggle("active", b === btn));
-      const icons = {
-        justifyLeft: '<svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h10M4 18h14"/></svg>',
-        justifyCenter: '<svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M7 12h10M5 18h14"/></svg>',
-        justifyRight: '<svg class="svg-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M10 12h10M6 18h14"/></svg>'
-      };
-      $("btnAlignPop").innerHTML = icons[cmd] || icons.justifyLeft;
       closeFmtPopovers();
     };
     window.applyFontSizeSelection = sz => {
-      currentFontSizePx = Number(sz) || 16;
-      $("sizeBtnLabel").textContent = String(currentFontSizePx);
+      currentFontSizePx = Number(sz) || 16; $("sizeBtnLabel").textContent = String(currentFontSizePx);
       restoreSelection();
       const sel = window.getSelection();
       if (sel && sel.rangeCount && !sel.getRangeAt(0).collapsed && $("edBody").contains(sel.getRangeAt(0).commonAncestorContainer)) {
         const range = sel.getRangeAt(0);
-        const span = document.createElement("span");
-        span.style.fontSize = `${currentFontSizePx}px`;
-        try { range.surroundContents(span); }
-        catch { const frag = range.extractContents(); span.appendChild(frag); range.insertNode(span); }
+        const span = document.createElement("span"); span.style.fontSize = `${currentFontSizePx}px`;
+        try { range.surroundContents(span); } catch { const frag = range.extractContents(); span.appendChild(frag); range.insertNode(span); }
         saveSelection();
-      } else {
-        $("edBody").style.fontSize = `${currentFontSizePx}px`;
-      }
+      } else { $("edBody").style.fontSize = `${currentFontSizePx}px`; }
       buildSizePopover(); updateStats(); closeFmtPopovers();
     };
 
-    $("edBody").addEventListener("keyup", saveSelection);
+    $("edBody").addEventListener("click", () => { saveSelection(); syncFmtStates(); });
+    $("edBody").addEventListener("keyup", () => { saveSelection(); syncFmtStates(); });
     $("edBody").addEventListener("mouseup", saveSelection);
-    $("edBody").addEventListener("touchend", () => setTimeout(saveSelection, 10));
-    buildColorPicker();
-    buildSizePopover();
+    $("edBody").addEventListener("touchend", () => setTimeout(() => { saveSelection(); syncFmtStates(); }, 10));
+    $("edBody").addEventListener("blur", () => setTimeout(syncFmtStates, 80));
+    buildColorPicker(); buildSizePopover();
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(db));
     const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200); };
@@ -922,22 +1038,23 @@
       $("themeLbl").textContent = "On";
     };
 
-    function openLockModal({ title, desc, placeholder, initialValue, hideInput, onConfirm }) {
-      $("lockTitle").textContent = title;
-      $("lockDesc").textContent = desc;
+    function openLockModal({ title, desc, placeholder, initialValue, hideInput, confirmText = "SIM", cancelText = "NÃO", onConfirm, onCancel }) {
+      $("lockTitle").textContent = title; $("lockDesc").textContent = desc;
       $("lockInput").style.display = hideInput ? "none" : "block";
-      $("lockInput").placeholder = placeholder || "Digite a senha";
-      $("lockInput").value = initialValue || "";
+      $("lockInput").placeholder = placeholder || "Digite a senha"; $("lockInput").value = initialValue || "";
+      $("lockConfirm").textContent = confirmText; $("lockCancel").textContent = cancelText;
       lockCallback = onConfirm;
+      $("lockCancel").onclick = () => { closeLockModal(); if (typeof onCancel === "function") onCancel(); };
       $("lockModal").classList.add("open");
       if (!hideInput) setTimeout(() => $("lockInput").focus(), 40);
     }
     function closeLockModal() {
       $("lockModal").classList.remove("open");
       $("lockInput").style.display = "block";
+      $("lockConfirm").textContent = "SIM"; $("lockCancel").textContent = "NÃO";
       lockCallback = null;
+      $("lockCancel").onclick = closeLockModal;
     }
-    $("lockCancel").onclick = closeLockModal;
     $("lockConfirm").onclick = () => { const val = $("lockInput").value; const cb = lockCallback; closeLockModal(); if (cb) cb(val); };
     $("lockInput").addEventListener("keydown", e => { if (e.key === "Enter") $("lockConfirm").click(); });
 
@@ -946,9 +1063,7 @@
       $("dCatSub").innerHTML = db.categories.map(c =>
         `<button class="d-item d-sub" data-chip="${esc(c.name)}"><span>▭ ${esc(c.name)} ${c.locked ? "🔒" : ""}</span><span>${db.notes.filter(n => !n.trashed && !n.archived && n.category === c.name).length}</span></button>`
       ).join("");
-      $("dCatSub").querySelectorAll("[data-chip]").forEach(b => b.onclick = () => {
-        navFilter = "all"; activeChip = b.dataset.chip; closeDrawer(); showView("viewNotes"); render();
-      });
+      $("dCatSub").querySelectorAll("[data-chip]").forEach(b => b.onclick = () => { navFilter = "all"; activeChip = b.dataset.chip; closeDrawer(); showView("viewNotes"); render(); });
     }
     function updateCounts() {
       const n = db.notes;
@@ -964,7 +1079,6 @@
         if (navFilter === "trash") return !!n.trashed;
         if (n.trashed) return false;
         if (navFilter === "archived") return !!n.archived;
-        if (n.archived) return false;
         if (navFilter === "favorite" && !n.favorite) return false;
         if (navFilter === "reminder" && !n.reminder) return false;
         if (activeTag && !(n.tags || []).includes(activeTag)) return false;
@@ -981,7 +1095,7 @@
       $("selBar").classList.toggle("open", selectMode);
       $("appbar").style.display = selectMode ? "none" : "flex";
       $("selCount").textContent = `${selectedIds.size} selecionadas`;
-      $("opViewTxt").textContent = db.viewMode === "grid" ? "Visão de lista" : "Visão de grade";
+      $("opViewTxt").textContent = db.viewMode === "grid" ? "Visão em grade" : "Visão de lista";
 
       const chips = ["Todos", ...db.categories.filter(c => !c.hidden).map(c => c.name)];
       if (!chips.includes(activeChip)) activeChip = "Todos";
@@ -1029,8 +1143,7 @@
           openLockModal({
             title: "NOTIFICAÇÃO · DESBLOQUEAR",
             desc: "Esta nota está protegida. Digite a senha para abrir.",
-            placeholder: "Senha da nota",
-            initialValue: "",
+            placeholder: "Senha da nota", initialValue: "",
             onConfirm: val => { if (val !== n.pin) { toast("Senha incorreta"); return; } openEditor(n); }
           });
           return;
@@ -1061,7 +1174,7 @@
     function exportBackupJson() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
-      a.download = `sistema-v3.8-${todayISO()}.json`; a.click(); toast("Backup exportado");
+      a.download = `sistema-v4.2-${todayISO()}.json`; a.click(); toast("Backup exportado");
     }
     $("dBackup").onclick = exportBackupJson;
 
@@ -1089,8 +1202,7 @@
 
     $("btnMore").onclick = e => { e.stopPropagation(); $("popover").classList.toggle("open"); };
     document.addEventListener("click", e => {
-      $("popover").classList.remove("open");
-      $("edMenu").classList.remove("open");
+      $("popover").classList.remove("open"); $("edMenu").classList.remove("open");
       if (!e.target.closest("#dsMenu, #dsMore")) $("dsMenu").classList.remove("open");
       if (!e.target.closest("#alignPopover, #sizePopover, #btnAlignPop, #btnSizePop")) closeFmtPopovers();
     });
@@ -1153,8 +1265,7 @@
 
     window.setFont = f => { $("edBody").style.fontFamily = f; updateStats(); };
     function updateStats() {
-      const txt = strip($("edBody").innerHTML);
-      const words = txt ? txt.split(/\s+/).length : 0;
+      const txt = strip($("edBody").innerHTML); const words = txt ? txt.split(/\s+/).length : 0;
       $("edWordCount").textContent = `${words} palavras · ${txt.length} caracteres`;
       $("edStatus").textContent = editing?.reminder ? `⏰ ${editing.reminder}` : "";
     }
@@ -1163,25 +1274,22 @@
     function openEditor(note, isoOverride) {
       editing = note ? { ...note } : { isoDate: isoOverride || selISO };
       $("edCat").innerHTML = ["Sem categoria", ...db.categories.filter(c => !c.hidden).map(c => c.name)].map(c => `<option ${c === (note?.category || "Sem categoria") ? "selected" : ""}>${esc(c)}</option>`).join("");
-      $("edTitle").value = note?.title || "";
-      $("edBody").innerHTML = note?.body || "";
+      $("edTitle").value = note?.title || ""; $("edBody").innerHTML = note?.body || "";
       $("edBody").style.fontFamily = note?.font || "system-ui,sans-serif";
-      const fz = parseInt(note?.fontSize || "16", 10) || 16;
-      currentFontSizePx = fz;
-      $("edBody").style.fontSize = `${fz}px`;
-      $("sizeBtnLabel").textContent = String(fz);
-      buildSizePopover();
+      const fz = parseInt(note?.fontSize || "16", 10) || 16; currentFontSizePx = fz;
+      $("edBody").style.fontSize = `${fz}px`; $("sizeBtnLabel").textContent = String(fz); buildSizePopover();
       const now = new Date();
       $("edDate").textContent = note?.dateLabel || `Hoje, ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
       checks = note?.checks ? JSON.parse(JSON.stringify(note.checks)) : [];
       drawingData = note?.drawing || ""; drawBgMode = note?.drawBgMode || "blank";
       imgData = note?.image || ""; audioData = note?.audio || ""; bgVal = note?.bg || ""; tagsVal = note?.tags ? [...note.tags] : [];
+      activeForeColor = ""; $("edBody").style.textShadow = "";
       $("editor").style.background = bgVal || "var(--editor-bg)";
       $("edImg").src = imgData; $("edImg").style.display = imgData ? "block" : "none";
       $("audioCard").classList.toggle("open", !!audioData); $("audioPlayer").src = audioData;
       $("mRestore").style.display = editing?.trashed ? "flex" : "none";
       savedRange = null; closeFmtPopovers();
-      renderChecks(); updateStats(); $("panelFont").classList.remove("open"); $("panelEmoji").classList.remove("open"); $("editor").classList.add("open");
+      renderChecks(); syncFmtStates(); updateStats(); $("panelFont").classList.remove("open"); $("panelEmoji").classList.remove("open"); $("editor").classList.add("open");
     }
     function renderChecks() {
       $("chkBox").innerHTML = checks.map((c, i) => `<div class="chk-row ${c.done?"done":""}"><input type="checkbox" ${c.done?"checked":""} onchange="checks[${i}].done=this.checked;renderChecks()"/><input type="text" value="${esc(c.text)}" oninput="checks[${i}].text=this.value" placeholder="Item"/><button class="mini" onclick="checks.splice(${i},1);renderChecks()">✕</button></div>`).join("");
@@ -1194,8 +1302,7 @@
       if (!title && !strip(body) && !checks.length && !drawingData && !imgData && !audioData && !editing?.id) return;
       const now = new Date();
       const rec = {
-        id: editing?.id || uid(), title, body, font: $("edBody").style.fontFamily,
-        fontSize: currentFontSizePx,
+        id: editing?.id || uid(), title, body, font: $("edBody").style.fontFamily, fontSize: currentFontSizePx,
         category: $("edCat").value, checks, drawing: drawingData, drawBgMode, image: imgData, audio: audioData, bg: bgVal, tags: tagsVal,
         pinned: !!editing?.pinned, favorite: !!editing?.favorite, archived: !!editing?.archived, trashed: !!editing?.trashed,
         reminder: editing?.reminder || "", locked: !!editing?.locked, pin: editing?.pin || "",
@@ -1213,7 +1320,7 @@
     $("edShare").onclick = async () => { const txt = `${$("edTitle").value}\n\n${strip($("edBody").innerHTML)}`; if (navigator.share) { try { await navigator.share({ text: txt }); return; } catch {} } navigator.clipboard?.writeText(txt); toast("Copiado"); };
     $("edMore").onclick = e => { e.stopPropagation(); $("edMenu").classList.toggle("open"); };
 
-    $("tbFont").onclick = () => { saveSelection(); $("panelFont").classList.toggle("open"); $("panelEmoji").classList.remove("open"); closeFmtPopovers(); };
+    $("tbFont").onclick = () => { saveSelection(); $("panelFont").classList.toggle("open"); $("panelEmoji").classList.remove("open"); closeFmtPopovers(); syncFmtStates(); };
     $("tbEmoji").onclick = () => { saveSelection(); $("panelEmoji").classList.toggle("open"); $("panelFont").classList.remove("open"); closeFmtPopovers(); };
     $("tbChk").onclick = () => { checks.push({ text: "", done: false }); renderChecks(); };
     $("tbImg").onclick = () => $("imgInput").click();
@@ -1247,10 +1354,8 @@
     $("qRem").onclick = () => { editing.reminder = prompt("Lembrete (ex: Hoje 18:00):", editing.reminder || "") || ""; updateStats(); toast("Lembrete salvo"); };
     $("qLock").onclick = () => {
       openLockModal({
-        title: "NOTIFICAÇÃO · BLOQUEIO",
-        desc: "Deseja ativar ou alterar a senha desta nota? Deixe vazio para remover.",
-        placeholder: "Nova senha",
-        initialValue: editing?.pin || "",
+        title: "NOTIFICAÇÃO · BLOQUEIO", desc: "Deseja ativar ou alterar a senha desta nota? Deixe vazio para remover.",
+        placeholder: "Nova senha", initialValue: editing?.pin || "",
         onConfirm: val => { editing.pin = (val || "").trim(); editing.locked = !!editing.pin; toast(editing.locked ? "Nota bloqueada" : "Bloqueio removido"); }
       });
     };
@@ -1275,19 +1380,31 @@
       openLockModal({ title: "CENTRAL DE AJUDA · SISTEMA", desc: "Use Aa para fontes/cores, abas de emojis por tema, ↶/↷ para desfazer/refazer e 🔒 para bloquear notas com senha.", hideInput: true, onConfirm: () => {} });
     };
     $("mDel").onclick = () => { commitNote({ trashed: true }); $("editor").classList.remove("open"); render(); };
-    $("btnLocal").onclick = () => toast("Sistema v3.8 · estúdio de desenho ativo");
+    $("btnLocal").onclick = () => toast("Sistema v4.2 · pronto para GitHub");
 
-    // Estúdio de desenho
-    const DS_PENS = [
-      { id: "marker", color: "#7c3aed", width: 14, alpha: 0.9, label: "Marcador" },
-      { id: "highlighter", color: "#facc15", width: 22, alpha: 0.45, label: "Marca-texto" },
-      { id: "pencil", color: "#18181b", width: 4, alpha: 0.85, label: "Lápis" },
-      { id: "fountain", color: "#0284c7", width: 6, alpha: 0.95, label: "Caneta" },
-      { id: "eraserFine", color: "#ffffff", width: 12, alpha: 1, eraser: true, label: "Borracha fina" },
-      { id: "eraser", color: "#ffffff", width: 28, alpha: 1, eraser: true, label: "Borracha" },
-      { id: "paperTool", color: "#09090b", width: 3, alpha: 1, openBg: true, label: "Papel" },
-      { id: "fineliner", color: "#16a34a", width: 2.5, alpha: 1, label: "Fina" }
+    // Estúdio de desenho v4.2
+    const DS_PEN_MODELS = [
+      { id: "marker", color: "#7c3aed", width: 14, alpha: 0.9, label: "Caneta aquarela", kind: "marker" },
+      { id: "highlighter", color: "#facc15", width: 22, alpha: 0.45, label: "Marca-texto", kind: "highlighter" },
+      { id: "pencilBlack", color: "#18181b", width: 4, alpha: 0.95, label: "Lápis preto", kind: "pencil" },
+      { id: "fountain", color: "#0284c7", width: 6, alpha: 0.95, label: "Caneta", kind: "fountain" },
+      { id: "roller", color: "#38bdf8", width: 18, alpha: 0.72, label: "Rolinho", kind: "roller" },
+      { id: "eraser", color: "#ffffff", width: 26, alpha: 1, eraser: true, label: "Borracha", kind: "eraser" },
+      { id: "fineliner", color: "#16a34a", width: 2.5, alpha: 1, label: "Fina", kind: "fineliner" },
+      { id: "palettePicker", color: "#ec4899", width: 6, alpha: 1, isPalette: true, label: "Paleta", kind: "palette" }
     ];
+    const EXTRA_PEN_MODELS = [
+      { id: "brushThick", color: "#e11d48", width: 28, alpha: 0.85, label: "Pincel grosso", kind: "marker" },
+      { id: "calligraphy", color: "#0f172a", width: 9, alpha: 1, label: "Caligrafia", kind: "fountain" },
+      { id: "sketchSoft", color: "#475569", width: 2, alpha: 0.75, label: "Esboço", kind: "fineliner" }
+    ];
+    let dsPenPool = DS_PEN_MODELS.map(p => ({ ...p }));
+    let dsActivePenId = "pencilBlack";
+    let dsExtraIdx = 0;
+    let dsShapeMode = "free";
+    let dsStartPt = null, dsSnapshotBeforeShape = null;
+    const DS_QUICK_COLORS = ["#09090b", "#1d7afc", "#10b981", "#facc15", "#a855f7"];
+
     const BG_TABS = [
       { id: "popular", label: "Popular 🔥" }, { id: "simples", label: "Simples" },
       { id: "planejador", label: "Planejador" }, { id: "criativo", label: "Criativo" },
@@ -1334,8 +1451,60 @@
     };
 
     const dsCanvas = $("dsCanvas"), dsCtx = dsCanvas.getContext("2d");
-    let dsActivePen = DS_PENS[2], dsHistory = [], dsRedoStack = [], dsDrawing = false;
+    let dsHistory = [], dsRedoStack = [], dsDrawing = false;
     let dsBgId = "blank", dsLandscape = false, dsPickedBg = "blank", dsActiveTab = "popular";
+
+    function getActivePen() { return dsPenPool.find(p => p.id === dsActivePenId) || dsPenPool[2]; }
+    function syncPenControls() {
+      const pen = getActivePen();
+      $("dsActivePenName").textContent = pen.label;
+      $("dsColorDot").style.background = pen.eraser ? "#ffffff" : pen.color;
+      $("dsWidthRange").value = String(pen.width);
+      $("dsWidthLbl").textContent = `${pen.width}px`;
+    }
+    function closeDsPops() { $("dsPenPop").classList.remove("open"); $("dsEraserPop").classList.remove("open"); }
+    function positionDsPop(pop, anchorEl) {
+      if (!anchorEl) return;
+      const dockRect = $("dsDock").getBoundingClientRect();
+      const btnRect = anchorEl.getBoundingClientRect();
+      const arrowPx = Math.min(Math.max(24, btnRect.left + btnRect.width / 2 - 12), window.innerWidth - 36);
+      pop.style.setProperty("--pop-arrow", `${arrowPx}px`);
+      pop.style.bottom = `${Math.max(116, window.innerHeight - dockRect.top + 12)}px`;
+    }
+    function syncToolPops() {
+      const pen = getActivePen();
+      $("dsPenPopTitle").textContent = pen.label;
+      $("dsPenSizeSlider").value = String(pen.width);
+      const path = $("dsPenPreviewPath");
+      path.setAttribute("stroke", pen.eraser ? "#94a3b8" : pen.color);
+      path.setAttribute("stroke-width", String(Math.max(2, Math.min(18, pen.width * 0.65))));
+      path.setAttribute("stroke-opacity", String(pen.alpha || 1));
+
+      $("dsLineRow").querySelectorAll(".ds-line-btn").forEach(b => b.classList.toggle("active", b.dataset.shape === dsShapeMode));
+      $("dsColorRow").innerHTML = [
+        ...DS_QUICK_COLORS.map(hex => `<button type="button" class="ds-color-dot-btn ${!pen.eraser && pen.color.toLowerCase() === hex ? "active" : ""}" style="background:${hex};" data-hex="${hex}"></button>`),
+        `<button type="button" class="ds-color-dot-btn ds-color-wheel" data-wheel="1" title="Mais cores"></button>`
+      ].join("");
+      $("dsColorRow").querySelectorAll("[data-hex]").forEach(b => {
+        b.onclick = () => {
+          const target = pen.eraser ? (dsPenPool.find(x => x.id === "pencilBlack") || dsPenPool[2]) : pen;
+          target.color = b.dataset.hex; dsActivePenId = target.id;
+          pushRecentColor(target.color); renderDsDock(); syncToolPops();
+        };
+      });
+      $("dsColorRow").querySelector("[data-wheel]").onclick = () => {
+        const target = pen.eraser ? (dsPenPool.find(x => x.id === "pencilBlack") || dsPenPool[2]) : pen;
+        openColorPicker("drawPen", target.color, picked => {
+          target.color = picked; dsActivePenId = target.id;
+          renderDsDock(); syncToolPops();
+        });
+      };
+
+      const eSize = Math.max(18, Math.min(92, pen.width * 2.2));
+      $("dsEraserSizeSlider").value = String(pen.width);
+      $("dsEraserCircle").style.width = `${eSize}px`;
+      $("dsEraserCircle").style.height = `${eSize}px`;
+    }
 
     function paintDsBackground() {
       const w = dsCanvas.width, h = dsCanvas.height;
@@ -1367,69 +1536,159 @@
       img.onload = () => { dsCtx.drawImage(img, 0, 0, dsCanvas.width, dsCanvas.height); dsHistory = [dsCanvas.toDataURL("image/png")]; };
       img.src = src;
     }
-    function renderDsDock() {
-      $("dsDock").innerHTML = DS_PENS.map(p => `
-        <button type="button" class="ds-pen ${dsActivePen.id === p.id ? "active" : ""}" data-pid="${p.id}" title="${p.label}">
-          <div class="ds-pen-tip" style="border-bottom-color:${p.eraser ? "#e2e8f0" : p.color};"></div>
-          <div class="ds-pen-body" style="background:${p.eraser ? "#f8fafc" : p.color};"></div>
-        </button>`).join("");
+
+    function bindDsDockEvents() {
       $("dsDock").querySelectorAll(".ds-pen").forEach(btn => {
         btn.onclick = () => {
-          const found = DS_PENS.find(x => x.id === btn.dataset.pid);
-          if (!found) return;
-          if (found.openBg) { openDrawBgModal(); return; }
-          dsActivePen = found; renderDsDock();
+          const pid = btn.dataset.pid;
+          const pen = dsPenPool.find(x => x.id === pid);
+          if (!pen) return;
+          if (pen.isPalette) {
+            closeDsPops();
+            const targetPen = getActivePen();
+            openColorPicker("drawPen", targetPen.eraser ? "#18181b" : targetPen.color, pickedHex => {
+              if (targetPen.eraser) {
+                const fallback = dsPenPool.find(x => x.id === "pencilBlack") || dsPenPool[2];
+                fallback.color = pickedHex; dsActivePenId = fallback.id;
+              } else targetPen.color = pickedHex;
+              renderDsDock(); syncPenControls(); syncToolPops();
+            });
+            return;
+          }
+          const sameActive = dsActivePenId === pen.id;
+          dsActivePenId = pen.id;
+          renderDsDock(); syncPenControls(); syncToolPops();
+          if (pen.eraser) {
+            const isOpen = $("dsEraserPop").classList.contains("open") && sameActive;
+            closeDsPops();
+            if (!isOpen) { positionDsPop($("dsEraserPop"), btn); $("dsEraserPop").classList.add("open"); }
+          } else {
+            const isOpen = $("dsPenPop").classList.contains("open") && sameActive;
+            closeDsPops();
+            if (!isOpen) { positionDsPop($("dsPenPop"), btn); $("dsPenPop").classList.add("open"); }
+          }
         };
       });
     }
+    function renderDsDock() {
+      $("dsDock").innerHTML = dsPenPool.map(p => {
+        if (p.isPalette) {
+          return `<button type="button" class="ds-pen" data-pid="${p.id}" title="Escolher cor na paleta"><div class="ds-palette-body"><div class="ds-palette-core"></div></div><span class="ds-pen-lbl">Paleta</span></button>`;
+        }
+        const tipColor = p.eraser ? "#e2e8f0" : p.color;
+        const bodyColor = p.eraser ? "#f8fafc" : p.color;
+        return `<button type="button" class="ds-pen ${dsActivePenId === p.id ? "active" : ""}" data-pid="${p.id}" title="${p.label} (${p.width}px)"><div class="ds-pen-tip" style="border-bottom-color:${tipColor};"></div><div class="ds-pen-body" style="background:${bodyColor};">${p.kind === "pencil" ? '<div class="ds-pen-band"></div>' : ""}</div><span class="ds-pen-lbl">${p.label}</span></button>`;
+      }).join("");
+      bindDsDockEvents();
+      syncPenControls();
+    }
+
     const dsPt = e => { const r = dsCanvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (dsCanvas.width / r.width), y: (e.clientY - r.top) * (dsCanvas.height / r.height) }; };
     dsCanvas.addEventListener("pointerdown", e => {
-      dsDrawing = true; const p = dsPt(e); dsCtx.save();
-      dsCtx.globalAlpha = dsActivePen.alpha;
-      dsCtx.strokeStyle = dsActivePen.eraser ? "#ffffff" : dsActivePen.color;
-      dsCtx.lineWidth = dsActivePen.width; dsCtx.lineCap = "round"; dsCtx.lineJoin = "round";
+      closeDsPops();
+      dsDrawing = true; const p = dsPt(e); const pen = getActivePen();
+      dsStartPt = p;
+      dsSnapshotBeforeShape = dsCtx.getImageData(0, 0, dsCanvas.width, dsCanvas.height);
+      dsCtx.save();
+      dsCtx.globalAlpha = pen.alpha;
+      dsCtx.strokeStyle = pen.eraser ? "#ffffff" : pen.color;
+      dsCtx.lineWidth = pen.width; dsCtx.lineCap = "round"; dsCtx.lineJoin = "round";
       dsCtx.beginPath(); dsCtx.moveTo(p.x, p.y);
     });
-    dsCanvas.addEventListener("pointermove", e => { if (!dsDrawing) return; const p = dsPt(e); dsCtx.lineTo(p.x, p.y); dsCtx.stroke(); dsCtx.beginPath(); dsCtx.moveTo(p.x, p.y); });
-    window.addEventListener("pointerup", () => { if (!dsDrawing) return; dsDrawing = false; dsCtx.restore(); pushDsHistory(); });
+    dsCanvas.addEventListener("pointermove", e => {
+      if (!dsDrawing) return;
+      const p = dsPt(e); const pen = getActivePen();
+      if (dsShapeMode !== "free" && dsStartPt && dsSnapshotBeforeShape) {
+        dsCtx.putImageData(dsSnapshotBeforeShape, 0, 0);
+        dsCtx.save();
+        dsCtx.globalAlpha = pen.alpha;
+        dsCtx.strokeStyle = pen.eraser ? "#ffffff" : pen.color;
+        dsCtx.lineWidth = pen.width; dsCtx.lineCap = "round"; dsCtx.lineJoin = "round";
+        dsCtx.beginPath();
+        if (dsShapeMode === "line") { dsCtx.moveTo(dsStartPt.x, dsStartPt.y); dsCtx.lineTo(p.x, p.y); }
+        else if (dsShapeMode === "circle") {
+          const rx = Math.abs(p.x - dsStartPt.x) / 2, ry = Math.abs(p.y - dsStartPt.y) / 2;
+          dsCtx.ellipse((dsStartPt.x + p.x) / 2, (dsStartPt.y + p.y) / 2, Math.max(4, rx), Math.max(4, ry), 0, 0, Math.PI * 2);
+        } else if (dsShapeMode === "rect") {
+          dsCtx.strokeRect(dsStartPt.x, dsStartPt.y, p.x - dsStartPt.x, p.y - dsStartPt.y);
+        }
+        dsCtx.stroke(); dsCtx.restore();
+        return;
+      }
+      dsCtx.lineTo(p.x, p.y); dsCtx.stroke(); dsCtx.beginPath(); dsCtx.moveTo(p.x, p.y);
+    });
+    window.addEventListener("pointerup", () => {
+      if (!dsDrawing) return;
+      dsDrawing = false; dsStartPt = null; dsSnapshotBeforeShape = null;
+      dsCtx.restore(); pushDsHistory();
+    });
+
+    $("dsWidthRange").oninput = e => { const pen = getActivePen(); pen.width = Number(e.target.value) || 4; syncPenControls(); syncToolPops(); renderDsDock(); };
+    $("dsPenSizeSlider").oninput = e => { const pen = getActivePen(); pen.width = Number(e.target.value) || 4; syncPenControls(); syncToolPops(); renderDsDock(); };
+    $("dsEraserSizeSlider").oninput = e => { const pen = getActivePen(); pen.width = Number(e.target.value) || 26; syncPenControls(); syncToolPops(); renderDsDock(); };
+    $("dsLineRow").querySelectorAll(".ds-line-btn").forEach(btn => { btn.onclick = () => { dsShapeMode = btn.dataset.shape; syncToolPops(); }; });
+    $("dsEraseAllBtn").onclick = () => { paintDsBackground(); pushDsHistory(); closeDsPops(); toast("Tudo apagado"); };
+
+    $("dsColorBtn").onclick = () => {
+      const targetPen = getActivePen();
+      openColorPicker("drawPen", targetPen.eraser ? "#18181b" : targetPen.color, pickedHex => {
+        if (targetPen.eraser) { const fallback = dsPenPool.find(x => x.id === "pencilBlack") || dsPenPool[2]; fallback.color = pickedHex; dsActivePenId = fallback.id; }
+        else targetPen.color = pickedHex;
+        renderDsDock(); syncPenControls(); syncToolPops();
+      });
+    };
+    $("dsCycleModelBtn").onclick = () => {
+      const extra = EXTRA_PEN_MODELS[dsExtraIdx % EXTRA_PEN_MODELS.length];
+      dsExtraIdx++;
+      dsPenPool[4] = { ...extra };
+      dsActivePenId = extra.id;
+      renderDsDock(); syncPenControls(); syncToolPops();
+      toast(`Modelo: ${extra.label}`);
+    };
+
+    $("dsToggleFloat").onclick = () => { const wrap = $("dsFloatTools"); wrap.classList.toggle("collapsed"); $("dsToggleFloat").textContent = wrap.classList.contains("collapsed") ? "‹" : "›"; };
+    $("dsStickerBtn").onclick = () => { const s = prompt("Cole um emoji para adesivo:", "⭐"); if (!s) return; dsCtx.save(); dsCtx.font = "96px sans-serif"; dsCtx.textAlign = "center"; dsCtx.textBaseline = "middle"; dsCtx.fillText(s, dsCanvas.width * 0.5, dsCanvas.height * 0.4); dsCtx.restore(); pushDsHistory(); };
+    $("dsTapeBtn").onclick = () => { dsCtx.save(); dsCtx.fillStyle = "rgba(169, 141, 243, 0.55)"; dsCtx.fillRect(dsCanvas.width * 0.25, 90, dsCanvas.width * 0.5, 44); dsCtx.restore(); pushDsHistory(); };
+    $("dsTextBtn").onclick = () => { const txt = prompt("Texto no desenho:"); if (!txt) return; const pen = getActivePen(); dsCtx.save(); dsCtx.fillStyle = pen.eraser ? "#09090b" : pen.color; dsCtx.font = "bold 36px system-ui, sans-serif"; dsCtx.fillText(txt, 70, 220); dsCtx.restore(); pushDsHistory(); };
+    $("dsImgBtn").onclick = () => $("dsStickerInput").click();
+    $("dsStickerInput").onchange = e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const w = dsCanvas.width * 0.45, h = (img.height / img.width) * w; dsCtx.drawImage(img, (dsCanvas.width - w) / 2, (dsCanvas.height - h) / 2, w, h); pushDsHistory(); }; img.src = r.result; }; r.readAsDataURL(f); e.target.value = "";
+    };
 
     $("tbDraw").onclick = () => {
       dsBgId = drawBgMode || "blank";
       dsCanvas.width = dsLandscape ? 1200 : 900; dsCanvas.height = dsLandscape ? 900 : 1200;
-      renderDsDock(); loadImgToDs(drawingData || imgData || "");
+      renderDsDock(); syncToolPops(); closeDsPops(); loadImgToDs(drawingData || imgData || "");
       $("drawStudio").classList.add("open");
     };
-    $("dsUndo").onclick = () => {
-      if (dsHistory.length <= 1) return;
-      dsRedoStack.push(dsHistory.pop());
-      const img = new Image(); img.onload = () => { dsCtx.clearRect(0, 0, dsCanvas.width, dsCanvas.height); dsCtx.drawImage(img, 0, 0); }; img.src = dsHistory[dsHistory.length - 1];
+    $("dsBackQuadros").onclick = () => {
+      $("dsMenu").classList.remove("open");
+      closeDsPops();
+      openLockModal({
+        title: "NOTIFICAÇÃO · DESENHO",
+        desc: "Salvar o desenho e sair?",
+        hideInput: true,
+        confirmText: "SALVAR",
+        cancelText: "NÃO",
+        onConfirm: () => $("dsSave").click(),
+        onCancel: () => { $("drawStudio").classList.remove("open"); toast("Alterações descartadas"); }
+      });
     };
-    $("dsRedo").onclick = () => {
-      if (!dsRedoStack.length) return;
-      const next = dsRedoStack.pop(); dsHistory.push(next);
-      const img = new Image(); img.onload = () => { dsCtx.clearRect(0, 0, dsCanvas.width, dsCanvas.height); dsCtx.drawImage(img, 0, 0); }; img.src = next;
-    };
+    $("dsMenuQuadros").onclick = () => { $("dsMenu").classList.remove("open"); openDrawBgModal(); };
+    $("dsUndo").onclick = () => { if (dsHistory.length <= 1) return; dsRedoStack.push(dsHistory.pop()); const img = new Image(); img.onload = () => { dsCtx.clearRect(0, 0, dsCanvas.width, dsCanvas.height); dsCtx.drawImage(img, 0, 0); }; img.src = dsHistory[dsHistory.length - 1]; };
+    $("dsRedo").onclick = () => { if (!dsRedoStack.length) return; const next = dsRedoStack.pop(); dsHistory.push(next); const img = new Image(); img.onload = () => { dsCtx.clearRect(0, 0, dsCanvas.width, dsCanvas.height); dsCtx.drawImage(img, 0, 0); }; img.src = next; };
     $("dsClearBtn").onclick = () => { paintDsBackground(); pushDsHistory(); toast("Folha limpa"); };
     $("dsSave").onclick = () => {
       drawingData = dsCanvas.toDataURL("image/png"); drawBgMode = dsBgId; imgData = drawingData;
       $("edImg").src = imgData; $("edImg").style.display = "block";
       commitNote({ drawing: drawingData, drawBgMode, image: imgData });
-      $("drawStudio").classList.remove("open"); render(); toast("Desenho salvo na nota");
+      closeDsPops(); $("drawStudio").classList.remove("open"); render(); toast("Desenho salvo na nota");
     };
     $("dsMore").onclick = e => { e.stopPropagation(); $("dsMenu").classList.toggle("open"); };
-    $("dsShareImg").onclick = () => {
-      const a = document.createElement("a"); a.href = dsCanvas.toDataURL("image/png"); a.download = `desenho-${todayISO()}.png`; a.click(); toast("Imagem exportada");
-    };
-    $("dsSharePdf").onclick = () => {
-      const url = dsCanvas.toDataURL("image/png");
-      const w = window.open("", "_blank");
-      if (w) w.document.write(`<img src="${url}" style="width:100%;height:auto;" onload="window.print();window.close();" />`);
-      else window.print();
-    };
-    $("dsDelete").onclick = () => {
-      drawingData = ""; imgData = ""; $("edImg").style.display = "none";
-      paintDsBackground(); pushDsHistory(); $("drawStudio").classList.remove("open"); toast("Desenho removido");
-    };
+    $("dsShareImg").onclick = () => { const a = document.createElement("a"); a.href = dsCanvas.toDataURL("image/png"); a.download = `desenho-${todayISO()}.png`; a.click(); toast("Imagem exportada"); };
+    $("dsSharePdf").onclick = () => { const url = dsCanvas.toDataURL("image/png"); const w = window.open("", "_blank"); if (w) w.document.write(`<img src="${url}" style="width:100%;height:auto;" onload="window.print();window.close();" />`); else window.print(); };
+    $("dsDelete").onclick = () => { drawingData = ""; imgData = ""; $("edImg").style.display = "none"; paintDsBackground(); pushDsHistory(); closeDsPops(); $("drawStudio").classList.remove("open"); toast("Desenho removido"); };
 
     function openDrawBgModal() {
       dsPickedBg = dsBgId;
@@ -1456,10 +1715,10 @@
       const prev = dsCanvas.toDataURL("image/png");
       dsBgId = dsPickedBg;
       dsCanvas.width = dsLandscape ? 1200 : 900; dsCanvas.height = dsLandscape ? 900 : 1200;
-      loadImgToDs(prev); $("drawBgModal").classList.remove("open"); toast("Fundo aplicado");
+      loadImgToDs(prev); $("drawBgModal").classList.remove("open"); toast("Quadro aplicado");
     };
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=3.8").catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=4.2").catch(() => {}));
     render();
   </script>
 </body>
