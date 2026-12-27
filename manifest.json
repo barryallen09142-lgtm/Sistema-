@@ -1,10 +1,30 @@
 {
+  "id": "./index.html",
   "name": "Sistema",
   "short_name": "Sistema",
+  "description": "Caderno pessoal com notas, checklists, áudio, desenho e bloqueio por senha.",
+  "lang": "pt-BR",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#09090b",
   "theme_color": "#6d28d9",
-  "orientation": "portrait"
+  "orientation": "portrait",
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
+  "shortcuts": [
+    {
+      "name": "Nova nota",
+      "short_name": "Nova nota",
+      "url": "./index.html?action=new"
+    },
+    {
+      "name": "Calendário",
+      "short_name": "Calendário",
+      "url": "./index.html?view=calendar"
+    }
+  ]
 }
