@@ -69,6 +69,53 @@
     .view { display: none; padding: 8px 12px 104px; min-height: calc(100vh - 56px); }
     .view.active { display: block; }
 
+    /* Calendário fixo no topo + rolagem só nas notas */
+    #viewCal.active {
+      display: flex;
+      flex-direction: column;
+      height: calc(100dvh - 56px);
+      padding: 0 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    .cal-fixed-top {
+      flex: 0 0 auto;
+      background: var(--bg);
+      padding-top: 4px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--sep);
+      z-index: 2;
+    }
+    .cal-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 0 8px; }
+    .cal-nav { display: flex; align-items: center; gap: 10px; }
+    .cal-dow, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; justify-items: center; }
+    .cal-dow div { font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 6px 0; letter-spacing: 0.04em; }
+    .cal-day { width: 40px; height: 40px; border: none; background: transparent; border-radius: 50%; font-size: 0.95rem; font-weight: 600; cursor: pointer; position: relative; display: grid; place-items: center; color: var(--ink); }
+    .cal-day.muted { color: var(--muted); opacity: 0.45; cursor: default; }
+    .cal-day.selected { background: var(--ink); color: var(--bg); font-weight: 800; }
+    body.dark .cal-day.selected { background: var(--accent); color: #ffffff; }
+    .cal-day.has-note::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); position: absolute; bottom: 4px; }
+    .cal-day.selected.has-note::after { background: #ffffff; }
+
+    .cal-scroll-notes {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 2px 96px;
+    }
+    .cal-notes-title { font-size: 0.88rem; font-weight: 800; color: var(--accent-soft); margin-bottom: 10px; }
+    body:not(.dark) .cal-notes-title { color: var(--accent); }
+    .cal-note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .cal-note-time { font-size: 0.74rem; color: var(--muted); margin-top: 6px; }
+
     .notes.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: start; }
     .notes.list { display: flex; flex-direction: column; gap: 8px; }
     .note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; }
@@ -139,12 +186,6 @@
     .color-recent { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .recent-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; }
     .color-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-
-    .cal-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 4px 12px; border-bottom: 1.5px solid var(--sep); margin-bottom: 8px; }
-    .cal-dow, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-    .cal-dow div { font-size: 0.75rem; font-weight: 700; color: var(--muted); padding: 6px 0; }
-    .cal-day { height: 42px; border: none; background: transparent; border-radius: 50%; font-size: 0.95rem; font-weight: 600; cursor: pointer; position: relative; }
-    .cal-day.selected { background: var(--ink); color: var(--bg); font-weight: 800; }
 
     .editor { position: fixed; inset: 0; z-index: 90; background: var(--editor-bg); display: none; flex-direction: column; }
     .editor.open { display: flex; }
@@ -338,19 +379,21 @@
   </main>
 
   <section class="view" id="viewCal">
-    <div class="cal-bar">
-      <button class="icon-btn" id="calBack">←</button>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <button class="icon-btn" id="calPrev">◀</button>
-        <strong id="calLabel">dezembro/2026</strong>
-        <button class="icon-btn" id="calNext">▶</button>
+    <div class="cal-fixed-top">
+      <div class="cal-bar">
+        <button type="button" class="icon-btn" id="calBack" aria-label="Voltar">←</button>
+        <div class="cal-nav">
+          <button type="button" class="icon-btn" id="calPrev" aria-label="Mês anterior">◀</button>
+          <strong id="calLabel">dezembro/2026</strong>
+          <button type="button" class="icon-btn" id="calNext" aria-label="Próximo mês">▶</button>
+        </div>
+        <button type="button" class="icon-btn" id="calToday" title="Ir para hoje">⋮</button>
       </div>
-      <button class="icon-btn" id="calToday">⋮</button>
+      <div class="cal-dow"><div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SAB</div></div>
+      <div class="cal-days" id="calDays"></div>
     </div>
-    <div class="cal-dow"><div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SAB</div></div>
-    <div class="cal-days" id="calDays"></div>
-    <div id="calItems" style="margin-top:12px;"></div>
-    <button class="fab" id="fabCal">+</button>
+    <div class="cal-scroll-notes" id="calItems"></div>
+    <button type="button" class="fab" id="fabCal">+</button>
   </section>
 
   <div class="modal" id="catModal">
@@ -666,7 +709,10 @@
     const RECENT_COLORS_KEY = "sistema_recent_colors_v1";
     const $ = id => document.getElementById(id);
     const uid = () => String(Date.now()) + Math.random().toString(36).slice(2, 6);
-    const todayISO = () => new Date().toISOString().slice(0, 10);
+    const todayISO = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
     const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
     const strip = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return (d.textContent || "").trim(); };
 
@@ -797,6 +843,7 @@
       $("notesList").className = `notes ${db.viewMode}`;
       $("notesList").innerHTML = list.length ? list.map(n => `<article class="note-card" data-id="${n.id}">${n.image ? `<img class="note-img" src="${n.image}" />` : ""}<div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snip">${esc(strip(n.body) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""))}</div></article>`).join("") : `<div class="empty"><div class="bubble">Toque para adicionar sua primeira nota</div></div>`;
       $("notesList").querySelectorAll(".note-card").forEach(el => el.onclick = () => openEditor(db.notes.find(x => x.id === el.dataset.id)));
+      if ($("viewCal").classList.contains("active")) renderCal();
     }
 
     const openDrawer = () => { $("backdrop").classList.add("open"); $("drawer").classList.add("open"); };
@@ -821,9 +868,53 @@
     $("btnSearch").onclick = () => { $("searchModal").classList.add("open"); $("searchInput").focus(); };
     $("closeSearch").onclick = () => $("searchModal").classList.remove("open");
     $("searchInput").oninput = () => { const q = $("searchInput").value.trim().toLowerCase(); $("searchOut").innerHTML = db.notes.filter(n => !n.trashed && ((n.title||"")+" "+strip(n.body)).toLowerCase().includes(q)).map(n => `<div class="note-card" style="margin-bottom:8px;" onclick="$('searchModal').classList.remove('open');openEditor(db.notes.find(x=>x.id==='${n.id}'))"><div class="note-title">${esc(n.title||"Sem título")}</div></div>`).join(""); };
+
+    // Calendário fixo no topo + notas roláveis embaixo
     $("btnCal").onclick = $("dCal").onclick = () => { closeDrawer(); $("viewNotes").classList.remove("active"); $("viewCal").classList.add("active"); renderCal(); };
     $("calBack").onclick = () => { $("viewCal").classList.remove("active"); $("viewNotes").classList.add("active"); render(); };
-    function renderCal() { const y = calDate.getFullYear(), m = calDate.getMonth(); $("calLabel").textContent = new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }); const first = new Date(y, m, 1).getDay(), total = new Date(y, m + 1, 0).getDate(); let h = Array(first).fill("<div></div>").join(""); for (let d = 1; d <= total; d++) { const iso = `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`; h += `<button class="cal-day ${iso===selISO?"selected":""}" onclick="selISO='${iso}';renderCal()">${d}</button>`; } $("calDays").innerHTML = h; }
+    $("calPrev").onclick = () => { calDate = new Date(calDate.getFullYear(), calDate.getMonth() - 1, 1); renderCal(); };
+    $("calNext").onclick = () => { calDate = new Date(calDate.getFullYear(), calDate.getMonth() + 1, 1); renderCal(); };
+    $("calToday").onclick = () => { const now = new Date(); calDate = new Date(now.getFullYear(), now.getMonth(), 1); selISO = todayISO(); renderCal(); toast("Hoje selecionado"); };
+
+    function renderCal() {
+      const y = calDate.getFullYear(), m = calDate.getMonth();
+      $("calLabel").textContent = `${new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long" })}/${y}`;
+      const first = new Date(y, m, 1).getDay();
+      const total = new Date(y, m + 1, 0).getDate();
+      const prevTotal = new Date(y, m, 0).getDate();
+      const noteDates = new Set(db.notes.filter(n => !n.trashed && n.isoDate).map(n => n.isoDate));
+
+      let h = "";
+      for (let i = first - 1; i >= 0; i--) {
+        h += `<button type="button" class="cal-day muted" disabled>${prevTotal - i}</button>`;
+      }
+      for (let d = 1; d <= total; d++) {
+        const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const cls = ["cal-day", iso === selISO ? "selected" : "", noteDates.has(iso) ? "has-note" : ""].filter(Boolean).join(" ");
+        h += `<button type="button" class="${cls}" data-iso="${iso}">${d}</button>`;
+      }
+      const trailing = (7 - ((first + total) % 7)) % 7;
+      for (let t = 1; t <= trailing; t++) {
+        h += `<button type="button" class="cal-day muted" disabled>${t}</button>`;
+      }
+      $("calDays").innerHTML = h;
+      $("calDays").querySelectorAll("[data-iso]").forEach(btn => {
+        btn.onclick = () => { selISO = btn.dataset.iso; renderCal(); };
+      });
+
+      const dayNotes = db.notes.filter(n => !n.trashed && n.isoDate === selISO);
+      $("calItems").innerHTML =
+        `<div class="cal-notes-title">Notas</div>` +
+        (dayNotes.length
+          ? dayNotes.map(n => {
+              const dt = n.updatedAt ? new Date(n.updatedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+              return `<div class="cal-note-card" data-id="${n.id}"><div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snip">${esc(strip(n.body) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""))}</div><div class="cal-note-time">${dt}</div></div>`;
+            }).join("")
+          : `<div style="color:var(--muted);font-size:0.86rem;">Nenhuma nota neste dia.</div>`);
+      $("calItems").querySelectorAll(".cal-note-card").forEach(card => {
+        card.onclick = () => openEditor(db.notes.find(x => x.id === card.dataset.id));
+      });
+    }
 
     let dragFromIdx = null;
     function syncChecklistVisibility() { $("chkWrap").classList.toggle("open", checks.length > 0); }
