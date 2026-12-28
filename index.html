@@ -4,330 +4,401 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
-  <title>Calendário</title>
+  <link rel="manifest" href="./manifest.json?v=5.0" />
+  <title>Sistema</title>
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #f4f4f5;
-      --sep: #e4e4e7;
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-2: #f1efe9;
+      --sep: #e4e1da;
       --ink: #09090b;
       --muted: #71717a;
-      --accent: #2589e8;
-      --note-bg: #f7ecc8;
-      --note-ink: #18181b;
+      --accent: #6d28d9;
+      --accent-dark: #5b21b6;
+      --accent-soft: #ddd6fe;
+      --editor-bg: #f5f3ff;
+      --border: rgba(9, 9, 11, 0.14);
+      --danger: #dc2626;
+      --ok: #16a34a;
+      --shadow: 0 12px 30px rgba(9, 9, 11, 0.16);
+      --art-stroke: #18181b;
+      --art-fill: #18181b;
+      --art-card: #ffffff;
     }
     body.dark {
       --bg: #09090b;
       --surface: #141418;
+      --surface-2: #1f1f26;
       --sep: #232329;
       --ink: #f4f4f5;
       --muted: #a1a1aa;
-      --accent: #6d28d9;
-      --note-bg: #3a331d;
-      --note-ink: #f4f4f5;
+      --editor-bg: #17161a;
+      --border: rgba(255, 255, 255, 0.13);
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+      --art-stroke: #f4f4f5;
+      --art-fill: #f4f4f5;
+      --art-card: #141418;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+    button, input, select { font-family: inherit; color: inherit; }
 
-    .cal-page {
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      overflow: hidden;
-      position: relative;
-      padding: 0 12px;
-    }
-    .cal-fixed-top {
-      flex: 0 0 auto;
-      background: var(--bg);
-      padding-top: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--sep);
-      z-index: 2;
-    }
-    .cal-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 0 8px;
-    }
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border: none;
-      background: transparent;
-      color: var(--ink);
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 1.2rem;
-      cursor: pointer;
-    }
-    .icon-btn:active { background: var(--surface); }
-    .cal-month-nav {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-    .cal-arrow {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.9rem;
-      cursor: pointer;
-      padding: 6px;
-    }
-    .cal-dow, .cal-days {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 2px;
-      text-align: center;
-    }
-    .cal-dow div {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--muted);
-      padding: 6px 0;
-      letter-spacing: 0.04em;
-    }
-    .cal-day {
-      height: 44px;
-      border: none;
-      background: transparent;
-      color: var(--ink);
-      border-radius: 50%;
-      font-size: 1rem;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-    .cal-day.muted { color: var(--muted); opacity: 0.55; }
-    .cal-day.selected { background: var(--accent); color: #ffffff; font-weight: 700; }
-    .cal-day.has-note::after {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--accent);
-      position: absolute;
-      bottom: 5px;
-    }
-    .cal-day.selected.has-note::after { background: #ffffff; }
+    .svg-ico { width: 20px; height: 20px; display: block; flex: 0 0 auto; }
 
-    .cal-scroll-notes {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 14px 2px 96px;
-    }
-    .cal-section-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-    .cal-note-card {
-      width: 56%;
-      min-width: 180px;
-      min-height: 96px;
-      background: var(--note-bg);
-      color: var(--note-ink);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-    .cal-note-time { font-size: 0.78rem; opacity: 0.75; margin-top: 8px; }
+    .appbar { position: sticky; top: 0; z-index: 30; height: 56px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-bottom: 1.5px solid var(--sep); }
+    .appbar-left, .appbar-right { display: flex; align-items: center; gap: 2px; }
+    .icon-btn { width: 40px; height: 40px; border: none; background: transparent; border-radius: 50%; display: grid; place-items: center; font-size: 1.15rem; cursor: pointer; }
+    .icon-btn:active { background: var(--surface-2); }
+    .title-txt { font-weight: 800; font-size: 1.05rem; margin-left: 4px; }
+    .pill { background: var(--accent); color: #ffffff; border: none; border-radius: 999px; padding: 4px 9px; font-size: 0.72rem; font-weight: 900; margin-right: 4px; cursor: pointer; }
 
-    .fab {
-      position: fixed;
-      right: 20px;
-      bottom: 24px;
-      z-index: 20;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 2rem;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25);
-      cursor: pointer;
-    }
+    .sel-bar { position: sticky; top: 0; z-index: 35; height: 56px; padding: 0 10px; display: none; align-items: center; justify-content: space-between; background: var(--surface); border-bottom: 1.5px solid var(--sep); }
+    .sel-bar.open { display: flex; }
 
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(0, 0, 0, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-bg.open { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--bg);
-      border: 1px solid var(--sep);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .modal-card input, .modal-card textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--sep);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 0.95rem;
-    }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
-    .btn { padding: 9px 14px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; }
-    .btn.primary { background: var(--accent); color: #fff; }
-    .btn.ghost { background: var(--surface); color: var(--ink); }
+    .trash-banner { display: none; align-items: center; justify-content: space-between; margin: 8px 12px 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--sep); font-size: 0.84rem; }
+    .trash-banner.open { display: flex; }
+
+    .chips-wrap { display: flex; align-items: center; gap: 6px; padding: 8px 12px 6px; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; align-items: center; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip-wrap { flex: 0 0 auto; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); overflow: hidden; }
+    .chip-wrap.active { background: var(--ink); color: var(--bg); border-color: transparent; }
+    body.dark .chip-wrap.active { background: var(--accent); color: #ffffff; }
+    .chip { padding: 7px 8px 7px 14px; border: none; background: transparent; color: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .chip-more { width: 28px; height: 32px; border: none; background: transparent; color: inherit; font-weight: 900; cursor: pointer; display: grid; place-items: center; }
+    .chip-more:active { background: rgba(255,255,255,0.12); }
+
+    .view { display: none; padding: 8px 12px 104px; min-height: calc(100vh - 56px); }
+    .view.active { display: block; }
+
+    .notes.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: start; }
+    .notes.list { display: flex; flex-direction: column; gap: 8px; }
+    .note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; }
+    .note-card.selected { outline: 2px solid var(--accent); }
+    .note-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; word-break: break-word; }
+    .note-snip { font-size: 0.8rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+    .note-img { width: 100%; max-height: 115px; object-fit: cover; border-radius: 8px; margin-bottom: 6px; }
+
+    .empty { display: flex; flex-direction: column; align-items: center; padding: 54px 16px; gap: 18px; text-align: center; }
+    .bubble { position: relative; background: #18181b; color: #fafafa; padding: 13px 18px; border-radius: 16px; font-weight: 700; max-width: 270px; box-shadow: var(--shadow); }
+    .bubble::after { content: ""; position: absolute; right: 22px; bottom: -9px; border-width: 9px 8px 0; border-style: solid; border-color: #18181b transparent transparent; }
+
+    .fab { position: fixed; right: 20px; bottom: 24px; z-index: 28; width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--ink); color: var(--bg); font-size: 2rem; display: grid; place-items: center; box-shadow: var(--shadow); cursor: pointer; }
+    body.dark .fab { background: var(--accent); color: #ffffff; }
+
+    .popover { position: fixed; top: 52px; right: 10px; z-index: 60; width: 232px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); display: none; overflow: hidden; }
+    .popover.open { display: block; }
+    .popover button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: none; background: transparent; text-align: left; font-size: 0.94rem; font-weight: 600; cursor: pointer; position: relative; }
+    .popover button:hover { background: var(--surface-2); }
+    .pop-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; margin-left: auto; }
+
+    .backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.52); display: none; }
+    .backdrop.open { display: block; }
+    .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 82vw; max-width: 320px; z-index: 75; background: var(--surface); overflow-y: auto; transform: translateX(-100%); transition: transform 0.2s; padding: 16px 14px 32px; border-right: 1px solid var(--sep); }
+    .drawer.open { transform: translateX(0); }
+    .brand { font-size: 1.45rem; font-weight: 900; margin-bottom: 10px; }
+    .brand span { color: var(--accent); }
+    .pro-card { background: linear-gradient(110deg, var(--accent-dark), var(--accent)); color: #ffffff; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin-bottom: 10px; }
+    .pro-badge { background: #141418; color: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; }
+    .d-group { background: var(--bg); border: 1px solid var(--sep); border-radius: 14px; padding: 4px; margin-bottom: 10px; }
+    .d-item { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: none; background: transparent; border-radius: 10px; font-size: 0.92rem; cursor: pointer; }
+    .d-item.active { background: var(--surface-2); font-weight: 800; }
+    .d-sub { padding-left: 20px; font-size: 0.86rem; color: var(--muted); gap: 6px; }
+
+    .modal { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,0.58); display: none; align-items: flex-end; }
+    .modal.open { display: flex; }
+    .sheet { width: 100%; max-height: 85vh; overflow-y: auto; background: var(--surface); border-radius: 22px 22px 0 0; padding: 16px; border-top: 1.5px solid var(--sep); }
+    .cat-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 8px; }
+    .mini { padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .mini.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    /* Menu de 3 pontinhos das pastas (modelo escuro, sem coroa, só as opções do print) */
+    .folder-menu-backdrop { position: fixed; inset: 0; z-index: 162; background: rgba(0,0,0,0.55); display: none; align-items: flex-start; justify-content: flex-end; padding: 64px 12px 12px; }
+    .folder-menu-backdrop.open { display: flex; }
+    .folder-menu { width: 292px; max-width: 92vw; max-height: 84vh; overflow-y: auto; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+    .fm-quick { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--sep); }
+    .fm-quick button { border: none; background: transparent; color: var(--ink); padding: 13px 6px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .fm-quick button + button { border-left: 1px solid var(--sep); }
+    .fm-quick button.active { color: var(--accent-soft); background: rgba(109,40,217,0.18); }
+    .fm-list { padding: 6px 0; }
+    .fm-item { width: 100%; border: none; background: transparent; color: var(--ink); padding: 12px 16px; display: flex; align-items: center; gap: 14px; font-size: 0.95rem; font-weight: 500; text-align: left; cursor: pointer; }
+    .fm-item:hover { background: var(--surface-2); }
+    .fm-item.danger { color: #f87171; }
+    .fm-ico { width: 22px; text-align: center; color: var(--muted); }
+
+    .editor { position: fixed; inset: 0; z-index: 90; background: var(--editor-bg); display: none; flex-direction: column; }
+    .editor.open { display: flex; }
+    .ed-top { display: flex; align-items: center; justify-content: space-between; padding: 8px; border-bottom: 1.5px solid var(--sep); }
+    .ed-undo-redo { display: flex; align-items: center; gap: 4px; }
+    .ed-meta { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid var(--sep); }
+    .ed-meta select { border: none; background: transparent; font-weight: 700; outline: none; }
+    .ed-body { flex: 1; overflow-y: auto; padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .ed-title { border: none; background: transparent; font-size: 1.35rem; font-weight: 800; outline: none; width: 100%; }
+    .ed-rich { min-height: 110px; outline: none; font-size: 1rem; line-height: 1.55; }
+    .ed-stats { padding: 6px 16px; font-size: 0.72rem; color: var(--muted); border-top: 1.5px solid var(--sep); display: flex; justify-content: space-between; background: var(--surface); }
+
+    .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 170; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .toast.show { opacity: 1; }
   </style>
 </head>
-<body>
-  <section class="cal-page" id="viewCal">
-    <div class="cal-fixed-top">
-      <div class="cal-bar">
-        <button type="button" class="icon-btn" id="calBack" aria-label="Voltar">←</button>
-        <div class="cal-month-nav">
-          <button type="button" class="cal-arrow" id="calPrev" aria-label="Mês anterior">◀</button>
-          <strong id="calLabel">dezembro/2026</strong>
-          <button type="button" class="cal-arrow" id="calNext" aria-label="Próximo mês">▶</button>
-        </div>
-        <button type="button" class="icon-btn" id="calToday" title="Ir para hoje">⋮</button>
-      </div>
-      <div class="cal-dow">
-        <div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SAB</div>
-      </div>
-      <div class="cal-days" id="calDays"></div>
+<body class="dark">
+  <header class="appbar" id="appbar">
+    <div class="appbar-left">
+      <button class="icon-btn" id="btnMenu" aria-label="Menu">☰</button>
+      <span class="title-txt" id="topTitle">Sistema</span>
     </div>
-    <div class="cal-scroll-notes" id="calItems"></div>
-    <button type="button" class="fab" id="fabCal" aria-label="Nova nota">+</button>
-  </section>
+    <div class="appbar-right">
+      <button class="pill" id="btnLocal">V5.0</button>
+      <button class="icon-btn" id="btnSearch" aria-label="Buscar">🔍</button>
+      <button class="icon-btn" id="btnMore" aria-label="Mais opções">⋮</button>
+    </div>
+  </header>
 
-  <div class="modal-bg" id="noteModal">
-    <div class="modal-card">
-      <strong id="modalTitle">Nova nota</strong>
-      <input type="text" id="noteTitleInput" placeholder="Título" />
-      <textarea id="noteBodyInput" rows="4" placeholder="Anote aqui..."></textarea>
-      <div class="modal-actions">
-        <button type="button" class="btn ghost" id="noteCancel">Cancelar</button>
-        <button type="button" class="btn primary" id="noteSave">Salvar</button>
+  <div class="popover" id="popover">
+    <button id="opView"><span id="opViewTxt">Visão em grade</span></button>
+    <button id="opArchived"><span>Pastas arquivadas</span></button>
+    <button id="opSync"><span>Sincronizar</span></button>
+    <button id="opImport"><span>Importar</span></button>
+  </div>
+  <input type="file" id="jsonInput" accept="application/json,.json" hidden />
+
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="brand">Siste<span>ma</span></div>
+    <div class="pro-card"><span>Caderno Pessoal</span><span class="pro-badge">V5.0</span></div>
+    <div class="d-group">
+      <button class="d-item active" id="dAllToggle"><span>▭ Todas as notas <small id="cntAll">(0)</small></span><span>▾</span></button>
+      <div id="dCatSub"></div>
+      <button class="d-item" id="dOpenCatMgr" style="justify-content:center;"><span class="mini">Gerenciar Categoria</span></button>
+    </div>
+    <div class="d-group">
+      <button class="d-item" id="dBackup"><span>☁ Backup (.json)</span><span>›</span></button>
+      <button class="d-item" id="dTheme"><span id="themeName">⚙ Modo escuro</span><span id="themeLbl">On</span></button>
+    </div>
+  </aside>
+
+  <main class="view active" id="viewNotes">
+    <div class="chips-wrap">
+      <div class="chips" id="chips"></div>
+      <button class="icon-btn" id="btnCatMgr" title="Gerenciar Categoria">⊞</button>
+    </div>
+    <div class="notes grid" id="notesList"></div>
+    <button class="fab" id="fabNotes">+</button>
+  </main>
+
+  <div class="modal" id="catModal">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>Gerenciar Categoria</strong>
+        <button class="icon-btn" id="closeCatModal">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input id="catInput" placeholder="Nova pasta" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);" />
+        <button class="mini" id="catAddBtn" style="background:var(--accent);color:#ffffff;border:none;padding:0 14px;">+ Adicionar</button>
+      </div>
+      <div id="catRows"></div>
+    </div>
+  </div>
+
+  <!-- Menu 3 pontinhos da pasta (sem coroa, escuro, opções do print) -->
+  <div class="folder-menu-backdrop" id="folderMenuBackdrop">
+    <div class="folder-menu" role="dialog" aria-modal="true">
+      <div class="fm-quick">
+        <button type="button" id="fmPin"><span>📌</span><span id="fmPinLbl">Fixar</span></button>
+        <button type="button" id="fmRem"><span>⏰</span><span id="fmRemLbl">Lembrete</span></button>
+        <button type="button" id="fmLock"><span>🔒</span><span id="fmLockLbl">Bloquear</span></button>
+      </div>
+      <div class="fm-list">
+        <button type="button" class="fm-item" id="fmRead"><span class="fm-ico">📖</span><span>Modo de leitura</span></button>
+        <button type="button" class="fm-item" id="fmTags"><span class="fm-ico">#</span><span>Adicionar etiquetas</span></button>
+        <button type="button" class="fm-item" id="fmWidget"><span class="fm-ico">⊞</span><span>Adicionar widget</span></button>
+        <button type="button" class="fm-item" id="fmPdf"><span class="fm-ico">📄</span><span>Exportar para PDF</span></button>
+        <button type="button" class="fm-item" id="fmSearch"><span class="fm-ico">🔍</span><span>Pesquisar</span></button>
+        <button type="button" class="fm-item" id="fmInfo"><span class="fm-ico">ⓘ</span><span>Detalhes</span></button>
+        <button type="button" class="fm-item" id="fmFav"><span class="fm-ico">☆</span><span id="fmFavLbl">Adicionar aos favoritos</span></button>
+        <button type="button" class="fm-item" id="fmArc"><span class="fm-ico">⤓</span><span id="fmArcLbl">Arquivar</span></button>
+        <button type="button" class="fm-item danger" id="fmDel"><span class="fm-ico">🗑</span><span>Excluir</span></button>
       </div>
     </div>
   </div>
+
+  <section class="editor" id="editor">
+    <div class="ed-top">
+      <button class="icon-btn" id="edSave" title="Salvar">✓</button>
+      <div class="ed-undo-redo">
+        <button class="icon-btn" id="edUndo" title="Desfazer">↶</button>
+        <button class="icon-btn" id="edRedo" title="Refazer">↷</button>
+      </div>
+      <div style="display:flex;align-items:center;">
+        <button class="icon-btn" id="edShare" title="Compartilhar">⎋</button>
+        <button class="icon-btn" id="edClose" title="Fechar">✕</button>
+      </div>
+    </div>
+    <div class="ed-meta"><span id="edDate">Hoje</span><select id="edCat"></select></div>
+    <div class="ed-body">
+      <input class="ed-title" id="edTitle" placeholder="Título" />
+      <div class="ed-rich" id="edBody" contenteditable="true" data-ph="Anote aqui"></div>
+    </div>
+    <div class="ed-stats"><span id="edWordCount">0 palavras · 0 caracteres</span></div>
+  </section>
+
+  <div class="toast" id="toast"></div>
 
   <script>
     const KEY = "sistema_v2_db";
     const $ = id => document.getElementById(id);
     const uid = () => String(Date.now()) + Math.random().toString(36).slice(2, 6);
+    const todayISO = () => new Date().toISOString().slice(0, 10);
     const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
-    const todayISO = () => {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const strip = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return (d.textContent || "").trim(); };
+
+    let db = JSON.parse(localStorage.getItem(KEY) || "null") || {
+      categories: [
+        { id: "c1", name: "Escola", locked: false, pin: "", hidden: false, pinned: false, favorite: false, archived: false, reminder: "", tags: [] },
+        { id: "c2", name: "Compras", locked: false, pin: "", hidden: false, pinned: false, favorite: false, archived: false, reminder: "", tags: [] }
+      ],
+      notes: [], viewMode: "grid", dark: true
     };
+    db.categories = (db.categories || []).map(c => ({
+      id: c.id || uid(), name: c.name, locked: !!c.locked, pin: c.pin || "", hidden: !!c.hidden,
+      pinned: !!c.pinned, favorite: !!c.favorite, archived: !!c.archived, reminder: c.reminder || "",
+      tags: Array.isArray(c.tags) ? c.tags : []
+    }));
 
-    let db = JSON.parse(localStorage.getItem(KEY) || "null") || { categories: [], notes: [], dark: false };
-    if (!Array.isArray(db.notes)) db.notes = [];
-    document.body.classList.toggle("dark", !!db.dark);
+    let activeChip = "Todos", showArchived = false, unlockedIds = new Set(), menuFolderId = null, editing = null, filterQuery = "";
+    const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+    const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2000); };
+    const applyTheme = () => { document.body.classList.toggle("dark", db.dark !== false); $("themeName").textContent = db.dark !== false ? "⚙ Modo escuro" : "☀ Modo claro"; };
+    const getFolder = id => db.categories.find(c => c.id === id);
 
-    let calDate = new Date();
-    let selISO = todayISO();
-    let editingId = null;
-
-    const saveDB = () => localStorage.setItem(KEY, JSON.stringify(db));
-
-    function renderCal() {
-      const y = calDate.getFullYear(), m = calDate.getMonth();
-      $("calLabel").textContent = `${new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long" })}/${y}`;
-      const firstDow = new Date(y, m, 1).getDay();
-      const daysInMonth = new Date(y, m + 1, 0).getDate();
-      const prevMonthDays = new Date(y, m, 0).getDate();
-      const noteDates = new Set(db.notes.filter(n => !n.trashed && n.isoDate).map(n => n.isoDate));
-
-      let html = "";
-      for (let i = firstDow - 1; i >= 0; i--) {
-        html += `<button type="button" class="cal-day muted" disabled>${prevMonthDays - i}</button>`;
-      }
-      for (let d = 1; d <= daysInMonth; d++) {
-        const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const cls = ["cal-day", iso === selISO ? "selected" : "", noteDates.has(iso) ? "has-note" : ""].filter(Boolean).join(" ");
-        html += `<button type="button" class="${cls}" data-iso="${iso}">${d}</button>`;
-      }
-      const trailing = (7 - ((firstDow + daysInMonth) % 7)) % 7;
-      for (let t = 1; t <= trailing; t++) {
-        html += `<button type="button" class="cal-day muted" disabled>${t}</button>`;
-      }
-      $("calDays").innerHTML = html;
-
-      $("calDays").querySelectorAll("[data-iso]").forEach(btn => {
-        btn.onclick = () => { selISO = btn.dataset.iso; renderCal(); };
-      });
-
-      const dayNotes = db.notes.filter(n => !n.trashed && n.isoDate === selISO);
-      $("calItems").innerHTML =
-        `<div class="cal-section-title">Notas</div>` +
-        (dayNotes.length
-          ? dayNotes.map(n => {
-              const dt = n.updatedAt ? new Date(n.updatedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
-              return `<div class="cal-note-card" data-id="${n.id}"><div><strong>${esc(n.title || "")}</strong><div>${esc(n.body || "")}</div></div><div class="cal-note-time">${dt}</div></div>`;
-            }).join("")
-          : `<div style="color:var(--muted);font-size:0.88rem;">Nenhuma nota neste dia.</div>`);
-
-      $("calItems").querySelectorAll(".cal-note-card").forEach(card => {
-        card.onclick = () => openModal(db.notes.find(x => x.id === card.dataset.id));
-      });
+    function getFolders() {
+      return db.categories
+        .filter(c => !c.hidden && (showArchived ? true : !c.archived))
+        .slice()
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0));
     }
 
-    function openModal(note) {
-      editingId = note ? note.id : null;
-      $("modalTitle").textContent = note ? "Editar nota" : `Nova nota (${selISO})`;
-      $("noteTitleInput").value = note?.title || "";
-      $("noteBodyInput").value = note?.body || "";
-      $("noteModal").classList.add("open");
+    function selectFolder(name) {
+      const f = db.categories.find(c => c.name === name);
+      if (f && f.locked && !unlockedIds.has(f.id)) {
+        const pin = prompt(`Senha da pasta "${f.name}":`);
+        if (pin !== f.pin) { toast("Senha incorreta"); return; }
+        unlockedIds.add(f.id);
+      }
+      activeChip = name;
+      render();
     }
 
-    $("calPrev").onclick = () => { calDate = new Date(calDate.getFullYear(), calDate.getMonth() - 1, 1); renderCal(); };
-    $("calNext").onclick = () => { calDate = new Date(calDate.getFullYear(), calDate.getMonth() + 1, 1); renderCal(); };
-    $("calToday").onclick = () => { const now = new Date(); calDate = new Date(now.getFullYear(), now.getMonth(), 1); selISO = todayISO(); renderCal(); };
-    $("calBack").onclick = () => { if (history.length > 1) history.back(); else location.href = "../"; };
-    $("fabCal").onclick = () => openModal(null);
-    $("noteCancel").onclick = () => $("noteModal").classList.remove("open");
-    $("noteSave").onclick = () => {
-      const title = $("noteTitleInput").value.trim();
-      const body = $("noteBodyInput").value.trim();
-      if (!title && !body) { $("noteModal").classList.remove("open"); return; }
-      if (editingId) {
-        const idx = db.notes.findIndex(x => x.id === editingId);
-        if (idx >= 0) db.notes[idx] = { ...db.notes[idx], title, body, updatedAt: Date.now() };
-      } else {
-        db.notes.unshift({ id: uid(), title, body, isoDate: selISO, updatedAt: Date.now() });
-      }
-      saveDB();
-      $("noteModal").classList.remove("open");
-      renderCal();
-    };
+    function openFolderMenu(id) {
+      const f = getFolder(id); if (!f) return;
+      menuFolderId = f.id;
+      $("fmPin").classList.toggle("active", !!f.pinned);
+      $("fmPinLbl").textContent = f.pinned ? "Fixada" : "Fixar";
+      $("fmRem").classList.toggle("active", !!f.reminder);
+      $("fmRemLbl").textContent = f.reminder ? "Lembrete on" : "Lembrete";
+      $("fmLock").classList.toggle("active", !!f.locked);
+      $("fmLockLbl").textContent = f.locked ? "Bloqueada" : "Bloquear";
+      $("fmFavLbl").textContent = f.favorite ? "Remover dos favoritos" : "Adicionar aos favoritos";
+      $("fmArcLbl").textContent = f.archived ? "Desarquivar" : "Arquivar";
+      $("folderMenuBackdrop").classList.add("open");
+    }
+    const closeFolderMenu = () => { $("folderMenuBackdrop").classList.remove("open"); menuFolderId = null; };
+    $("folderMenuBackdrop").onclick = e => { if (e.target === $("folderMenuBackdrop")) closeFolderMenu(); };
 
-    renderCal();
+    function folderNotes(f) { return db.notes.filter(n => !n.trashed && n.category === f.name); }
+
+    $("fmPin").onclick = () => { const f = getFolder(menuFolderId); if (!f) return; f.pinned = !f.pinned; save(); closeFolderMenu(); render(); renderCats(); toast(f.pinned ? "Pasta fixada" : "Pasta desafixada"); };
+    $("fmRem").onclick = () => { const f = getFolder(menuFolderId); if (!f) return; const v = prompt("Lembrete da pasta (ex: 28/12 18:00):", f.reminder || ""); if (v === null) return; f.reminder = v.trim(); save(); closeFolderMenu(); render(); toast(f.reminder ? "Lembrete salvo" : "Lembrete removido"); };
+    $("fmLock").onclick = () => { const f = getFolder(menuFolderId); if (!f) return; if (f.locked) { f.locked = false; f.pin = ""; unlockedIds.delete(f.id); toast("Bloqueio removido"); } else { const pin = prompt("Defina a senha da pasta:"); if (!pin) return; f.locked = true; f.pin = pin; toast("Pasta bloqueada"); } save(); closeFolderMenu(); render(); renderCats(); };
+    $("fmRead").onclick = () => { const f = getFolder(menuFolderId); if (!f) return; closeFolderMenu(); const notes = folderNotes(f); alert(`Modo de leitura · ${f.name}\n\n` + (notes.map(n => `• ${n.title || "Sem título"}: ${strip(n.body)}`).join("\n\n") || "Sem notas.")); };
+    $("fmTags").onclick = () => { const f = getFolder(menuFolderId); if (!f) return; const v = prompt("Etiquetas (separadas por vírgula):", (f.tags || []).join(", ")); if (v === null) return; f.tags = v.split(",").map(s => s.trim().replace(/^#/, "")).filter(Boolean); save(); closeFolderMenu(); toast("Etiquetas atualizadas"); };
+    $("fmWidget").onclick = () => { const f = getFolder(menuFolderId); if (!f) return; closeFolderMenu(); const data = JSON.stringify({ widget: "folder", name: f.name, notes: folderNotes(f).length, tags: f.tags || [] }); navigator.clipboard?.writeText(data).catch(() => {}); toast("Widget copiado"); };
+    $("fmPdf").onclick = () => { const f = getFolder(menuFolderId); if (!f) return; closeFolderMenu(); const w = window.open("", "_blank"); if (!w) { window.print(); return; } w.document.write(`<h1>${esc(f.name)}</h1>` + folderNotes(f).map(n => `<h3>${esc(n.title || "Sem título")}</h3><p>${esc(strip(n.body))}</p>`).join("")); w.print(); };
+    $("fmSearch").onclick = () => { const f = getFolder(menuFolderId); if (!f) return; closeFolderMenu(); selectFolder(f.name); filterQuery = (prompt(`Pesquisar em "${f.name}":`) || "").trim().toLowerCase(); render(); };
+    $("fmInfo").onclick = () => { const f = getFolder(menuFolderId); if (!f) return; closeFolderMenu(); alert(`Pasta: ${f.name}\nNotas: ${folderNotes(f).length}\nFixada: ${f.pinned ? "Sim" : "Não"}\nFavorita: ${f.favorite ? "Sim" : "Não"}\nBloqueada: ${f.locked ? "Sim" : "Não"}\nArquivada: ${f.archived ? "Sim" : "Não"}\nLembrete: ${f.reminder || "-"}\nEtiquetas: ${(f.tags || []).join(", ") || "-"}`); };
+    $("fmFav").onclick = () => { const f = getFolder(menuFolderId); if (!f) return; f.favorite = !f.favorite; save(); closeFolderMenu(); render(); renderCats(); toast(f.favorite ? "Adicionada aos favoritos" : "Removida dos favoritos"); };
+    $("fmArc").onclick = () => { const f = getFolder(menuFolderId); if (!f) return; f.archived = !f.archived; if (activeChip === f.name && f.archived) activeChip = "Todos"; save(); closeFolderMenu(); render(); renderCats(); toast(f.archived ? "Pasta arquivada" : "Pasta desarquivada"); };
+    $("fmDel").onclick = () => { const f = getFolder(menuFolderId); if (!f) return; if (!confirm(`Excluir a pasta "${f.name}"?`)) return; db.categories = db.categories.filter(c => c.id !== f.id); if (activeChip === f.name) activeChip = "Todos"; save(); closeFolderMenu(); render(); renderCats(); toast("Pasta excluída"); };
+
+    function render() {
+      applyTheme();
+      $("cntAll").textContent = `(${db.notes.filter(x => !x.trashed && !x.archived).length})`;
+      const folders = getFolders();
+
+      $("dCatSub").innerHTML = folders.map(c => {
+        const count = db.notes.filter(n => !n.trashed && !n.archived && n.category === c.name).length;
+        return `<div class="d-item d-sub"><span style="flex:1;text-align:left;" onclick="selectFolder('${esc(c.name)}');closeDrawer();">▭ ${esc(c.name)}</span><span>${count}</span><button type="button" class="chip-more" onclick="event.stopPropagation();closeDrawer();openFolderMenu('${c.id}')">⋮</button></div>`;
+      }).join("");
+
+      $("chips").innerHTML =
+        `<div class="chip-wrap ${activeChip === "Todos" ? "active" : ""}"><button class="chip" onclick="selectFolder('Todos')">Todos</button></div>` +
+        folders.map(c => `
+          <div class="chip-wrap ${activeChip === c.name ? "active" : ""}">
+            <button class="chip" onclick="selectFolder('${esc(c.name)}')">${c.pinned ? "📌 " : ""}${esc(c.name)}</button>
+            <button type="button" class="chip-more" onclick="event.stopPropagation();openFolderMenu('${c.id}')" aria-label="Opções da pasta">⋮</button>
+          </div>
+        `).join("");
+
+      const list = db.notes.filter(n => !n.trashed && (activeChip === "Todos" || n.category === activeChip) && (!filterQuery || ((n.title || "") + " " + strip(n.body)).toLowerCase().includes(filterQuery)));
+      $("notesList").className = `notes ${db.viewMode}`;
+      $("notesList").innerHTML = list.length
+        ? list.map(n => `<article class="note-card" data-id="${n.id}"><div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snip">${esc(strip(n.body))}</div></article>`).join("")
+        : `<div class="empty"><div class="bubble">Toque para adicionar sua primeira nota</div></div>`;
+      $("notesList").querySelectorAll(".note-card").forEach(el => el.onclick = () => openEditor(db.notes.find(x => x.id === el.dataset.id)));
+    }
+
+    function renderCats() {
+      $("catRows").innerHTML = getFolders().map(c => `
+        <div class="cat-row">
+          <strong>${c.pinned ? "📌 " : ""}${esc(c.name)}</strong>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="mini" onclick="openFolderMenu('${c.id}')">⋮</button>
+            <button type="button" class="mini" onclick="menuFolderId='${c.id}';$('fmDel').click();">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    const openDrawer = () => { $("backdrop").classList.add("open"); $("drawer").classList.add("open"); };
+    const closeDrawer = () => { $("backdrop").classList.remove("open"); $("drawer").classList.remove("open"); };
+    $("btnMenu").onclick = openDrawer; $("backdrop").onclick = closeDrawer;
+    $("dTheme").onclick = () => { db.dark = !(db.dark !== false); save(); render(); };
+    $("dBackup").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" })); a.download = `sistema-v5.0-${todayISO()}.json`; a.click(); };
+    $("btnMore").onclick = e => { e.stopPropagation(); $("popover").classList.toggle("open"); };
+    document.addEventListener("click", () => $("popover").classList.remove("open"));
+    $("opView").onclick = () => { db.viewMode = db.viewMode === "grid" ? "list" : "grid"; save(); render(); };
+    $("opArchived").onclick = () => { showArchived = !showArchived; toast(showArchived ? "Mostrando arquivadas" : "Ocultando arquivadas"); render(); };
+    $("opSync").onclick = () => location.reload();
+    $("opImport").onclick = () => $("jsonInput").click();
+    $("jsonInput").onchange = async e => { const f = e.target.files?.[0]; if (!f) return; db = { ...db, ...JSON.parse(await f.text()) }; save(); render(); };
+    $("btnCatMgr").onclick = $("dOpenCatMgr").onclick = () => { closeDrawer(); renderCats(); $("catModal").classList.add("open"); };
+    $("closeCatModal").onclick = () => $("catModal").classList.remove("open");
+    $("catAddBtn").onclick = () => {
+      const v = $("catInput").value.trim(); if (!v) return;
+      db.categories.push({ id: uid(), name: v, locked: false, pin: "", hidden: false, pinned: false, favorite: false, archived: false, reminder: "", tags: [] });
+      $("catInput").value = ""; save(); renderCats(); render();
+    };
+    $("btnSearch").onclick = () => { filterQuery = (prompt("Pesquisar notas:") || "").trim().toLowerCase(); render(); };
+
+    function updateStats() { const t = strip($("edBody").innerHTML); $("edWordCount").textContent = `${t ? t.split(/\s+/).length : 0} palavras · ${t.length} caracteres`; }
+    function openEditor(note) {
+      editing = note ? { ...note } : null;
+      $("edCat").innerHTML = ["Sem categoria", ...db.categories.map(c => c.name)].map(c => `<option ${c === (note?.category || "Sem categoria") ? "selected" : ""}>${esc(c)}</option>`).join("");
+      $("edTitle").value = note?.title || ""; $("edBody").innerHTML = note?.body || "";
+      updateStats(); $("editor").classList.add("open");
+    }
+    $("fabNotes").onclick = () => openEditor(null);
+    $("edClose").onclick = () => $("editor").classList.remove("open");
+    $("edSave").onclick = () => {
+      const title = $("edTitle").value.trim(), body = $("edBody").innerHTML, category = $("edCat").value;
+      const rec = { id: editing?.id || uid(), title, body, category, updatedAt: Date.now() };
+      const i = db.notes.findIndex(x => x.id === rec.id);
+      if (i >= 0) db.notes[i] = rec; else db.notes.unshift(rec);
+      save(); $("editor").classList.remove("open"); render();
+    };
+    $("edBody").oninput = updateStats;
+    render();
   </script>
 </body>
 </html>
