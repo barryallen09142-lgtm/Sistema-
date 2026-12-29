@@ -223,9 +223,36 @@
     .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .swatch { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border); cursor: pointer; display: grid; place-items: center; font-size: 0.7rem; font-weight: 900; }
     .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .fmt-toolbar { position: relative; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .fmt-sep { width: 1px; height: 22px; background: var(--sep); margin: 0 2px; }
-    .fmt-btn { min-width: 36px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .fmt-toolbar {
+      position: relative;
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      align-items: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    .fmt-toolbar::-webkit-scrollbar { display: none; }
+    .fmt-sep { flex: 0 0 auto; width: 1px; height: 22px; background: var(--sep); margin: 0 2px; }
+    .fmt-btn {
+      flex: 0 0 auto;
+      min-width: 38px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .fmt-btn.active {
       background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
       border-color: var(--accent);
@@ -240,6 +267,11 @@
     }
     .fmt-popover { position: fixed; z-index: 120; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 8px; display: none; gap: 6px; align-items: center; }
     .fmt-popover.open { display: flex; }
+    .fmt-popover.size-popover {
+      max-width: min(320px, calc(100vw - 24px));
+      flex-wrap: wrap;
+      justify-content: center;
+    }
     .fmt-pop-btn { min-width: 40px; height: 38px; padding: 0 10px; border: none; border-radius: 11px; background: transparent; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
     .fmt-pop-btn.active { background: var(--surface-2); color: var(--accent); }
 
@@ -876,6 +908,22 @@
       document.querySelectorAll("#alignPopover .fmt-pop-btn").forEach(b => b.classList.toggle("active", b === btn));
       $("alignPopover").classList.remove("open");
     };
+
+    function positionPopover(pop, anchorRect) {
+      const pad = 12;
+      pop.style.left = `${pad}px`;
+      pop.style.top = `${Math.max(pad, anchorRect.top - 56)}px`;
+      requestAnimationFrame(() => {
+        const pr = pop.getBoundingClientRect();
+        let left = anchorRect.left + (anchorRect.width / 2) - (pr.width / 2);
+        left = Math.max(pad, Math.min(left, window.innerWidth - pr.width - pad));
+        let top = anchorRect.top - pr.height - 8;
+        if (top < pad) top = Math.min(anchorRect.bottom + 8, window.innerHeight - pr.height - pad);
+        pop.style.left = `${left}px`;
+        pop.style.top = `${top}px`;
+      });
+    }
+
     window.toggleFmtPopover = (kind, ev) => {
       ev.stopPropagation();
       saveSelection();
@@ -884,15 +932,18 @@
       $("alignPopover").classList.remove("open");
       $("sizePopover").classList.remove("open");
       if (open) {
-        const r = ev.currentTarget.getBoundingClientRect();
-        pop.style.left = `${Math.max(12, r.left - 40)}px`;
-        pop.style.top = `${r.bottom + 8}px`;
+        const rect = ev.currentTarget.getBoundingClientRect();
         pop.classList.add("open");
+        positionPopover(pop, rect);
       }
     };
+
     window.applyFontSizeSelection = sz => {
       $("sizeBtnLabel").textContent = sz;
       $("edBody").style.fontSize = `${sz}px`;
+      document.querySelectorAll("#sizePopover .fmt-pop-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.textContent) === Number(sz));
+      });
       $("sizePopover").classList.remove("open");
       scheduleAutosave();
     };
@@ -962,7 +1013,9 @@
       if (onColorPickedCallback) onColorPickedCallback(hex);
       else execEd(colorTargetCmd, hex);
     };
-    $("sizePopover").innerHTML = FONT_SIZES.map(sz => `<button type="button" class="fmt-pop-btn" onclick="applyFontSizeSelection(${sz})">${sz}</button>`).join("");
+    $("sizePopover").innerHTML = FONT_SIZES.map(sz =>
+      `<button type="button" class="fmt-pop-btn ${sz === 16 ? "active" : ""}" onclick="applyFontSizeSelection(${sz})">${sz}</button>`
+    ).join("");
 
     function openShareModal(ctx = "drawing") { shareContext = ctx; $("shareModal").classList.add("open"); }
     function closeShareModal() { $("shareModal").classList.remove("open"); }
