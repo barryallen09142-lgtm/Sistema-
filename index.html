@@ -69,7 +69,6 @@
     .view { display: none; padding: 8px 12px 104px; min-height: calc(100vh - 56px); }
     .view.active { display: block; }
 
-    /* Calendário fixo no topo + rolagem só nas notas */
     #viewCal.active {
       display: flex;
       flex-direction: column;
@@ -176,7 +175,6 @@
     .lock-btn { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(221, 214, 254, 0.4); background: rgba(109, 40, 217, 0.18); color: #ffffff; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap; }
     .lock-btn.primary { background: #6d28d9; border-color: #8b5cf6; }
 
-    /* Seletor de Cores — matriz 14 colunas estilo paleta do print */
     .color-backdrop { position: fixed; inset: 0; z-index: 155; background: rgba(0, 0, 0, 0.62); display: none; align-items: flex-end; }
     .color-backdrop.open { display: flex; }
     .color-sheet { width: 100%; max-width: 520px; margin: 0 auto; background: var(--surface); border-radius: 22px 22px 0 0; padding: 16px 16px 22px; border-top: 1.5px solid var(--sep); box-shadow: var(--shadow); }
@@ -317,7 +315,7 @@
       <span class="title-txt" id="topTitle">Sistema</span>
     </div>
     <div class="appbar-right">
-      <button class="pill" id="btnLocal">V5.0</button>
+      <button class="pill" id="btnLocal">OFFLINE</button>
       <button class="icon-btn" id="btnSearch" aria-label="Buscar">🔍</button>
       <button class="icon-btn" id="btnCal" aria-label="Calendário">📅</button>
       <button class="icon-btn" id="btnMore" aria-label="Mais opções">⋮</button>
@@ -340,15 +338,15 @@
     <button id="opView"><span id="opViewTxt">Visão em grade</span></button>
     <button id="opSelect"><span>Selecionar</span></button>
     <button id="opSort"><span>Ordenar</span><span class="pop-dot" id="sortDot"></span></button>
-    <button id="opSync"><span>Sincronizar</span></button>
-    <button id="opImport"><span>Importar</span></button>
+    <button id="opSync"><span>Recarregar app</span></button>
+    <button id="opImport"><span>Importar backup</span></button>
   </div>
   <input type="file" id="jsonInput" accept="application/json,.json" hidden />
 
   <div class="backdrop" id="backdrop"></div>
   <aside class="drawer" id="drawer">
     <div class="brand">Siste<span>ma</span></div>
-    <div class="pro-card"><span>Caderno Pessoal</span><span class="pro-badge">V5.0</span></div>
+    <div class="pro-card"><span>Caderno Privado</span><span class="pro-badge">OFFLINE</span></div>
     <div class="d-group">
       <button class="d-item active" id="dAllToggle"><span>▭ Todas as notas <small id="cntAll">(0)</small></span><span>▾</span></button>
       <div id="dCatSub"></div>
@@ -426,49 +424,12 @@
   <div class="share-backdrop" id="shareModal">
     <div class="share-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
       <div class="share-title" id="shareTitle">Compartilhar como</div>
-
-      <button type="button" class="share-option" id="shareOptImg">
-        <span class="share-ico-box" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5L13 3.5zM8 12h8v1.8H8V12zm0 3.6h6v1.8H8v-1.8z"/>
-          </svg>
-        </span>
-        <span>Imagem</span>
-      </button>
-
-      <button type="button" class="share-option" id="shareOptPdf">
-        <span class="share-ico-box" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5L13 3.5zM12 10.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm-3.2 6.8c.7-1.4 1.9-2.2 3.2-2.2s2.5.8 3.2 2.2H8.8z"/>
-          </svg>
-        </span>
-        <span>PDF</span>
-      </button>
-
-      <button type="button" class="share-option" id="shareOptPrint">
-        <span class="share-ico-box" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M7 3h10v4H7V3zm-2 5h14a2 2 0 0 1 2 2v6h-4v5H7v-5H3v-6a2 2 0 0 1 2-2zm4 11h6v-5H9v5zm8-8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/>
-          </svg>
-        </span>
-        <span>Imprimir</span>
-      </button>
-
-      <button type="button" class="share-option" id="shareOptText">
-        <span class="share-ico-box" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5L13 3.5zM8.5 11.2h7v2h-2.5v5.6h-2v-5.6H8.5v-2z"/>
-          </svg>
-        </span>
-        <span>Somente texto</span>
-      </button>
-
+      <button type="button" class="share-option" id="shareOptImg"><span class="share-ico-box" aria-hidden="true">🖼</span><span>Imagem</span></button>
+      <button type="button" class="share-option" id="shareOptPdf"><span class="share-ico-box" aria-hidden="true">📄</span><span>PDF</span></button>
+      <button type="button" class="share-option" id="shareOptPrint"><span class="share-ico-box" aria-hidden="true">🖨</span><span>Imprimir</span></button>
+      <button type="button" class="share-option" id="shareOptText"><span class="share-ico-box" aria-hidden="true">📝</span><span>Somente texto</span></button>
       <button type="button" class="share-option" id="shareOptSistema">
-        <span class="share-ico-box" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M5 3h11l3 3v14a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 20V4.5A1.5 1.5 0 0 1 5 3zm2 1.5v5h8v-5H7zm7.2 10.6l-3.4 3.4-1.5-1.5-1.1 1.1 2.6 2.6 4.5-4.5-1.1-1.1z"/>
-          </svg>
-        </span>
+        <span class="share-ico-box" aria-hidden="true">💾</span>
         <span>Arquivo Sistema</span>
         <span class="share-info-dot" id="shareSistemaInfo" title="Exporta o backup/nota em JSON do Sistema">i</span>
       </button>
@@ -523,7 +484,7 @@
       <div class="audio-card" id="audioCard"><audio id="audioPlayer" controls></audio><button class="mini" id="audioDel">✕</button></div>
       <img id="edImg" style="display:none;max-width:100%;border-radius:10px;" />
     </div>
-    <div class="ed-stats"><span id="edWordCount">0 palavras · 0 caracteres</span><span id="edStatus"></span></div>
+    <div class="ed-stats"><span id="edWordCount">0 palavras · 0 caracteres</span><span id="edStatus">Salvo offline</span></div>
     <div class="ed-panel" id="panelFont">
       <div class="fmt-toolbar">
         <button type="button" class="fmt-btn" id="fmtBold" onclick="toggleFmt('bold', this)"><strong>B</strong></button>
@@ -591,40 +552,14 @@
 
   <section class="draw-studio" id="drawStudio">
     <header class="ds-top">
-      <button type="button" class="ds-top-btn" id="dsSave" title="Salvar e concluir" aria-label="Salvar">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4.5 12.8l5 5L19.5 6.8"/>
-        </svg>
-      </button>
+      <button type="button" class="ds-top-btn" id="dsSave" title="Salvar e concluir" aria-label="Salvar">✓</button>
       <div class="ds-top-mid">
-        <button type="button" class="ds-top-btn" id="dsUndo" title="Desfazer" aria-label="Desfazer">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 7H5v4"/>
-            <path d="M5 11a7 7 0 1 1 2 6"/>
-          </svg>
-        </button>
-        <button type="button" class="ds-top-btn" id="dsRedo" title="Refazer" aria-label="Refazer" disabled>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 7h4v4"/>
-            <path d="M19 11a7 7 0 1 0-2 6"/>
-          </svg>
-        </button>
+        <button type="button" class="ds-top-btn" id="dsUndo" title="Desfazer" aria-label="Desfazer">↶</button>
+        <button type="button" class="ds-top-btn" id="dsRedo" title="Refazer" aria-label="Refazer" disabled>↷</button>
       </div>
       <div class="ds-top-right">
-        <button type="button" class="ds-top-btn" id="dsShareTop" title="Compartilhar como" aria-label="Compartilhar">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 3h6v6"/>
-            <path d="M10 14L21 3"/>
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-          </svg>
-        </button>
-        <button type="button" class="ds-top-btn" id="dsMore" title="Opções" aria-label="Opções">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="12" cy="5.5" r="1.9"/>
-            <circle cx="12" cy="12" r="1.9"/>
-            <circle cx="12" cy="18.5" r="1.9"/>
-          </svg>
-        </button>
+        <button type="button" class="ds-top-btn" id="dsShareTop" title="Compartilhar como" aria-label="Compartilhar">⎋</button>
+        <button type="button" class="ds-top-btn" id="dsMore" title="Opções" aria-label="Opções">⋮</button>
       </div>
     </header>
 
@@ -709,7 +644,11 @@
 
   <script>
     const KEY = "sistema_v2_db";
+    const BACKUP_KEY = "sistema_v2_db_backup";
     const RECENT_COLORS_KEY = "sistema_recent_colors_v1";
+    const IDB_NAME = "SistemaOfflineDB";
+    const IDB_STORE = "snapshots";
+
     const $ = id => document.getElementById(id);
     const uid = () => String(Date.now()) + Math.random().toString(36).slice(2, 6);
     const todayISO = () => {
@@ -719,23 +658,92 @@
     const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
     const strip = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return (d.textContent || "").trim(); };
 
-    let db = JSON.parse(localStorage.getItem(KEY) || "null") || {
+    const defaultDb = () => ({
       categories: [
         { id: "c1", name: "Escola", locked: false, hidden: false },
         { id: "c2", name: "Compras", locked: false, hidden: false }
       ],
       notes: [], viewMode: "grid", sortBy: "updated", dark: false
-    };
+    });
+
+    function parseSafeDb(raw) {
+      if (!raw) return null;
+      try {
+        const obj = typeof raw === "string" ? JSON.parse(raw) : raw;
+        if (!obj || !Array.isArray(obj.notes)) return null;
+        return {
+          categories: Array.isArray(obj.categories) && obj.categories.length ? obj.categories : defaultDb().categories,
+          notes: obj.notes,
+          viewMode: obj.viewMode === "list" ? "list" : "grid",
+          sortBy: obj.sortBy || "updated",
+          dark: !!obj.dark
+        };
+      } catch { return null; }
+    }
+
+    function openIdb() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("no-idb"));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbWriteSnapshot(payload) {
+      try {
+        const idb = await openIdb();
+        const tx = idb.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put({ savedAt: Date.now(), data: payload }, "latest");
+      } catch {}
+    }
+
+    async function idbReadSnapshot() {
+      try {
+        const idb = await openIdb();
+        return await new Promise(resolve => {
+          const tx = idb.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get("latest");
+          req.onsuccess = () => resolve(req.result?.data || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch { return null; }
+    }
+
+    let db = parseSafeDb(localStorage.getItem(KEY)) || parseSafeDb(localStorage.getItem(BACKUP_KEY)) || defaultDb();
     let navFilter = "all", activeChip = "Todos", selISO = todayISO(), editing = null, checks = [], drawingData = "", drawBgMode = "blank", imgData = "", audioData = "", bgVal = "", tagsVal = [];
     let lockCallback = null, savedRange = null, colorTargetCmd = "foreColor", onColorPickedCallback = null, selectedColorHex = "#c83724";
     let recentColors = JSON.parse(localStorage.getItem(RECENT_COLORS_KEY) || "null") || ["#c83724", "#ec5834", "#a98df3"];
     let shareContext = "drawing";
     let calDate = new Date();
+    let autosaveTimer = null;
     const FONT_SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 40];
 
-    const save = () => localStorage.setItem(KEY, JSON.stringify(db));
     const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2000); };
     const applyTheme = () => { document.body.classList.toggle("dark", !!db.dark); $("themeName").textContent = db.dark ? "⚙ Modo escuro" : "☀ Modo claro"; };
+
+    function save() {
+      const json = JSON.stringify(db);
+      try {
+        localStorage.setItem(KEY, json);
+        localStorage.setItem(BACKUP_KEY, json);
+      } catch {
+        toast("Armazenamento local cheio — use Backup .json");
+      }
+      idbWriteSnapshot(db);
+    }
+
+    function scheduleAutosave() {
+      clearTimeout(autosaveTimer);
+      $("edStatus").textContent = "Salvando...";
+      autosaveTimer = setTimeout(() => {
+        commitNote({ autosaved: true });
+        $("edStatus").textContent = "Salvo offline";
+      }, 350);
+    }
 
     function hslToHex(h, s, l) {
       s /= 100; l /= 100;
@@ -758,7 +766,7 @@
 
     function saveSelection() { const sel = window.getSelection(); if (sel && sel.rangeCount && $("edBody").contains(sel.getRangeAt(0).commonAncestorContainer)) savedRange = sel.getRangeAt(0).cloneRange(); }
     function restoreSelection() { $("edBody").focus(); if (!savedRange) return; const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(savedRange); }
-    function execEd(cmd, val = null) { restoreSelection(); document.execCommand(cmd, false, val); saveSelection(); updateStats(); }
+    function execEd(cmd, val = null) { restoreSelection(); document.execCommand(cmd, false, val); saveSelection(); updateStats(); scheduleAutosave(); }
     window.execEd = execEd;
     window.toggleFmt = (cmd, btn) => { execEd(cmd); if (btn && cmd === "insertUnorderedList") btn.classList.toggle("active", document.queryCommandState(cmd)); };
     window.applyAlign = (cmd, btn) => { execEd(cmd); document.querySelectorAll("#alignPopover .fmt-pop-btn").forEach(b => b.classList.toggle("active", b === btn)); $("alignPopover").classList.remove("open"); };
@@ -766,7 +774,7 @@
     window.applyFontSizeSelection = sz => { $("sizeBtnLabel").textContent = sz; $("edBody").style.fontSize = `${sz}px`; $("sizePopover").classList.remove("open"); };
     window.setFont = f => { $("edBody").style.fontFamily = f; };
     window.toggleTextShadow = () => { restoreSelection(); const has = $("edBody").style.textShadow && $("edBody").style.textShadow !== "none"; $("edBody").style.textShadow = has ? "" : "0 3px 0 rgba(37,99,235,0.55)"; };
-    window.toggleColorSwatch = (cmd, hex) => { restoreSelection(); document.execCommand("foreColor", false, hex || "#09090b"); };
+    window.toggleColorSwatch = (cmd, hex) => { restoreSelection(); document.execCommand("foreColor", false, hex || "#09090b"); scheduleAutosave(); };
     window.openColorPicker = (cmd, initialHex, cb) => {
       colorTargetCmd = cmd;
       onColorPickedCallback = cb || null;
@@ -778,7 +786,7 @@
     function pushRecentColor(hex) {
       const clean = normalizeHex(hex);
       recentColors = [clean, ...recentColors.filter(c => normalizeHex(c) !== clean)].slice(0, 8);
-      localStorage.setItem(RECENT_COLORS_KEY, JSON.stringify(recentColors));
+      try { localStorage.setItem(RECENT_COLORS_KEY, JSON.stringify(recentColors)); } catch {}
     }
 
     function buildColorPicker() {
@@ -790,13 +798,12 @@
       const paletteHexes = [];
 
       rowsLightness.forEach((l, rIdx) => {
-        hueOffsets.forEach((h, cIdx) => {
+        hueOffsets.forEach(h => {
           const sat = rIdx === 0 ? 48 : rIdx === 1 ? 68 : rIdx >= 8 ? 55 : 88;
           paletteHexes.push(hslToHex(h, sat, l));
         });
       });
 
-      // Linha inferior de cinzas (igual ao segundo print)
       for (let i = 0; i < cols; i++) {
         const v = Math.round(248 - (i / (cols - 1)) * 240).toString(16).padStart(2, "0");
         paletteHexes.push(`#${v}${v}${v}`);
@@ -808,10 +815,7 @@
         b.className = "color-cell" + (normalizeHex(selectedColorHex) === hex ? " selected" : "");
         b.style.background = hex;
         b.title = hex;
-        b.onclick = () => {
-          selectedColorHex = hex;
-          buildColorPicker();
-        };
+        b.onclick = () => { selectedColorHex = hex; buildColorPicker(); };
         m.appendChild(b);
       });
       renderRecentColors();
@@ -851,15 +855,8 @@
     $("shareOptImg").onclick = () => {
       closeShareModal();
       const src = shareContext === "drawing" ? dsCanvas.toDataURL("image/png") : (drawingData || imgData || "");
-      if (src) {
-        const a = document.createElement("a");
-        a.href = src;
-        a.download = `sistema-${todayISO()}.png`;
-        a.click();
-        toast("Imagem pronta para compartilhar");
-      } else {
-        toast("Nenhuma imagem para exportar");
-      }
+      if (src) { const a = document.createElement("a"); a.href = src; a.download = `sistema-${todayISO()}.png`; a.click(); toast("Imagem pronta"); }
+      else toast("Nenhuma imagem para exportar");
     };
     $("shareOptPdf").onclick = $("shareOptPrint").onclick = () => {
       closeShareModal();
@@ -868,43 +865,21 @@
       const title = esc($("edTitle").value.trim() || "Sistema");
       const checksHtml = checks.map(c => `<li>${c.done ? "☑" : "☐"} ${esc(c.text || "")}</li>`).join("");
       const imgSrc = shareContext === "drawing" ? dsCanvas.toDataURL("image/png") : (drawingData || imgData || "");
-      w.document.write(`
-        <html><body style="font-family:system-ui;padding:24px;">
-          <h2>${title}</h2>
-          <div>${$("edBody").innerHTML || ""}</div>
-          ${checksHtml ? `<ul>${checksHtml}</ul>` : ""}
-          ${imgSrc ? `<img src="${imgSrc}" style="max-width:100%;margin-top:16px;" />` : ""}
-          <script>window.onload=()=>{window.print();window.close();};<\/script>
-        </body></html>
-      `);
+      w.document.write(`<html><body style="font-family:system-ui;padding:24px;"><h2>${title}</h2><div>${$("edBody").innerHTML || ""}</div>${checksHtml ? `<ul>${checksHtml}</ul>` : ""}${imgSrc ? `<img src="${imgSrc}" style="max-width:100%;margin-top:16px;" />` : ""}<script>window.onload=()=>{window.print();window.close();};<\/script></body></html>`);
       w.document.close();
     };
     $("shareOptText").onclick = async () => {
       closeShareModal();
-      const lines = [
-        $("edTitle").value.trim(),
-        strip($("edBody").innerHTML),
-        ...checks.map(c => `${c.done ? "[x]" : "[ ]"} ${c.text || ""}`)
-      ].filter(Boolean).join("\n");
+      const lines = [$("edTitle").value.trim(), strip($("edBody").innerHTML), ...checks.map(c => `${c.done ? "[x]" : "[ ]"} ${c.text || ""}`)].filter(Boolean).join("\n");
       try { await navigator.clipboard.writeText(lines || "Sistema"); toast("Texto copiado"); }
       catch { downloadFile(lines || "Sistema", `sistema-${todayISO()}.txt`, "text/plain"); toast("Texto exportado"); }
     };
     $("shareOptSistema").onclick = () => {
       closeShareModal();
       commitNote();
-      const payload = {
-        app: "Sistema",
-        version: "5.0",
-        exportedAt: new Date().toISOString(),
-        note: editing || {
-          title: $("edTitle").value.trim(),
-          body: $("edBody").innerHTML,
-          checks,
-          drawing: shareContext === "drawing" ? dsCanvas.toDataURL("image/png") : drawingData
-        }
-      };
-      downloadFile(JSON.stringify(payload, null, 2), `sistema-nota-${todayISO()}.json`);
-      toast("Arquivo Sistema salvo");
+      const payload = { app: "Sistema", version: "5.0-offline", exportedAt: new Date().toISOString(), db };
+      downloadFile(JSON.stringify(payload, null, 2), `sistema-backup-${todayISO()}.json`);
+      toast("Backup do Sistema salvo");
     };
 
     function updateCounts() {
@@ -932,7 +907,7 @@
     const closeDrawer = () => { $("backdrop").classList.remove("open"); $("drawer").classList.remove("open"); };
     $("btnMenu").onclick = openDrawer; $("backdrop").onclick = closeDrawer;
     $("dTheme").onclick = () => { db.dark = !db.dark; save(); render(); };
-    $("dBackup").onclick = () => downloadFile(JSON.stringify(db, null, 2), `sistema-v5.0-${todayISO()}.json`);
+    $("dBackup").onclick = () => downloadFile(JSON.stringify(db, null, 2), `sistema-offline-${todayISO()}.json`);
     $("btnMore").onclick = e => { e.stopPropagation(); $("popover").classList.toggle("open"); };
     document.addEventListener("click", e => {
       $("popover").classList.remove("open"); $("edMenu").classList.remove("open");
@@ -940,9 +915,14 @@
       if (!e.target.closest("#dsMenu, #dsMore")) $("dsMenu").classList.remove("open");
     });
     $("opView").onclick = () => { db.viewMode = db.viewMode === "grid" ? "list" : "grid"; save(); render(); };
-    $("opSync").onclick = async () => { if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } location.reload(); };
+    $("opSync").onclick = () => { save(); location.reload(); };
     $("opImport").onclick = () => $("jsonInput").click();
-    $("jsonInput").onchange = async e => { const f = e.target.files?.[0]; if (!f) return; db = { ...db, ...JSON.parse(await f.text()) }; save(); render(); };
+    $("jsonInput").onchange = async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const parsed = parseSafeDb(JSON.parse(await f.text())?.db || await f.text());
+      if (!parsed) { toast("Arquivo inválido"); return; }
+      db = parsed; save(); render(); toast("Backup restaurado");
+    };
     $("btnCatMgr").onclick = $("dOpenCatMgr").onclick = () => { closeDrawer(); renderCats(); $("catModal").classList.add("open"); };
     $("closeCatModal").onclick = () => $("catModal").classList.remove("open");
     $("catAddBtn").onclick = () => { const v = $("catInput").value.trim(); if (!v) return; db.categories.push({ id: uid(), name: v, locked: false, hidden: false }); $("catInput").value = ""; save(); renderCats(); render(); };
@@ -951,7 +931,6 @@
     $("closeSearch").onclick = () => $("searchModal").classList.remove("open");
     $("searchInput").oninput = () => { const q = $("searchInput").value.trim().toLowerCase(); $("searchOut").innerHTML = db.notes.filter(n => !n.trashed && ((n.title||"")+" "+strip(n.body)).toLowerCase().includes(q)).map(n => `<div class="note-card" style="margin-bottom:8px;" onclick="$('searchModal').classList.remove('open');openEditor(db.notes.find(x=>x.id==='${n.id}'))"><div class="note-title">${esc(n.title||"Sem título")}</div></div>`).join(""); };
 
-    // Calendário fixo no topo + notas roláveis embaixo
     $("btnCal").onclick = $("dCal").onclick = () => { closeDrawer(); $("viewNotes").classList.remove("active"); $("viewCal").classList.add("active"); renderCal(); };
     $("calBack").onclick = () => { $("viewCal").classList.remove("active"); $("viewNotes").classList.add("active"); render(); };
     $("calPrev").onclick = () => { calDate = new Date(calDate.getFullYear(), calDate.getMonth() - 1, 1); renderCal(); };
@@ -967,47 +946,31 @@
       const noteDates = new Set(db.notes.filter(n => !n.trashed && n.isoDate).map(n => n.isoDate));
 
       let h = "";
-      for (let i = first - 1; i >= 0; i--) {
-        h += `<button type="button" class="cal-day muted" disabled>${prevTotal - i}</button>`;
-      }
+      for (let i = first - 1; i >= 0; i--) h += `<button type="button" class="cal-day muted" disabled>${prevTotal - i}</button>`;
       for (let d = 1; d <= total; d++) {
         const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const cls = ["cal-day", iso === selISO ? "selected" : "", noteDates.has(iso) ? "has-note" : ""].filter(Boolean).join(" ");
         h += `<button type="button" class="${cls}" data-iso="${iso}">${d}</button>`;
       }
       const trailing = (7 - ((first + total) % 7)) % 7;
-      for (let t = 1; t <= trailing; t++) {
-        h += `<button type="button" class="cal-day muted" disabled>${t}</button>`;
-      }
+      for (let t = 1; t <= trailing; t++) h += `<button type="button" class="cal-day muted" disabled>${t}</button>`;
       $("calDays").innerHTML = h;
-      $("calDays").querySelectorAll("[data-iso]").forEach(btn => {
-        btn.onclick = () => { selISO = btn.dataset.iso; renderCal(); };
-      });
+      $("calDays").querySelectorAll("[data-iso]").forEach(btn => btn.onclick = () => { selISO = btn.dataset.iso; renderCal(); });
 
       const dayNotes = db.notes.filter(n => !n.trashed && n.isoDate === selISO);
-      $("calItems").innerHTML =
-        `<div class="cal-notes-title">Notas</div>` +
-        (dayNotes.length
-          ? dayNotes.map(n => {
-              const dt = n.updatedAt ? new Date(n.updatedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
-              return `<div class="cal-note-card" data-id="${n.id}"><div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snip">${esc(strip(n.body) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""))}</div><div class="cal-note-time">${dt}</div></div>`;
-            }).join("")
-          : `<div style="color:var(--muted);font-size:0.86rem;">Nenhuma nota neste dia.</div>`);
-      $("calItems").querySelectorAll(".cal-note-card").forEach(card => {
-        card.onclick = () => openEditor(db.notes.find(x => x.id === card.dataset.id));
-      });
+      $("calItems").innerHTML = `<div class="cal-notes-title">Notas</div>` + (dayNotes.length
+        ? dayNotes.map(n => {
+            const dt = n.updatedAt ? new Date(n.updatedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+            return `<div class="cal-note-card" data-id="${n.id}"><div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snip">${esc(strip(n.body) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""))}</div><div class="cal-note-time">${dt}</div></div>`;
+          }).join("")
+        : `<div style="color:var(--muted);font-size:0.86rem;">Nenhuma nota neste dia.</div>`);
+      $("calItems").querySelectorAll(".cal-note-card").forEach(card => card.onclick = () => openEditor(db.notes.find(x => x.id === card.dataset.id)));
     }
 
     let dragFromIdx = null;
     function syncChecklistVisibility() { $("chkWrap").classList.toggle("open", checks.length > 0); }
-    function focusCheckInput(index) {
-      const inputs = $("chkBox").querySelectorAll('input[type="text"]');
-      inputs[Math.max(0, Math.min(index, inputs.length - 1))]?.focus();
-    }
-    function addCheckAt(index, focusIt = false) {
-      checks.splice(index, 0, { text: "", done: false });
-      renderChecks(focusIt ? index : -1);
-    }
+    function focusCheckInput(index) { const inputs = $("chkBox").querySelectorAll('input[type="text"]'); inputs[Math.max(0, Math.min(index, inputs.length - 1))]?.focus(); }
+    function addCheckAt(index, focusIt = false) { checks.splice(index, 0, { text: "", done: false }); renderChecks(focusIt ? index : -1); scheduleAutosave(); }
     function renderChecks(focusIndex = -1) {
       syncChecklistVisibility();
       const box = $("chkBox");
@@ -1021,31 +984,25 @@
       `).join("");
       box.querySelectorAll(".chk-row").forEach((row, i) => {
         const cb = row.querySelector('input[type="checkbox"]'), inp = row.querySelector('input[type="text"]'), del = row.querySelector(".chk-del");
-        cb.onchange = () => { checks[i].done = cb.checked; row.classList.toggle("done", cb.checked); };
-        inp.oninput = () => { checks[i].text = inp.value; };
+        cb.onchange = () => { checks[i].done = cb.checked; row.classList.toggle("done", cb.checked); scheduleAutosave(); };
+        inp.oninput = () => { checks[i].text = inp.value; scheduleAutosave(); };
         inp.addEventListener("keydown", e => {
           if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); addCheckAt(i + 1, true); }
           else if (e.key === "Backspace" && inp.value === "" && inp.selectionStart === 0) {
-            e.preventDefault(); checks.splice(i, 1); renderChecks(-1);
+            e.preventDefault(); checks.splice(i, 1); renderChecks(-1); scheduleAutosave();
             if (checks.length > 0) focusCheckInput(Math.max(0, i - 1)); else $("edBody").focus();
           }
         });
-        del.onclick = () => { checks.splice(i, 1); renderChecks(-1); if (checks.length > 0) focusCheckInput(Math.max(0, i - 1)); };
+        del.onclick = () => { checks.splice(i, 1); renderChecks(-1); scheduleAutosave(); if (checks.length > 0) focusCheckInput(Math.max(0, i - 1)); };
         row.addEventListener("dragstart", () => { dragFromIdx = i; });
         row.addEventListener("dragover", e => { e.preventDefault(); row.classList.add("drag-over"); });
         row.addEventListener("dragleave", () => row.classList.remove("drag-over"));
-        row.addEventListener("drop", e => { e.preventDefault(); row.classList.remove("drag-over"); if (dragFromIdx === null || dragFromIdx === i) return; const [m] = checks.splice(dragFromIdx, 1); checks.splice(i, 0, m); dragFromIdx = null; renderChecks(-1); });
+        row.addEventListener("drop", e => { e.preventDefault(); row.classList.remove("drag-over"); if (dragFromIdx === null || dragFromIdx === i) return; const [m] = checks.splice(dragFromIdx, 1); checks.splice(i, 0, m); dragFromIdx = null; renderChecks(-1); scheduleAutosave(); });
       });
       if (focusIndex >= 0) requestAnimationFrame(() => focusCheckInput(focusIndex));
     }
-    $("chkAddItem").onclick = () => {
-      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      addCheckAt(checks.length, false);
-    };
-    $("tbChk").onclick = () => {
-      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      addCheckAt(checks.length, false);
-    };
+    $("chkAddItem").onclick = () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); addCheckAt(checks.length, false); };
+    $("tbChk").onclick = () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); addCheckAt(checks.length, false); };
 
     function updateStats() { const t = strip($("edBody").innerHTML); $("edWordCount").textContent = `${t ? t.split(/\s+/).length : 0} palavras · ${t.length} caracteres`; }
     function openEditor(note, isoOverride) {
@@ -1056,26 +1013,45 @@
       drawingData = note?.drawing || ""; drawBgMode = note?.drawBgMode || "blank"; imgData = note?.image || ""; audioData = note?.audio || ""; bgVal = note?.bg || ""; tagsVal = note?.tags ? [...note.tags] : [];
       $("edImg").src = imgData; $("edImg").style.display = imgData ? "block" : "none";
       $("audioCard").classList.toggle("open", !!audioData); $("audioPlayer").src = audioData;
+      $("edStatus").textContent = "Salvo offline";
       renderChecks(-1); updateStats(); $("editor").classList.add("open");
     }
     $("fabNotes").onclick = () => openEditor(null, todayISO());
     $("fabCal").onclick = () => openEditor(null, selISO);
+    $("edTitle").oninput = scheduleAutosave;
+    $("edBody").oninput = () => { updateStats(); scheduleAutosave(); };
+    $("edCat").onchange = scheduleAutosave;
+
     function commitNote(extra = {}) {
+      clearTimeout(autosaveTimer);
       const cleanChecks = checks.filter(c => (c.text || "").trim() !== "" || c.done);
       const title = $("edTitle").value.trim(), body = $("edBody").innerHTML;
       if (!title && !strip(body) && !cleanChecks.length && !drawingData && !imgData && !audioData && !editing?.id) return;
-      const rec = { id: editing?.id || uid(), title, body, category: $("edCat").value, checks: cleanChecks, drawing: drawingData, drawBgMode, image: imgData, audio: audioData, bg: bgVal, tags: tagsVal, isoDate: editing?.isoDate || todayISO(), updatedAt: Date.now(), ...extra };
+      const prev = editing?.id ? db.notes.find(x => x.id === editing.id) : null;
+      const history = Array.isArray(prev?.history) ? [...prev.history] : [];
+      if (prev && !extra.autosaved && (prev.title !== title || prev.body !== body)) {
+        history.unshift({ at: Date.now(), title: prev.title || "", body: prev.body || "" });
+        if (history.length > 10) history.length = 10;
+      }
+      const rec = {
+        id: editing?.id || uid(), title, body, category: $("edCat").value,
+        checks: cleanChecks, drawing: drawingData, drawBgMode, image: imgData,
+        audio: audioData, bg: bgVal, tags: tagsVal,
+        isoDate: editing?.isoDate || todayISO(), updatedAt: Date.now(), history, ...extra
+      };
+      delete rec.autosaved;
       const i = db.notes.findIndex(x => x.id === rec.id);
       if (i >= 0) db.notes[i] = rec; else db.notes.unshift(rec);
       save(); editing = rec;
     }
-    $("edSave").onclick = () => { commitNote(); $("editor").classList.remove("open"); render(); };
+
+    $("edSave").onclick = () => { commitNote(); $("editor").classList.remove("open"); render(); toast("Salvo offline"); };
     $("edUndo").onclick = () => execEd("undo"); $("edRedo").onclick = () => execEd("redo");
     $("edShare").onclick = () => openShareModal("note");
     $("edMore").onclick = e => { e.stopPropagation(); $("edMenu").classList.toggle("open"); };
     $("tbFont").onclick = () => $("panelFont").classList.toggle("open");
     $("tbImg").onclick = () => $("imgInput").click();
-    $("imgInput").onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { imgData = r.result; $("edImg").src = imgData; $("edImg").style.display = "block"; }; r.readAsDataURL(f); };
+    $("imgInput").onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { imgData = r.result; $("edImg").src = imgData; $("edImg").style.display = "block"; scheduleAutosave(); }; r.readAsDataURL(f); };
     $("tbList").onclick = () => execEd("insertUnorderedList");
     $("mDel").onclick = () => { commitNote({ trashed: true }); $("editor").classList.remove("open"); render(); };
     $("mPdf").onclick = () => openShareModal("note");
@@ -1184,21 +1160,39 @@
     $("dsUndo").onclick = () => { if (dsHistory.length <= 1) return; dsRedoStack.push(dsHistory.pop()); const img = new Image(); img.onload = () => { dsCtx.clearRect(0, 0, dsCanvas.width, dsCanvas.height); dsCtx.drawImage(img, 0, 0); dsSyncUndoRedo(); }; img.src = dsHistory[dsHistory.length - 1]; };
     $("dsRedo").onclick = () => { if (!dsRedoStack.length) return; const next = dsRedoStack.pop(); dsHistory.push(next); const img = new Image(); img.onload = () => { dsCtx.clearRect(0, 0, dsCanvas.width, dsCanvas.height); dsCtx.drawImage(img, 0, 0); dsSyncUndoRedo(); }; img.src = next; };
     $("dsClearBtn").onclick = () => { paintDsBackground(); pushDsHistory(); };
-    $("dsSave").onclick = () => { drawingData = dsCanvas.toDataURL("image/png"); imgData = drawingData; $("edImg").src = imgData; $("edImg").style.display = "block"; commitNote({ drawing: drawingData, image: imgData }); $("drawStudio").classList.remove("open"); render(); toast("Desenho salvo"); };
+    $("dsSave").onclick = () => { drawingData = dsCanvas.toDataURL("image/png"); imgData = drawingData; $("edImg").src = imgData; $("edImg").style.display = "block"; commitNote({ drawing: drawingData, image: imgData }); $("drawStudio").classList.remove("open"); render(); toast("Desenho salvo offline"); };
     $("dsShareTop").onclick = () => openShareModal("drawing");
     $("dsMore").onclick = e => { e.stopPropagation(); $("dsMenu").classList.toggle("open"); };
     $("dsShareImg").onclick = () => openShareModal("drawing");
     $("dsSharePdf").onclick = () => openShareModal("drawing");
-    $("dsDelete").onclick = () => { drawingData = ""; imgData = ""; $("edImg").style.display = "none"; $("drawStudio").classList.remove("open"); };
+    $("dsDelete").onclick = () => { drawingData = ""; imgData = ""; $("edImg").style.display = "none"; $("drawStudio").classList.remove("open"); scheduleAutosave(); };
     $("dsBgBtn").onclick = $("dsMenuQuadros").onclick = () => { $("dsMenu").classList.remove("open"); $("drawBgModal").classList.add("open"); };
     $("dbgClose").onclick = () => $("drawBgModal").classList.remove("open");
     $("dbgPortrait").onclick = () => { dsLandscape = false; $("dsStage").classList.remove("landscape"); $("dbgPortrait").classList.add("active"); $("dbgLandscape").classList.remove("active"); };
     $("dbgLandscape").onclick = () => { dsLandscape = true; $("dsStage").classList.add("landscape"); $("dbgLandscape").classList.add("active"); $("dbgPortrait").classList.remove("active"); };
     $("dbgConfirm").onclick = () => { $("drawBgModal").classList.remove("open"); toast("Quadro aplicado"); };
 
+    window.addEventListener("beforeunload", () => { if ($("editor").classList.contains("open")) commitNote({ autosaved: true }); save(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { if ($("editor").classList.contains("open")) commitNote({ autosaved: true }); save(); } });
+
+    async function initOfflinePersistence() {
+      if (navigator.storage?.persist) {
+        try { await navigator.storage.persist(); } catch {}
+      }
+      const idbDb = parseSafeDb(await idbReadSnapshot());
+      if (idbDb && idbDb.notes.length > db.notes.length) {
+        db = idbDb;
+        save();
+        render();
+      } else {
+        save();
+      }
+    }
+
     buildColorPicker();
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=5.0").catch(() => {}));
     render();
+    initOfflinePersistence();
   </script>
 </body>
 </html>
