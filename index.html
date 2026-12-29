@@ -226,9 +226,22 @@
     .fmt-toolbar { position: relative; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .fmt-sep { width: 1px; height: 22px; background: var(--sep); margin: 0 2px; }
     .fmt-btn { min-width: 36px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .fmt-btn.active {
+      background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    body.dark .fmt-btn.active {
+      background: rgba(109, 40, 217, 0.32);
+      border-color: var(--accent-soft);
+      color: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent-soft);
+    }
     .fmt-popover { position: fixed; z-index: 120; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 8px; display: none; gap: 6px; align-items: center; }
     .fmt-popover.open { display: flex; }
     .fmt-pop-btn { min-width: 40px; height: 38px; padding: 0 10px; border: none; border-radius: 11px; background: transparent; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    .fmt-pop-btn.active { background: var(--surface-2); color: var(--accent); }
 
     .ed-menu { position: fixed; top: 50px; right: 10px; z-index: 105; width: 266px; background: var(--surface); border: 1px solid var(--sep); border-radius: 16px; box-shadow: var(--shadow); display: none; overflow: hidden; }
     .ed-menu.open { display: block; }
@@ -487,14 +500,13 @@
     <div class="ed-stats"><span id="edWordCount">0 palavras · 0 caracteres</span><span id="edStatus">Salvo offline</span></div>
     <div class="ed-panel" id="panelFont">
       <div class="fmt-toolbar">
-        <button type="button" class="fmt-btn" id="fmtBold" onclick="toggleFmt('bold', this)"><strong>B</strong></button>
-        <button type="button" class="fmt-btn" id="fmtItalic" onclick="toggleFmt('italic', this)"><em>/</em></button>
-        <button type="button" class="fmt-btn" id="fmtUnderline" onclick="toggleFmt('underline', this)"><u>U</u></button>
-        <button type="button" class="fmt-btn" id="fmtStrike" onclick="toggleFmt('strikeThrough', this)"><s>S</s></button>
-        <button type="button" class="fmt-btn" id="fmtShadow" onclick="toggleTextShadow(this)">Sombra</button>
+        <button type="button" class="fmt-btn" id="fmtBold" data-cmd="bold" onclick="toggleFmt('bold', this)"><strong>B</strong></button>
+        <button type="button" class="fmt-btn" id="fmtItalic" data-cmd="italic" onclick="toggleFmt('italic', this)"><em>/</em></button>
+        <button type="button" class="fmt-btn" id="fmtUnderline" data-cmd="underline" onclick="toggleFmt('underline', this)"><u>U</u></button>
+        <button type="button" class="fmt-btn" id="fmtStrike" data-cmd="strikeThrough" onclick="toggleFmt('strikeThrough', this)"><s>S</s></button>
         <span class="fmt-sep"></span>
         <button type="button" class="fmt-btn" id="btnAlignPop" onclick="toggleFmtPopover('align', event)">≡</button>
-        <button type="button" class="fmt-btn" id="btnListFmt" onclick="toggleFmt('insertUnorderedList', this)">•</button>
+        <button type="button" class="fmt-btn" id="btnListFmt" data-cmd="insertUnorderedList" onclick="toggleFmt('insertUnorderedList', this)">•</button>
         <span class="fmt-sep"></span>
         <button type="button" class="fmt-btn" id="btnSizePop" onclick="toggleFmtPopover('size', event)"><span id="sizeBtnLabel">16</span><span id="sizeBtnArrow" style="font-size:0.7rem;">▾</span></button>
       </div>
@@ -722,6 +734,14 @@
     let autosaveTimer = null;
     const FONT_SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 40];
 
+    const activeTextFormats = {
+      bold: false,
+      italic: false,
+      underline: false,
+      strikeThrough: false,
+      insertUnorderedList: false
+    };
+
     const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2000); };
     const applyTheme = () => { document.body.classList.toggle("dark", !!db.dark); $("themeName").textContent = db.dark ? "⚙ Modo escuro" : "☀ Modo claro"; };
 
@@ -738,10 +758,10 @@
 
     function scheduleAutosave() {
       clearTimeout(autosaveTimer);
-      $("edStatus").textContent = "Salvando...";
+      $("edStatus").textContent = "A guardar...";
       autosaveTimer = setTimeout(() => {
         commitNote({ autosaved: true });
-        $("edStatus").textContent = "Salvo offline";
+        $("edStatus").textContent = "Guardado offline";
       }, 350);
     }
 
@@ -764,17 +784,120 @@
       return "#c83724";
     }
 
-    function saveSelection() { const sel = window.getSelection(); if (sel && sel.rangeCount && $("edBody").contains(sel.getRangeAt(0).commonAncestorContainer)) savedRange = sel.getRangeAt(0).cloneRange(); }
-    function restoreSelection() { $("edBody").focus(); if (!savedRange) return; const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(savedRange); }
-    function execEd(cmd, val = null) { restoreSelection(); document.execCommand(cmd, false, val); saveSelection(); updateStats(); scheduleAutosave(); }
+    function saveSelection() {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount && $("edBody").contains(sel.getRangeAt(0).commonAncestorContainer)) {
+        savedRange = sel.getRangeAt(0).cloneRange();
+      }
+    }
+
+    function restoreSelection() {
+      $("edBody").focus();
+      if (!savedRange) return;
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(savedRange);
+    }
+
+    function ensureEditorSelection() {
+      $("edBody").focus();
+      const sel = window.getSelection();
+      if (savedRange && $("edBody").contains(savedRange.commonAncestorContainer)) {
+        sel.removeAllRanges();
+        sel.addRange(savedRange);
+        return sel;
+      }
+      if (!sel.rangeCount || !$("edBody").contains(sel.anchorNode)) {
+        const r = document.createRange();
+        r.selectNodeContents($("edBody"));
+        r.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(r);
+        savedRange = r.cloneRange();
+      }
+      return sel;
+    }
+
+    function syncFmtButtonsUI() {
+      document.querySelectorAll("#panelFont .fmt-btn[data-cmd]").forEach(btn => {
+        const cmd = btn.dataset.cmd;
+        btn.classList.toggle("active", !!activeTextFormats[cmd]);
+      });
+    }
+
+    function syncFmtToolbarFromSelection() {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount || !$("edBody").contains(sel.getRangeAt(0).commonAncestorContainer)) return;
+      if (!sel.isCollapsed) {
+        ["bold", "italic", "underline", "strikeThrough", "insertUnorderedList"].forEach(cmd => {
+          try { activeTextFormats[cmd] = !!document.queryCommandState(cmd); } catch {}
+        });
+      }
+      syncFmtButtonsUI();
+    }
+
+    function execEd(cmd, val = null) {
+      ensureEditorSelection();
+      document.execCommand(cmd, false, val);
+      saveSelection();
+      syncFmtToolbarFromSelection();
+      updateStats();
+      scheduleAutosave();
+    }
+
     window.execEd = execEd;
-    window.toggleFmt = (cmd, btn) => { execEd(cmd); if (btn && cmd === "insertUnorderedList") btn.classList.toggle("active", document.queryCommandState(cmd)); };
-    window.applyAlign = (cmd, btn) => { execEd(cmd); document.querySelectorAll("#alignPopover .fmt-pop-btn").forEach(b => b.classList.toggle("active", b === btn)); $("alignPopover").classList.remove("open"); };
-    window.toggleFmtPopover = (kind, ev) => { ev.stopPropagation(); saveSelection(); const pop = kind === "align" ? $("alignPopover") : $("sizePopover"); const open = !pop.classList.contains("open"); $("alignPopover").classList.remove("open"); $("sizePopover").classList.remove("open"); if (open) { const r = ev.currentTarget.getBoundingClientRect(); pop.style.left = `${Math.max(12, r.left - 40)}px`; pop.style.top = `${r.bottom + 8}px`; pop.classList.add("open"); } };
-    window.applyFontSizeSelection = sz => { $("sizeBtnLabel").textContent = sz; $("edBody").style.fontSize = `${sz}px`; $("sizePopover").classList.remove("open"); };
-    window.setFont = f => { $("edBody").style.fontFamily = f; };
-    window.toggleTextShadow = () => { restoreSelection(); const has = $("edBody").style.textShadow && $("edBody").style.textShadow !== "none"; $("edBody").style.textShadow = has ? "" : "0 3px 0 rgba(37,99,235,0.55)"; };
-    window.toggleColorSwatch = (cmd, hex) => { restoreSelection(); document.execCommand("foreColor", false, hex || "#09090b"); scheduleAutosave(); };
+    window.toggleFmt = (cmd, btn) => {
+      const sel = ensureEditorSelection();
+      const hasSelection = sel && !sel.isCollapsed;
+      const nextState = hasSelection ? !document.queryCommandState(cmd) : !activeTextFormats[cmd];
+
+      document.execCommand(cmd, false, null);
+      if (hasSelection) {
+        try { activeTextFormats[cmd] = !!document.queryCommandState(cmd); }
+        catch { activeTextFormats[cmd] = nextState; }
+      } else {
+        activeTextFormats[cmd] = nextState;
+        try {
+          if (document.queryCommandState(cmd) !== nextState) {
+            document.execCommand(cmd, false, null);
+          }
+        } catch {}
+      }
+
+      saveSelection();
+      syncFmtButtonsUI();
+      if (btn) btn.classList.toggle("active", !!activeTextFormats[cmd]);
+      updateStats();
+      scheduleAutosave();
+    };
+
+    window.applyAlign = (cmd, btn) => {
+      execEd(cmd);
+      document.querySelectorAll("#alignPopover .fmt-pop-btn").forEach(b => b.classList.toggle("active", b === btn));
+      $("alignPopover").classList.remove("open");
+    };
+    window.toggleFmtPopover = (kind, ev) => {
+      ev.stopPropagation();
+      saveSelection();
+      const pop = kind === "align" ? $("alignPopover") : $("sizePopover");
+      const open = !pop.classList.contains("open");
+      $("alignPopover").classList.remove("open");
+      $("sizePopover").classList.remove("open");
+      if (open) {
+        const r = ev.currentTarget.getBoundingClientRect();
+        pop.style.left = `${Math.max(12, r.left - 40)}px`;
+        pop.style.top = `${r.bottom + 8}px`;
+        pop.classList.add("open");
+      }
+    };
+    window.applyFontSizeSelection = sz => {
+      $("sizeBtnLabel").textContent = sz;
+      $("edBody").style.fontSize = `${sz}px`;
+      $("sizePopover").classList.remove("open");
+      scheduleAutosave();
+    };
+    window.setFont = f => { $("edBody").style.fontFamily = f; scheduleAutosave(); };
+    window.toggleColorSwatch = (cmd, hex) => { ensureEditorSelection(); document.execCommand("foreColor", false, hex || "#09090b"); saveSelection(); scheduleAutosave(); };
     window.openColorPicker = (cmd, initialHex, cb) => {
       colorTargetCmd = cmd;
       onColorPickedCallback = cb || null;
@@ -844,7 +967,7 @@
     function openShareModal(ctx = "drawing") { shareContext = ctx; $("shareModal").classList.add("open"); }
     function closeShareModal() { $("shareModal").classList.remove("open"); }
     $("shareModal").onclick = e => { if (e.target === $("shareModal")) closeShareModal(); };
-    $("shareSistemaInfo").onclick = e => { e.stopPropagation(); toast("Salva em formato nativo do Sistema (.json)"); };
+    $("shareSistemaInfo").onclick = e => { e.stopPropagation(); toast("Guarda em formato nativo do Sistema (.json)"); };
 
     function downloadFile(content, filename, mime = "application/json") {
       const a = document.createElement("a");
@@ -879,7 +1002,7 @@
       commitNote();
       const payload = { app: "Sistema", version: "5.0-offline", exportedAt: new Date().toISOString(), db };
       downloadFile(JSON.stringify(payload, null, 2), `sistema-backup-${todayISO()}.json`);
-      toast("Backup do Sistema salvo");
+      toast("Cópia de segurança do Sistema guardada");
     };
 
     function updateCounts() {
@@ -898,7 +1021,7 @@
       $("chips").querySelectorAll(".chip").forEach(b => b.onclick = () => { activeChip = b.dataset.c; render(); });
       const list = db.notes.filter(n => navFilter === "trash" ? n.trashed : !n.trashed && (activeChip === "Todos" || n.category === activeChip));
       $("notesList").className = `notes ${db.viewMode}`;
-      $("notesList").innerHTML = list.length ? list.map(n => `<article class="note-card" data-id="${n.id}">${n.image ? `<img class="note-img" src="${n.image}" />` : ""}<div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snip">${esc(strip(n.body) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""))}</div></article>`).join("") : `<div class="empty"><div class="bubble">Toque para adicionar sua primeira nota</div></div>`;
+      $("notesList").innerHTML = list.length ? list.map(n => `<article class="note-card" data-id="${n.id}">${n.image ? `<img class="note-img" src="${n.image}" />` : ""}<div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snip">${esc(strip(n.body) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""))}</div></article>`).join("") : `<div class="empty"><div class="bubble">Toque para adicionar a tua primeira nota</div></div>`;
       $("notesList").querySelectorAll(".note-card").forEach(el => el.onclick = () => openEditor(db.notes.find(x => x.id === el.dataset.id)));
       if ($("viewCal").classList.contains("active")) renderCal();
     }
@@ -911,6 +1034,8 @@
     $("btnMore").onclick = e => { e.stopPropagation(); $("popover").classList.toggle("open"); };
     document.addEventListener("click", e => {
       $("popover").classList.remove("open"); $("edMenu").classList.remove("open");
+      if (!e.target.closest("#btnAlignPop, #alignPopover")) $("alignPopover").classList.remove("open");
+      if (!e.target.closest("#btnSizePop, #sizePopover")) $("sizePopover").classList.remove("open");
       if (!e.target.closest("#dsZoomBadge, #dsZoomPop")) $("dsZoomPop").classList.remove("open");
       if (!e.target.closest("#dsMenu, #dsMore")) $("dsMenu").classList.remove("open");
     });
@@ -920,8 +1045,8 @@
     $("jsonInput").onchange = async e => {
       const f = e.target.files?.[0]; if (!f) return;
       const parsed = parseSafeDb(JSON.parse(await f.text())?.db || await f.text());
-      if (!parsed) { toast("Arquivo inválido"); return; }
-      db = parsed; save(); render(); toast("Backup restaurado");
+      if (!parsed) { toast("Ficheiro inválido"); return; }
+      db = parsed; save(); render(); toast("Cópia de segurança restaurada");
     };
     $("btnCatMgr").onclick = $("dOpenCatMgr").onclick = () => { closeDrawer(); renderCats(); $("catModal").classList.add("open"); };
     $("closeCatModal").onclick = () => $("catModal").classList.remove("open");
@@ -1013,13 +1138,17 @@
       drawingData = note?.drawing || ""; drawBgMode = note?.drawBgMode || "blank"; imgData = note?.image || ""; audioData = note?.audio || ""; bgVal = note?.bg || ""; tagsVal = note?.tags ? [...note.tags] : [];
       $("edImg").src = imgData; $("edImg").style.display = imgData ? "block" : "none";
       $("audioCard").classList.toggle("open", !!audioData); $("audioPlayer").src = audioData;
-      $("edStatus").textContent = "Salvo offline";
+      $("edStatus").textContent = "Guardado offline";
+      Object.keys(activeTextFormats).forEach(k => { activeTextFormats[k] = false; });
+      syncFmtButtonsUI();
       renderChecks(-1); updateStats(); $("editor").classList.add("open");
     }
     $("fabNotes").onclick = () => openEditor(null, todayISO());
     $("fabCal").onclick = () => openEditor(null, selISO);
     $("edTitle").oninput = scheduleAutosave;
-    $("edBody").oninput = () => { updateStats(); scheduleAutosave(); };
+    $("edBody").oninput = () => { updateStats(); saveSelection(); scheduleAutosave(); };
+    $("edBody").addEventListener("mouseup", () => { saveSelection(); syncFmtToolbarFromSelection(); });
+    $("edBody").addEventListener("keyup", () => { saveSelection(); syncFmtToolbarFromSelection(); });
     $("edCat").onchange = scheduleAutosave;
 
     function commitNote(extra = {}) {
@@ -1045,14 +1174,14 @@
       save(); editing = rec;
     }
 
-    $("edSave").onclick = () => { commitNote(); $("editor").classList.remove("open"); render(); toast("Salvo offline"); };
+    $("edSave").onclick = () => { commitNote(); $("editor").classList.remove("open"); render(); toast("Guardado offline"); };
     $("edUndo").onclick = () => execEd("undo"); $("edRedo").onclick = () => execEd("redo");
     $("edShare").onclick = () => openShareModal("note");
     $("edMore").onclick = e => { e.stopPropagation(); $("edMenu").classList.toggle("open"); };
     $("tbFont").onclick = () => $("panelFont").classList.toggle("open");
     $("tbImg").onclick = () => $("imgInput").click();
     $("imgInput").onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { imgData = r.result; $("edImg").src = imgData; $("edImg").style.display = "block"; scheduleAutosave(); }; r.readAsDataURL(f); };
-    $("tbList").onclick = () => execEd("insertUnorderedList");
+    $("tbList").onclick = () => toggleFmt("insertUnorderedList", $("btnListFmt"));
     $("mDel").onclick = () => { commitNote({ trashed: true }); $("editor").classList.remove("open"); render(); };
     $("mPdf").onclick = () => openShareModal("note");
     $("mSyncBackup").onclick = () => { commitNote(); $("dBackup").click(); };
@@ -1160,7 +1289,7 @@
     $("dsUndo").onclick = () => { if (dsHistory.length <= 1) return; dsRedoStack.push(dsHistory.pop()); const img = new Image(); img.onload = () => { dsCtx.clearRect(0, 0, dsCanvas.width, dsCanvas.height); dsCtx.drawImage(img, 0, 0); dsSyncUndoRedo(); }; img.src = dsHistory[dsHistory.length - 1]; };
     $("dsRedo").onclick = () => { if (!dsRedoStack.length) return; const next = dsRedoStack.pop(); dsHistory.push(next); const img = new Image(); img.onload = () => { dsCtx.clearRect(0, 0, dsCanvas.width, dsCanvas.height); dsCtx.drawImage(img, 0, 0); dsSyncUndoRedo(); }; img.src = next; };
     $("dsClearBtn").onclick = () => { paintDsBackground(); pushDsHistory(); };
-    $("dsSave").onclick = () => { drawingData = dsCanvas.toDataURL("image/png"); imgData = drawingData; $("edImg").src = imgData; $("edImg").style.display = "block"; commitNote({ drawing: drawingData, image: imgData }); $("drawStudio").classList.remove("open"); render(); toast("Desenho salvo offline"); };
+    $("dsSave").onclick = () => { drawingData = dsCanvas.toDataURL("image/png"); imgData = drawingData; $("edImg").src = imgData; $("edImg").style.display = "block"; commitNote({ drawing: drawingData, image: imgData }); $("drawStudio").classList.remove("open"); render(); toast("Desenho guardado offline"); };
     $("dsShareTop").onclick = () => openShareModal("drawing");
     $("dsMore").onclick = e => { e.stopPropagation(); $("dsMenu").classList.toggle("open"); };
     $("dsShareImg").onclick = () => openShareModal("drawing");
