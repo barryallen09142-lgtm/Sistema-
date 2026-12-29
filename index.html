@@ -197,8 +197,27 @@
     .ed-meta select { border: none; background: transparent; font-weight: 700; outline: none; }
     .ed-body { flex: 1; overflow-y: auto; padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 10px; }
     .ed-title { border: none; background: transparent; font-size: 1.35rem; font-weight: 800; outline: none; width: 100%; }
-    .ed-rich { min-height: 110px; outline: none; font-size: 1rem; line-height: 1.55; }
+    .ed-rich { min-height: 110px; outline: none; font-size: 1rem; line-height: 1.55; color: #09090b; }
+    body.dark .ed-rich { color: #ffffff; }
     .ed-rich:empty::before { content: attr(data-ph); color: var(--muted); }
+    .ed-rich *,
+    .ed-rich [style*="background"],
+    .ed-rich [style*="color"],
+    .ed-rich font,
+    .ed-rich mark {
+      background: transparent !important;
+      background-color: transparent !important;
+      color: #09090b !important;
+    }
+    body.dark .ed-rich *,
+    body.dark .ed-rich [style*="background"],
+    body.dark .ed-rich [style*="color"],
+    body.dark .ed-rich font,
+    body.dark .ed-rich mark {
+      background: transparent !important;
+      background-color: transparent !important;
+      color: #ffffff !important;
+    }
     .ed-stats { padding: 6px 16px; font-size: 0.72rem; color: var(--muted); border-top: 1.5px solid var(--sep); display: flex; justify-content: space-between; background: var(--surface); }
 
     .chk-wrap { display: none; flex-direction: column; gap: 4px; }
@@ -750,6 +769,52 @@
     const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
     const strip = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return (d.textContent || "").trim(); };
 
+    function sanitizePastedHtml(html) {
+      const container = document.createElement("div");
+      container.innerHTML = html || "";
+      const allowedTags = new Set(["B", "STRONG", "I", "EM", "U", "S", "STRIKE", "BR", "P", "DIV", "UL", "OL", "LI", "SPAN", "FONT"]);
+      const walk = node => {
+        for (const child of [...node.childNodes]) {
+          if (child.nodeType === Node.TEXT_NODE) continue;
+          if (child.nodeType !== Node.ELEMENT_NODE) { child.remove(); continue; }
+          walk(child);
+          const tag = child.tagName;
+          if (!allowedTags.has(tag)) {
+            const frag = document.createDocumentFragment();
+            while (child.firstChild) frag.appendChild(child.firstChild);
+            child.replaceWith(frag);
+            continue;
+          }
+          [...child.attributes].forEach(attr => {
+            if (attr.name.toLowerCase() !== "style") child.removeAttribute(attr.name);
+          });
+          child.removeAttribute("style");
+          if (tag === "FONT" || tag === "SPAN") {
+            const frag = document.createDocumentFragment();
+            while (child.firstChild) frag.appendChild(child.firstChild);
+            child.replaceWith(frag);
+          }
+        }
+      };
+      walk(container);
+      return container.innerHTML;
+    }
+
+    function syncPasteColorsOnThemeChange() {
+      const ed = $("edBody");
+      if (!ed) return;
+      const isDark = document.body.classList.contains("dark");
+      const targetColor = isDark ? "#ffffff" : "#09090b";
+      ed.style.color = targetColor;
+      ed.querySelectorAll("*").forEach(el => {
+        el.style.removeProperty("background");
+        el.style.removeProperty("background-color");
+        el.style.removeProperty("color");
+        el.removeAttribute("bgcolor");
+        el.removeAttribute("color");
+      });
+    }
+
     const defaultDb = () => ({
       categories: [
         { id: "c1", name: "Escola", locked: false, hidden: false },
@@ -845,6 +910,7 @@
       document.body.classList.toggle("dark", !!db.dark);
       $("themeName").textContent = db.dark ? "⚙ Modo escuro" : "☀ Modo claro";
       $("themeLbl").textContent = db.dark ? "On" : "Off";
+      syncPasteColorsOnThemeChange();
     };
 
     function save() {
@@ -1649,7 +1715,8 @@
     function openEditor(note, isoOverride) {
       editing = note ? { ...note } : { isoDate: isoOverride || selISO };
       $("edCat").innerHTML = ["Sem categoria", ...db.categories.map(c => c.name)].map(c => `<option ${c === (note?.category || "Sem categoria") ? "selected" : ""}>${esc(c)}</option>`).join("");
-      $("edTitle").value = note?.title || ""; $("edBody").innerHTML = note?.body || "";
+      $("edTitle").value = note?.title || ""; $("edBody").innerHTML = sanitizePastedHtml(note?.body || "");
+      syncPasteColorsOnThemeChange();
       checks = note?.checks ? JSON.parse(JSON.stringify(note.checks)) : [];
       drawingData = note?.drawing || ""; drawBgMode = note?.drawBgMode || "blank"; imgData = note?.image || ""; audioData = note?.audio || "";
       bgVal = note?.bg || ""; tagsVal = note?.tags ? [...note.tags] : [];
@@ -1668,6 +1735,19 @@
     $("fabNotes").onclick = () => openEditor(null, todayISO());
     $("fabCal").onclick = () => openEditor(null, selISO);
     $("edTitle").oninput = scheduleAutosave;
+    $("edBody").addEventListener("paste", e => {
+      e.preventDefault();
+      const cd = e.clipboardData || window.clipboardData;
+      const html = cd?.getData("text/html");
+      const text = cd?.getData("text/plain") || "";
+      const cleanHtml = html ? sanitizePastedHtml(html) : esc(text).replace(/\r?\n/g, "<br>");
+      ensureEditorSelection();
+      document.execCommand("insertHTML", false, cleanHtml);
+      syncPasteColorsOnThemeChange();
+      saveSelection();
+      updateStats();
+      scheduleAutosave();
+    });
     $("edBody").oninput = () => { updateStats(); saveSelection(); scheduleAutosave(); };
     $("edBody").addEventListener("mouseup", () => { saveSelection(); syncFmtToolbarFromSelection(); });
     $("edBody").addEventListener("keyup", () => { saveSelection(); syncFmtToolbarFromSelection(); });
@@ -1676,7 +1756,7 @@
     function commitNote(extra = {}) {
       clearTimeout(autosaveTimer);
       const cleanChecks = checks.filter(c => (c.text || "").trim() !== "" || c.done);
-      const title = $("edTitle").value.trim(), body = $("edBody").innerHTML;
+      const title = $("edTitle").value.trim(), body = sanitizePastedHtml($("edBody").innerHTML);
       if (!title && !strip(body) && !cleanChecks.length && !drawingData && !imgData && !audioData && !editing?.id) return;
       const prev = editing?.id ? db.notes.find(x => x.id === editing.id) : null;
       const history = Array.isArray(prev?.history) ? [...prev.history] : [];
