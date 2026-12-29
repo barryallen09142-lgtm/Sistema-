@@ -660,8 +660,8 @@
         <button type="button" class="chk-add-btn" id="chkAddItem"><span>+</span><span>Adicionar item</span></button>
       </div>
       <div class="ed-rich" id="edBody" contenteditable="true" data-ph="Escreva aqui"></div>
-      <div class="audio-card" id="audioCard"><audio id="audioPlayer" controls></audio><button class="mini" id="audioDel">✕</button></div>
       <img id="edImg" style="display:none;max-width:100%;border-radius:10px;cursor:pointer;" />
+      <div class="audio-card" id="audioCard"><audio id="audioPlayer" controls></audio><button class="mini" id="audioDel">✕</button></div>
       <div id="edDrawingWrap" style="display:none;flex-direction:column;gap:6px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <small style="color:var(--muted);font-weight:700;">Desenho da nota</small>
@@ -1735,7 +1735,8 @@
         $("edImg").src = imgData;
         $("edImg").style.display = "block";
         scheduleAutosave();
-        openViewer(false);
+        $("edImg").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        toast("Foto adicionada abaixo do texto");
       };
       r.readAsDataURL(f);
     };
