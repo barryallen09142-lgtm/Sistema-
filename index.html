@@ -117,13 +117,14 @@
 
     .notes.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: start; }
     .notes.list { display: flex; flex-direction: column; gap: 8px; }
-    .note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; }
-    .note-card.selected { outline: 2px solid var(--accent); }
+    .note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; position: relative; }
+    .note-card.selected { outline: 2.5px solid var(--accent); }
+    .note-meta-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
     .note-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; word-break: break-word; }
     .note-snip { font-size: 0.8rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
     .note-img { width: 100%; max-height: 115px; object-fit: cover; border-radius: 8px; margin-bottom: 6px; }
 
-    .empty { display: flex; flex-direction: column; align-items: center; padding: 54px 16px; gap: 18px; text-align: center; }
+    .empty { display: flex; flex-direction: column; align-items: center; padding: 54px 16px; gap: 18px; text-align: center; grid-column: 1 / -1; }
     .bubble { position: relative; background: #18181b; color: #fafafa; padding: 13px 18px; border-radius: 16px; font-weight: 700; max-width: 270px; box-shadow: var(--shadow); }
     .bubble::after { content: ""; position: absolute; right: 22px; bottom: -9px; border-width: 9px 8px 0; border-style: solid; border-color: #18181b transparent transparent; }
 
@@ -220,6 +221,10 @@
     .ed-bar { display: flex; justify-content: space-around; align-items: center; padding: 8px 4px; background: var(--surface); border-top: 1.5px solid var(--sep); }
     .ed-panel { display: none; padding: 10px 14px; background: var(--surface); border-top: 1.5px solid var(--sep); gap: 8px; flex-direction: column; }
     .ed-panel.open { display: flex; }
+    .emoji-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; max-height: 150px; overflow-y: auto; }
+    .emoji-btn { height: 34px; border: none; background: transparent; border-radius: 8px; font-size: 1.2rem; cursor: pointer; }
+    .emoji-btn:hover { background: var(--surface-2); }
     .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .swatch { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border); cursor: pointer; display: grid; place-items: center; font-size: 0.7rem; font-weight: 900; }
     .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -344,11 +349,25 @@
     .dbg-tab { flex: 0 0 auto; padding: 12px 2px; border: none; background: transparent; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; cursor: pointer; }
     .dbg-tab.active { color: #0b1320; border-bottom-color: #6d28d9; }
     .dbg-grid { flex: 1; overflow-y: auto; padding: 14px 16px 92px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .dbg-card { border: 2px solid #e2e8f0; border-radius: 12px; height: 148px; position: relative; cursor: pointer; overflow: hidden; background: #ffffff; }
-    .dbg-card.selected { border-color: #6d28d9; }
-    .dbg-badge-new { position: absolute; left: 0; bottom: 0; background: #fb923c; color: #ffffff; font-size: 0.68rem; font-weight: 900; padding: 2px 7px; border-top-right-radius: 8px; }
+    .dbg-card { border: 2px solid #e2e8f0; border-radius: 12px; height: 148px; position: relative; cursor: pointer; overflow: hidden; background: #ffffff; display: flex; align-items: flex-end; padding: 8px; font-size: 0.78rem; font-weight: 700; color: #334155; }
+    .dbg-card.selected { border-color: #6d28d9; background: #f5f3ff; }
+    .dbg-badge-new { position: absolute; left: 0; top: 0; background: #fb923c; color: #ffffff; font-size: 0.68rem; font-weight: 900; padding: 2px 7px; border-bottom-right-radius: 8px; }
     .dbg-footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 18px 18px; background: linear-gradient(transparent, #fcf7ec 32%); }
     .dbg-select-btn { width: 100%; height: 48px; border: none; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #6d28d9); color: #ffffff; font-weight: 900; letter-spacing: 0.05em; cursor: pointer; }
+
+    .pdf-modal { position: fixed; inset: 0; z-index: 168; background: var(--bg); color: var(--ink); display: none; flex-direction: column; }
+    .pdf-modal.open { display: flex; }
+    .pdf-top { height: 56px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; background: var(--surface); border-bottom: 1.5px solid var(--sep); }
+    .pdf-controls { display: flex; gap: 10px; flex-wrap: wrap; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--sep); font-size: 0.84rem; }
+    .pdf-controls label { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    .pdf-controls select { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); }
+    .pdf-scroll { flex: 1; overflow-y: auto; padding: 16px 12px 92px; display: flex; flex-direction: column; align-items: center; gap: 16px; background: #18181b; }
+    .pdf-page-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+    .pdf-page-canvas { max-width: 100%; height: auto; background: #ffffff; border-radius: 8px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); }
+    .pdf-page-badge { font-size: 0.76rem; font-weight: 800; color: #e4e4e7; letter-spacing: 0.04em; }
+    .pdf-footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px 18px; background: linear-gradient(transparent, var(--bg) 35%); }
+    .pdf-share-btn { width: 100%; height: 48px; border: none; border-radius: 999px; background: var(--accent); color: #ffffff; font-weight: 900; letter-spacing: 0.04em; cursor: pointer; }
+
     .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 170; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
     .toast.show { opacity: 1; }
   </style>
@@ -585,9 +604,9 @@
 
   <div class="ed-menu" id="edMenu">
     <div class="ed-quick">
-      <button id="qPin"><span>📌</span><span>Fixar</span></button>
+      <button id="qPin"><span>📌</span><span id="qPinLbl">Fixar</span></button>
       <button id="qRem"><span>⏰</span><span>Lembrete</span></button>
-      <button id="qLock"><span>🔒</span><span>Bloquear</span></button>
+      <button id="qLock"><span>🔒</span><span id="qLockLbl">Bloquear</span></button>
     </div>
     <button class="ed-menu-item" id="mPdf"><span>📄</span><span>Exportar para PDF</span></button>
     <button class="ed-menu-item" id="mSyncBackup"><span>☁</span><span>Sincronizar e backup</span></button>
@@ -684,6 +703,35 @@
     <div class="dbg-footer"><button type="button" class="dbg-select-btn" id="dbgConfirm">SELECIONAR</button></div>
   </div>
 
+  <section class="pdf-modal" id="pdfPreviewModal" role="dialog" aria-modal="true" aria-labelledby="pdfPreviewTitle">
+    <header class="pdf-top">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="icon-btn" id="pdfBackBtn" aria-label="Voltar">←</button>
+        <strong id="pdfPreviewTitle">Pré-visualização de PDF</strong>
+      </div>
+      <span id="pdfPageSummary" style="font-size:0.8rem;color:var(--muted);font-weight:700;">1/1</span>
+    </header>
+    <div class="pdf-controls">
+      <label>Orientação
+        <select id="pdfOrientation">
+          <option value="portrait">Retrato (A4)</option>
+          <option value="landscape">Paisagem (A4)</option>
+        </select>
+      </label>
+      <label>Margens
+        <select id="pdfMargin">
+          <option value="normal">Normal</option>
+          <option value="narrow">Estreita</option>
+          <option value="wide">Ampla</option>
+        </select>
+      </label>
+    </div>
+    <div class="pdf-scroll" id="pdfPagesContainer"></div>
+    <div class="pdf-footer">
+      <button type="button" class="pdf-share-btn" id="pdfShareBtn">COMPARTILHAR</button>
+    </div>
+  </section>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -759,12 +807,30 @@
 
     let db = parseSafeDb(localStorage.getItem(KEY)) || parseSafeDb(localStorage.getItem(BACKUP_KEY)) || defaultDb();
     let navFilter = "all", activeChip = "Todos", selISO = todayISO(), editing = null, checks = [], drawingData = "", drawBgMode = "blank", imgData = "", audioData = "", bgVal = "", tagsVal = [];
+    let pinnedVal = false, reminderVal = "", passwordVal = "", unlockedSessionIds = new Set();
+    let selectMode = false, selectedIds = new Set();
     let lockCallback = null, savedRange = null, colorTargetCmd = "foreColor", onColorPickedCallback = null, selectedColorHex = "#c83724";
     let recentColors = JSON.parse(localStorage.getItem(RECENT_COLORS_KEY) || "null") || ["#c83724", "#ec5834", "#a98df3"];
     let shareContext = "drawing";
     let calDate = new Date();
     let autosaveTimer = null;
+    let mediaRecorder = null, audioChunks = [];
+    let pdfPreviewState = { pages: [], orientation: "portrait", margin: "normal", title: "Nota", source: "note" };
     const FONT_SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 40];
+    const NOTE_BGS = ["", "#fef3c7", "#dcfce7", "#e0f2fe", "#ede9fe", "#fce7f3", "#1e1b4b"];
+    const EMOJI_CATS = {
+      "Rostos": ["😀","😂","🥹","😍","🤩","😎","🤔","😴","🔥","💜","✅","📌","⭐","💡","🎉","❤️"],
+      "Trabalho": ["📝","📅","⏰","📎","📂","📊","🎯","🚀","🔔","🔒","💾","📄","📱","💻","🛠","✨"]
+    };
+    const BG_PRESETS = [
+      { id: "blank", cat: "Básicos", label: "Liso branco", bg: "#ffffff", pattern: "" },
+      { id: "lined", cat: "Básicos", label: "Pautado", bg: "#fffdf7", pattern: "repeating-linear-gradient(transparent, transparent 26px, rgba(109,40,217,0.16) 27px)" },
+      { id: "grid", cat: "Grade", label: "Quadriculado", bg: "#ffffff", pattern: "linear-gradient(to right, rgba(15,23,42,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.08) 1px, transparent 1px)" },
+      { id: "dots", cat: "Grade", label: "Pontilhado", bg: "#fcfaf5", pattern: "radial-gradient(rgba(15,23,42,0.22) 1.2px, transparent 1.2px)" },
+      { id: "kraft", cat: "Papel", label: "Kraft", bg: "#e7d3b5", pattern: "" },
+      { id: "darkboard", cat: "Papel", label: "Quadro escuro", bg: "#18181b", pattern: "" }
+    ];
+    let dbgCategory = "Todos", dbgSelectedId = "blank";
 
     const activeTextFormats = {
       bold: false,
@@ -775,7 +841,11 @@
     };
 
     const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2000); };
-    const applyTheme = () => { document.body.classList.toggle("dark", !!db.dark); $("themeName").textContent = db.dark ? "⚙ Modo escuro" : "☀ Modo claro"; };
+    const applyTheme = () => {
+      document.body.classList.toggle("dark", !!db.dark);
+      $("themeName").textContent = db.dark ? "⚙ Modo escuro" : "☀ Modo claro";
+      $("themeLbl").textContent = db.dark ? "On" : "Off";
+    };
 
     function save() {
       const json = JSON.stringify(db);
@@ -821,14 +891,6 @@
       if (sel && sel.rangeCount && $("edBody").contains(sel.getRangeAt(0).commonAncestorContainer)) {
         savedRange = sel.getRangeAt(0).cloneRange();
       }
-    }
-
-    function restoreSelection() {
-      $("edBody").focus();
-      if (!savedRange) return;
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(savedRange);
     }
 
     function ensureEditorSelection() {
@@ -882,20 +944,13 @@
       const sel = ensureEditorSelection();
       const hasSelection = sel && !sel.isCollapsed;
       const nextState = hasSelection ? !document.queryCommandState(cmd) : !activeTextFormats[cmd];
-
       document.execCommand(cmd, false, null);
       if (hasSelection) {
         try { activeTextFormats[cmd] = !!document.queryCommandState(cmd); }
         catch { activeTextFormats[cmd] = nextState; }
       } else {
         activeTextFormats[cmd] = nextState;
-        try {
-          if (document.queryCommandState(cmd) !== nextState) {
-            document.execCommand(cmd, false, null);
-          }
-        } catch {}
       }
-
       saveSelection();
       syncFmtButtonsUI();
       if (btn) btn.classList.toggle("active", !!activeTextFormats[cmd]);
@@ -970,25 +1025,21 @@
       const hueOffsets = [205, 215, 232, 260, 286, 338, 8, 22, 34, 45, 56, 74, 96, 128];
       const rowsLightness = [91, 84, 76, 66, 56, 46, 36, 27, 19, 13];
       const paletteHexes = [];
-
       rowsLightness.forEach((l, rIdx) => {
         hueOffsets.forEach(h => {
           const sat = rIdx === 0 ? 48 : rIdx === 1 ? 68 : rIdx >= 8 ? 55 : 88;
           paletteHexes.push(hslToHex(h, sat, l));
         });
       });
-
       for (let i = 0; i < cols; i++) {
         const v = Math.round(248 - (i / (cols - 1)) * 240).toString(16).padStart(2, "0");
         paletteHexes.push(`#${v}${v}${v}`);
       }
-
       paletteHexes.forEach(hex => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "color-cell" + (normalizeHex(selectedColorHex) === hex ? " selected" : "");
         b.style.background = hex;
-        b.title = hex;
         b.onclick = () => { selectedColorHex = hex; buildColorPicker(); };
         m.appendChild(b);
       });
@@ -1017,24 +1068,358 @@
       `<button type="button" class="fmt-pop-btn ${sz === 16 ? "active" : ""}" onclick="applyFontSizeSelection(${sz})">${sz}</button>`
     ).join("");
 
+    function requestLockModal(title, desc, currentPwd, cb) {
+      $("lockTitle").textContent = title;
+      $("lockDesc").textContent = desc;
+      $("lockInput").value = "";
+      lockCallback = pwd => cb(pwd, currentPwd);
+      $("lockModal").classList.add("open");
+      setTimeout(() => $("lockInput").focus(), 40);
+    }
+    $("lockCancel").onclick = () => { lockCallback = null; $("lockModal").classList.remove("open"); };
+    $("lockConfirm").onclick = () => {
+      const val = $("lockInput").value;
+      const cb = lockCallback;
+      lockCallback = null;
+      $("lockModal").classList.remove("open");
+      if (cb) cb(val);
+    };
+
+    function sanitizeFilename(name) {
+      return String(name || "nota")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9_-]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 40) || "nota";
+    }
+    function pdfSafeText(str) {
+      return String(str || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\x20-\x7E]/g, " ")
+        .replace(/\\/g, "\\\\")
+        .replace(/\(/g, "\\(")
+        .replace(/\)/g, "\\)");
+    }
+    function wrapPdfLines(text, maxChars = 76) {
+      const out = [];
+      for (const para of String(text || "").split(/\r?\n/)) {
+        if (!para.trim()) { out.push(""); continue; }
+        let line = "";
+        for (const word of para.split(/\s+/)) {
+          const next = line ? `${line} ${word}` : word;
+          if (next.length > maxChars) { if (line) out.push(line); line = word.slice(0, maxChars); }
+          else line = next;
+        }
+        if (line) out.push(line);
+      }
+      return out;
+    }
+    function buildNotePdfBlob() {
+      const title = $("edTitle").value.trim() || "Sem titulo";
+      const cat = $("edCat").value || "Sem categoria";
+      const bodyText = strip($("edBody").innerHTML);
+      const checkLines = checks.map(c => `${c.done ? "[X]" : "[ ]"} ${c.text || ""}`);
+      const mediaNote = (drawingData || imgData) ? ["", "[Contem imagem/desenho anexado na nota]"] : [];
+      const allLines = [
+        `Categoria: ${cat} | Data: ${editing?.isoDate || todayISO()}`,
+        "",
+        ...wrapPdfLines(bodyText, 76),
+        ...(checkLines.length ? ["", "Lista:", ...checkLines.flatMap(l => wrapPdfLines(l, 74))] : []),
+        ...mediaNote
+      ];
+      let stream = "BT\n/F1 18 Tf\n50 780 Td\n(" + pdfSafeText(title) + ") Tj\n/F1 11 Tf\n0 -28 Td\n16 TL\n";
+      for (const line of allLines.slice(0, 44)) stream += "(" + pdfSafeText(line) + ") Tj T*\n";
+      stream += "ET\n";
+      const objects = [
+        "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+        "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+        "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n",
+        "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+        `5 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`
+      ];
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      for (const obj of objects) { offsets.push(pdf.length); pdf += obj; }
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i <= objects.length; i++) pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+      return new Blob([pdf], { type: "application/pdf" });
+    }
+
+    function getPdfMarginPx(marginKey) {
+      if (marginKey === "narrow") return 36;
+      if (marginKey === "wide") return 84;
+      return 56;
+    }
+
+    function collectPdfSourceData(source = "note") {
+      const title = $("edTitle").value.trim() || "Sem título";
+      const meta = `${$("edCat").value || "Sem categoria"} · ${editing?.isoDate || todayISO()}`;
+      const bodyText = strip($("edBody").innerHTML);
+      const checkLines = checks.map(c => `${c.done ? "☑" : "☐"} ${c.text || ""}`);
+      const imgSrc = source === "drawing" ? dsCanvas.toDataURL("image/png") : (drawingData || imgData || "");
+      return { title, meta, bodyText, checkLines, imgSrc };
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const lines = [];
+      for (const para of String(text || "").split(/\r?\n/)) {
+        if (!para.trim()) { lines.push(""); continue; }
+        let current = "";
+        for (const word of para.split(/\s+/)) {
+          const candidate = current ? `${current} ${word}` : word;
+          if (ctx.measureText(candidate).width > maxWidth && current) {
+            lines.push(current);
+            current = word;
+          } else {
+            current = candidate;
+          }
+        }
+        if (current) lines.push(current);
+      }
+      return lines;
+    }
+
+    function renderPdfPreviewPages(source = "note") {
+      const orientation = $("pdfOrientation")?.value || "portrait";
+      const marginKey = $("pdfMargin")?.value || "normal";
+      const margin = getPdfMarginPx(marginKey);
+      const isLandscape = orientation === "landscape";
+      const pageW = isLandscape ? 1122 : 794;
+      const pageH = isLandscape ? 794 : 1122;
+      const contentW = pageW - margin * 2;
+
+      const data = collectPdfSourceData(source);
+      const measureCtx = document.createElement("canvas").getContext("2d");
+      measureCtx.font = "600 28px system-ui, -apple-system, sans-serif";
+      const titleLines = wrapCanvasLines(measureCtx, data.title, contentW);
+
+      measureCtx.font = "400 18px system-ui, -apple-system, sans-serif";
+      const bodyLines = wrapCanvasLines(measureCtx, data.bodyText, contentW);
+      const checkLines = data.checkLines.flatMap(l => wrapCanvasLines(measureCtx, l, contentW));
+
+      const blocks = [
+        ...titleLines.map(text => ({ type: "title", text, h: 38 })),
+        { type: "meta", text: data.meta, h: 30 },
+        ...bodyLines.map(text => ({ type: "body", text, h: 28 })),
+        ...(checkLines.length ? [{ type: "heading", text: "Checklist", h: 34 }, ...checkLines.map(text => ({ type: "check", text, h: 28 }))] : [])
+      ];
+
+      const pages = [];
+      let currentBlocks = [];
+      let usedY = margin;
+
+      for (const b of blocks) {
+        if (usedY + b.h > pageH - margin && currentBlocks.length) {
+          pages.push(currentBlocks);
+          currentBlocks = [];
+          usedY = margin;
+        }
+        currentBlocks.push({ ...b, y: usedY });
+        usedY += b.h;
+      }
+      if (data.imgSrc) {
+        const imgH = Math.min(340, pageH - margin * 2 - (usedY > margin ? 40 : 0));
+        if (usedY + imgH > pageH - margin && currentBlocks.length) {
+          pages.push(currentBlocks);
+          currentBlocks = [];
+          usedY = margin;
+        }
+        currentBlocks.push({ type: "image", src: data.imgSrc, y: usedY + 12, h: imgH });
+      }
+      if (!currentBlocks.length) currentBlocks.push({ type: "body", text: "", y: margin, h: 28 });
+      pages.push(currentBlocks);
+
+      const container = $("pdfPagesContainer");
+      container.innerHTML = "";
+      const pageDataUrls = [];
+
+      pages.forEach((pageBlocks, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "pdf-page-wrap";
+
+        const canvas = document.createElement("canvas");
+        canvas.className = "pdf-page-canvas";
+        canvas.width = pageW;
+        canvas.height = pageH;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, pageW, pageH);
+
+        const drawRest = () => {
+          for (const item of pageBlocks) {
+            if (item.type === "title") {
+              ctx.fillStyle = "#09090b";
+              ctx.font = "700 28px system-ui, -apple-system, sans-serif";
+              ctx.fillText(item.text, margin, item.y + 26);
+            } else if (item.type === "meta") {
+              ctx.fillStyle = "#71717a";
+              ctx.font = "600 14px system-ui, -apple-system, sans-serif";
+              ctx.fillText(item.text, margin, item.y + 16);
+            } else if (item.type === "heading") {
+              ctx.fillStyle = "#6d28d9";
+              ctx.font = "700 18px system-ui, -apple-system, sans-serif";
+              ctx.fillText(item.text, margin, item.y + 22);
+            } else if (item.type === "body" || item.type === "check") {
+              ctx.fillStyle = "#18181b";
+              ctx.font = "400 18px system-ui, -apple-system, sans-serif";
+              ctx.fillText(item.text, margin, item.y + 20);
+            }
+          }
+          const badge = document.createElement("div");
+          badge.className = "pdf-page-badge";
+          badge.textContent = `${idx + 1}/${pages.length}`;
+          wrap.append(canvas, badge);
+          container.appendChild(wrap);
+          pageDataUrls[idx] = canvas.toDataURL("image/jpeg", 0.92);
+        };
+
+        const imgItem = pageBlocks.find(b => b.type === "image");
+        if (imgItem) {
+          const img = new Image();
+          img.onload = () => {
+            const ratio = Math.min(contentW / img.width, imgItem.h / img.height);
+            const w = img.width * ratio;
+            const h = img.height * ratio;
+            ctx.drawImage(img, margin, imgItem.y, w, h);
+            drawRest();
+          };
+          img.onerror = drawRest;
+          img.src = imgItem.src;
+        } else {
+          drawRest();
+        }
+      });
+
+      pdfPreviewState = { pages: pageDataUrls, orientation, margin: marginKey, title: data.title, source };
+      $("pdfPageSummary").textContent = `${pages.length}/${pages.length}`;
+    }
+
+    function buildPdfFromPreviewState() {
+      const isLandscape = pdfPreviewState.orientation === "landscape";
+      const pageW = isLandscape ? 842 : 595;
+      const pageH = isLandscape ? 595 : 842;
+      const canvases = [...$("pdfPagesContainer").querySelectorAll("canvas")];
+      if (!canvases.length) return buildNotePdfBlob();
+
+      const objects = [];
+      let nextId = 3;
+
+      const imgEntries = canvases.map(c => {
+        const jpgUrl = c.toDataURL("image/jpeg", 0.9);
+        const b64 = jpgUrl.split(",")[1] || "";
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return { w: c.width, h: c.height, bytes };
+      });
+
+      const kidsRefs = [];
+      imgEntries.forEach((entry, idx) => {
+        const imgObjId = nextId++;
+        const contentObjId = nextId++;
+        const pageObjId = nextId++;
+        kidsRefs.push(`${pageObjId} 0 R`);
+
+        const contentStream = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im${idx} Do Q\n`;
+        const header = `${imgObjId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${entry.w} /Height ${entry.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${entry.bytes.length} >>\nstream\n`;
+        const footer = `\nendstream\nendobj\n`;
+        objects.push({ id: imgObjId, header, bytes: entry.bytes, footer });
+        objects.push({ id: contentObjId, text: `${contentObjId} 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n` });
+        objects.push({ id: pageObjId, text: `${pageObjId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im${idx} ${imgObjId} 0 R >> >> /Contents ${contentObjId} 0 R >>\nendobj\n` });
+      });
+
+      const parts = [];
+      const offsets = [0];
+      let cursor = 0;
+      const pushStr = s => { const b = new TextEncoder().encode(s); parts.push(b); cursor += b.length; };
+
+      pushStr("%PDF-1.4\n");
+      offsets.push(cursor);
+      pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+      offsets.push(cursor);
+      pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kidsRefs.join(" ")}] /Count ${kidsRefs.length} >>\nendobj\n`);
+
+      objects.sort((a, b) => a.id - b.id);
+      for (const obj of objects) {
+        offsets.push(cursor);
+        if (obj.bytes) {
+          pushStr(obj.header);
+          parts.push(obj.bytes);
+          cursor += obj.bytes.length;
+          pushStr(obj.footer);
+        } else {
+          pushStr(obj.text);
+        }
+      }
+
+      const xrefPos = cursor;
+      let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) xref += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+      pushStr(`${xref}trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+      return new Blob(parts, { type: "application/pdf" });
+    }
+
+    function openPdfPreviewModal(source = "note") {
+      commitNote({ autosaved: true });
+      pdfPreviewState.source = source;
+      $("pdfPreviewModal").classList.add("open");
+      renderPdfPreviewPages(source);
+    }
+
+    $("pdfBackBtn").onclick = () => $("pdfPreviewModal").classList.remove("open");
+    $("pdfOrientation").onchange = $("pdfMargin").onchange = () => renderPdfPreviewPages(pdfPreviewState.source);
+    $("pdfShareBtn").onclick = async () => {
+      const blob = buildPdfFromPreviewState();
+      const base = sanitizeFilename(pdfPreviewState.title || `nota-${todayISO()}`);
+      await shareFileOrDownload(blob, `${base}.pdf`, pdfPreviewState.title || "PDF");
+    };
+
+    async function shareFileOrDownload(blob, filename, titleText = "Sistema") {
+      const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && typeof navigator.share === "function") {
+          await navigator.share({ title: titleText, text: titleText, files: [file] });
+          toast("Compartilhado");
+          return true;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") { toast("Compartilhamento cancelado"); return false; }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast(`Arquivo salvo: ${filename}`);
+      return true;
+    }
+
     function openShareModal(ctx = "drawing") { shareContext = ctx; $("shareModal").classList.add("open"); }
     function closeShareModal() { $("shareModal").classList.remove("open"); }
     $("shareModal").onclick = e => { if (e.target === $("shareModal")) closeShareModal(); };
     $("shareSistemaInfo").onclick = e => { e.stopPropagation(); toast("Guarda em formato nativo do Sistema (.json)"); };
-
     function downloadFile(content, filename, mime = "application/json") {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
-      a.download = filename;
-      a.click();
+      return shareFileOrDownload(content instanceof Blob ? content : new Blob([content], { type: mime }), filename, filename);
     }
-    $("shareOptImg").onclick = () => {
+    function dataUrlToBlob(dataUrl) {
+      const [meta, b64] = String(dataUrl).split(",");
+      const mime = (meta.match(/data:([^;]+)/) || [])[1] || "image/png";
+      const bin = atob(b64 || "");
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+    $("shareOptImg").onclick = async () => {
       closeShareModal();
       const src = shareContext === "drawing" ? dsCanvas.toDataURL("image/png") : (drawingData || imgData || "");
-      if (src) { const a = document.createElement("a"); a.href = src; a.download = `sistema-${todayISO()}.png`; a.click(); toast("Imagem pronta"); }
-      else toast("Nenhuma imagem para exportar");
+      if (!src) { toast("Nenhuma imagem para exportar"); return; }
+      await shareFileOrDownload(dataUrlToBlob(src), `${sanitizeFilename($("edTitle").value.trim() || `sistema-${todayISO()}`)}.png`, "Imagem");
     };
-    $("shareOptPdf").onclick = $("shareOptPrint").onclick = () => {
+    $("shareOptPdf").onclick = () => { closeShareModal(); openPdfPreviewModal(shareContext); };
+    $("shareOptPrint").onclick = () => {
       closeShareModal();
       const w = window.open("", "_blank");
       if (!w) { window.print(); return; }
@@ -1047,15 +1432,12 @@
     $("shareOptText").onclick = async () => {
       closeShareModal();
       const lines = [$("edTitle").value.trim(), strip($("edBody").innerHTML), ...checks.map(c => `${c.done ? "[x]" : "[ ]"} ${c.text || ""}`)].filter(Boolean).join("\n");
-      try { await navigator.clipboard.writeText(lines || "Sistema"); toast("Texto copiado"); }
-      catch { downloadFile(lines || "Sistema", `sistema-${todayISO()}.txt`, "text/plain"); toast("Texto exportado"); }
+      await shareFileOrDownload(new Blob([lines || "Sistema"], { type: "text/plain;charset=utf-8" }), `${sanitizeFilename($("edTitle").value.trim() || `nota-${todayISO()}`)}.txt`, $("edTitle").value.trim() || "Nota");
     };
-    $("shareOptSistema").onclick = () => {
+    $("shareOptSistema").onclick = async () => {
       closeShareModal();
       commitNote();
-      const payload = { app: "Sistema", version: "5.0-offline", exportedAt: new Date().toISOString(), db };
-      downloadFile(JSON.stringify(payload, null, 2), `sistema-backup-${todayISO()}.json`);
-      toast("Cópia de segurança do Sistema guardada");
+      await downloadFile(JSON.stringify({ app: "Sistema", version: "5.0-offline", exportedAt: new Date().toISOString(), db }, null, 2), `sistema-backup-${todayISO()}.json`);
     };
 
     function updateCounts() {
@@ -1067,21 +1449,82 @@
       $("dCatSub").innerHTML = db.categories.map(c => `<button class="d-item d-sub" data-chip="${esc(c.name)}"><span>▭ ${esc(c.name)}</span><span>${db.notes.filter(n => !n.trashed && !n.archived && n.category === c.name).length}</span></button>`).join("");
       $("dCatSub").querySelectorAll("[data-chip]").forEach(b => b.onclick = () => { activeChip = b.dataset.chip; navFilter = "all"; closeDrawer(); render(); });
     }
+
+    function getFilteredNotes() {
+      let list = db.notes.filter(n => {
+        if (navFilter === "trash") return !!n.trashed;
+        if (n.trashed) return false;
+        if (navFilter === "archived") return !!n.archived;
+        if (n.archived) return false;
+        if (navFilter === "reminder") return !!n.reminder;
+        if (navFilter === "favorite") return !!n.favorite;
+        if (navFilter === "tags") return Array.isArray(n.tags) && n.tags.length > 0;
+        return activeChip === "Todos" || n.category === activeChip;
+      });
+      list.sort((a, b) => {
+        if (navFilter !== "trash" && !!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
+        if (db.sortBy === "title") return (a.title || "").localeCompare(b.title || "");
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+      return list;
+    }
+
+    function syncSelectionBar() {
+      $("selBar").classList.toggle("open", selectMode);
+      $("appbar").style.display = selectMode ? "none" : "flex";
+      $("selCount").textContent = `${selectedIds.size} selecionadas`;
+    }
+
+    function handleNoteClick(note) {
+      if (!note) return;
+      if (selectMode) {
+        if (selectedIds.has(note.id)) selectedIds.delete(note.id); else selectedIds.add(note.id);
+        syncSelectionBar();
+        render();
+        return;
+      }
+      if (note.password && !unlockedSessionIds.has(note.id)) {
+        requestLockModal("NOTA BLOQUEADA", "Digite a senha para abrir esta nota.", note.password, (pwd, expected) => {
+          if (pwd === expected) { unlockedSessionIds.add(note.id); openEditor(note); }
+          else toast("Senha incorreta");
+        });
+        return;
+      }
+      openEditor(note);
+    }
+
     function render() {
       applyTheme(); updateCounts();
+      $("trashBanner").classList.toggle("open", navFilter === "trash");
+      $("opViewTxt").textContent = db.viewMode === "grid" ? "Visão em lista" : "Visão em grade";
+      $("sortDot").style.display = db.sortBy === "title" ? "block" : "none";
+      const titles = { all: "Sistema", reminder: "Lembretes", favorite: "Favoritos", tags: "Etiquetas", archived: "Arquivadas", trash: "Lixeira" };
+      $("topTitle").textContent = titles[navFilter] || "Sistema";
       const chips = ["Todos", ...db.categories.filter(c => !c.hidden).map(c => c.name)];
       $("chips").innerHTML = chips.map(c => `<button class="chip ${activeChip === c ? "active" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
-      $("chips").querySelectorAll(".chip").forEach(b => b.onclick = () => { activeChip = b.dataset.c; render(); });
-      const list = db.notes.filter(n => navFilter === "trash" ? n.trashed : !n.trashed && (activeChip === "Todos" || n.category === activeChip));
+      $("chips").querySelectorAll(".chip").forEach(b => b.onclick = () => { navFilter = "all"; activeChip = b.dataset.c; render(); });
+      const list = getFilteredNotes();
       $("notesList").className = `notes ${db.viewMode}`;
-      $("notesList").innerHTML = list.length ? list.map(n => `<article class="note-card" data-id="${n.id}">${n.image ? `<img class="note-img" src="${n.image}" />` : ""}<div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snip">${esc(strip(n.body) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""))}</div></article>`).join("") : `<div class="empty"><div class="bubble">Toque para adicionar a tua primeira nota</div></div>`;
-      $("notesList").querySelectorAll(".note-card").forEach(el => el.onclick = () => openEditor(db.notes.find(x => x.id === el.dataset.id)));
+      $("notesList").innerHTML = list.length ? list.map(n => {
+        const bgStyle = n.bg ? `style="background:${esc(n.bg)};${n.bg === "#1e1b4b" ? "color:#fff;" : ""}"` : "";
+        const badges = [n.pinned ? "📌" : "", n.password ? "🔒" : "", n.reminder ? "⏰" : "", n.audio ? "🎙" : ""].filter(Boolean).join(" ");
+        return `<article class="note-card ${selectedIds.has(n.id) ? "selected" : ""}" data-id="${n.id}" ${bgStyle}>
+          ${badges ? `<div class="note-meta-top"><span>${badges}</span><span>${esc(n.category || "")}</span></div>` : ""}
+          ${n.image ? `<img class="note-img" src="${n.image}" />` : ""}
+          <div class="note-title">${esc(n.title || "Sem título")}</div>
+          <div class="note-snip">${esc(n.password && !unlockedSessionIds.has(n.id) ? "Conteúdo protegido por senha" : (strip(n.body) || (n.checks?.length ? `${n.checks.length} itens na lista` : "")))}</div>
+        </article>`;
+      }).join("") : `<div class="empty"><div class="bubble">Toque para adicionar a tua primeira nota</div></div>`;
+      $("notesList").querySelectorAll(".note-card").forEach(el => el.onclick = () => handleNoteClick(db.notes.find(x => x.id === el.dataset.id)));
       if ($("viewCal").classList.contains("active")) renderCal();
     }
 
     const openDrawer = () => { $("backdrop").classList.add("open"); $("drawer").classList.add("open"); };
     const closeDrawer = () => { $("backdrop").classList.remove("open"); $("drawer").classList.remove("open"); };
     $("btnMenu").onclick = openDrawer; $("backdrop").onclick = closeDrawer;
+    $("dAllToggle").onclick = () => { navFilter = "all"; activeChip = "Todos"; closeDrawer(); render(); };
+    document.querySelectorAll(".drawer [data-nav]").forEach(b => b.onclick = () => { navFilter = b.dataset.nav; closeDrawer(); render(); });
+    $("btnEmptyTrash").onclick = () => { db.notes = db.notes.filter(n => !n.trashed); save(); render(); toast("Lixeira esvaziada"); };
     $("dTheme").onclick = () => { db.dark = !db.dark; save(); render(); };
     $("dBackup").onclick = () => downloadFile(JSON.stringify(db, null, 2), `sistema-offline-${todayISO()}.json`);
     $("btnMore").onclick = e => { e.stopPropagation(); $("popover").classList.toggle("open"); };
@@ -1093,6 +1536,18 @@
       if (!e.target.closest("#dsMenu, #dsMore")) $("dsMenu").classList.remove("open");
     });
     $("opView").onclick = () => { db.viewMode = db.viewMode === "grid" ? "list" : "grid"; save(); render(); };
+    $("opSelect").onclick = () => { selectMode = true; selectedIds.clear(); syncSelectionBar(); render(); };
+    $("opSort").onclick = () => { db.sortBy = db.sortBy === "updated" ? "title" : "updated"; save(); render(); toast(db.sortBy === "title" ? "Ordenado por título" : "Ordenado por data"); };
+    $("selClose").onclick = () => { selectMode = false; selectedIds.clear(); syncSelectionBar(); render(); };
+    $("selArchive").onclick = () => { db.notes.forEach(n => { if (selectedIds.has(n.id)) n.archived = !n.archived; }); selectMode = false; selectedIds.clear(); save(); syncSelectionBar(); render(); toast("Arquivamento atualizado"); };
+    $("selTrash").onclick = () => { db.notes.forEach(n => { if (selectedIds.has(n.id)) n.trashed = true; }); selectMode = false; selectedIds.clear(); save(); syncSelectionBar(); render(); toast("Movido para a lixeira"); };
+    $("selMove").onclick = () => {
+      const names = db.categories.map(c => c.name);
+      if (!names.length) return;
+      const cur = names[0];
+      db.notes.forEach(n => { if (selectedIds.has(n.id)) n.category = cur; });
+      selectMode = false; selectedIds.clear(); save(); syncSelectionBar(); render(); toast(`Movidas para ${cur}`);
+    };
     $("opSync").onclick = () => { save(); location.reload(); };
     $("opImport").onclick = () => $("jsonInput").click();
     $("jsonInput").onchange = async e => {
@@ -1118,11 +1573,8 @@
     function renderCal() {
       const y = calDate.getFullYear(), m = calDate.getMonth();
       $("calLabel").textContent = `${new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long" })}/${y}`;
-      const first = new Date(y, m, 1).getDay();
-      const total = new Date(y, m + 1, 0).getDate();
-      const prevTotal = new Date(y, m, 0).getDate();
+      const first = new Date(y, m, 1).getDay(), total = new Date(y, m + 1, 0).getDate(), prevTotal = new Date(y, m, 0).getDate();
       const noteDates = new Set(db.notes.filter(n => !n.trashed && n.isoDate).map(n => n.isoDate));
-
       let h = "";
       for (let i = first - 1; i >= 0; i--) h += `<button type="button" class="cal-day muted" disabled>${prevTotal - i}</button>`;
       for (let d = 1; d <= total; d++) {
@@ -1134,7 +1586,6 @@
       for (let t = 1; t <= trailing; t++) h += `<button type="button" class="cal-day muted" disabled>${t}</button>`;
       $("calDays").innerHTML = h;
       $("calDays").querySelectorAll("[data-iso]").forEach(btn => btn.onclick = () => { selISO = btn.dataset.iso; renderCal(); });
-
       const dayNotes = db.notes.filter(n => !n.trashed && n.isoDate === selISO);
       $("calItems").innerHTML = `<div class="cal-notes-title">Notas</div>` + (dayNotes.length
         ? dayNotes.map(n => {
@@ -1182,13 +1633,31 @@
     $("chkAddItem").onclick = () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); addCheckAt(checks.length, false); };
     $("tbChk").onclick = () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); addCheckAt(checks.length, false); };
 
+    function applyEditorBg() {
+      $("editor").style.background = bgVal || "var(--editor-bg)";
+    }
+
+    function renderEmojiPanel() {
+      const cats = Object.keys(EMOJI_CATS);
+      const curCat = $("emojiTabs").dataset.cat || cats[0];
+      $("emojiTabs").innerHTML = cats.map(c => `<button type="button" class="mini ${c === curCat ? "active" : ""}" onclick="$('emojiTabs').dataset.cat='${c}';renderEmojiPanel()">${c}</button>`).join("");
+      $("emojiGrid").innerHTML = (EMOJI_CATS[curCat] || []).map(em => `<button type="button" class="emoji-btn" onclick="insertEmoji('${em}')">${em}</button>`).join("");
+    }
+    window.insertEmoji = em => { ensureEditorSelection(); document.execCommand("insertText", false, em); saveSelection(); updateStats(); scheduleAutosave(); };
+
     function updateStats() { const t = strip($("edBody").innerHTML); $("edWordCount").textContent = `${t ? t.split(/\s+/).length : 0} palavras · ${t.length} caracteres`; }
     function openEditor(note, isoOverride) {
       editing = note ? { ...note } : { isoDate: isoOverride || selISO };
       $("edCat").innerHTML = ["Sem categoria", ...db.categories.map(c => c.name)].map(c => `<option ${c === (note?.category || "Sem categoria") ? "selected" : ""}>${esc(c)}</option>`).join("");
       $("edTitle").value = note?.title || ""; $("edBody").innerHTML = note?.body || "";
       checks = note?.checks ? JSON.parse(JSON.stringify(note.checks)) : [];
-      drawingData = note?.drawing || ""; drawBgMode = note?.drawBgMode || "blank"; imgData = note?.image || ""; audioData = note?.audio || ""; bgVal = note?.bg || ""; tagsVal = note?.tags ? [...note.tags] : [];
+      drawingData = note?.drawing || ""; drawBgMode = note?.drawBgMode || "blank"; imgData = note?.image || ""; audioData = note?.audio || "";
+      bgVal = note?.bg || ""; tagsVal = note?.tags ? [...note.tags] : [];
+      pinnedVal = !!note?.pinned; reminderVal = note?.reminder || ""; passwordVal = note?.password || "";
+      $("qPinLbl").textContent = pinnedVal ? "Fixado" : "Fixar";
+      $("qLockLbl").textContent = passwordVal ? "Desbloquear" : "Bloquear";
+      $("edDate").textContent = (editing.isoDate || todayISO()) + (reminderVal ? ` · ⏰ ${reminderVal}` : "");
+      applyEditorBg();
       $("edImg").src = imgData; $("edImg").style.display = imgData ? "block" : "none";
       $("audioCard").classList.toggle("open", !!audioData); $("audioPlayer").src = audioData;
       $("edStatus").textContent = "Guardado offline";
@@ -1218,7 +1687,9 @@
       const rec = {
         id: editing?.id || uid(), title, body, category: $("edCat").value,
         checks: cleanChecks, drawing: drawingData, drawBgMode, image: imgData,
-        audio: audioData, bg: bgVal, tags: tagsVal,
+        audio: audioData, bg: bgVal, tags: tagsVal, pinned: pinnedVal,
+        reminder: reminderVal, password: passwordVal,
+        favorite: prev?.favorite || false, archived: prev?.archived || false,
         isoDate: editing?.isoDate || todayISO(), updatedAt: Date.now(), history, ...extra
       };
       delete rec.autosaved;
@@ -1231,12 +1702,58 @@
     $("edUndo").onclick = () => execEd("undo"); $("edRedo").onclick = () => execEd("redo");
     $("edShare").onclick = () => openShareModal("note");
     $("edMore").onclick = e => { e.stopPropagation(); $("edMenu").classList.toggle("open"); };
-    $("tbFont").onclick = () => $("panelFont").classList.toggle("open");
+    $("qPin").onclick = () => { pinnedVal = !pinnedVal; $("qPinLbl").textContent = pinnedVal ? "Fixado" : "Fixar"; scheduleAutosave(); toast(pinnedVal ? "Nota fixada" : "Nota desafixada"); };
+    $("qRem").onclick = () => {
+      const next = prompt("Horário/lembrete (ex: 18:30 ou 2026-12-30 09:00):", reminderVal || "");
+      if (next === null) return;
+      reminderVal = next.trim();
+      $("edDate").textContent = (editing?.isoDate || todayISO()) + (reminderVal ? ` · ⏰ ${reminderVal}` : "");
+      scheduleAutosave();
+      toast(reminderVal ? "Lembrete definido" : "Lembrete removido");
+    };
+    $("qLock").onclick = () => {
+      requestLockModal("BLOQUEIO DA NOTA", "Digite uma nova senha (deixe vazio para remover).", passwordVal, pwd => {
+        passwordVal = pwd || "";
+        if (editing?.id) unlockedSessionIds.add(editing.id);
+        $("qLockLbl").textContent = passwordVal ? "Desbloquear" : "Bloquear";
+        scheduleAutosave();
+        toast(passwordVal ? "Senha definida" : "Bloqueio removido");
+      });
+    };
+    $("tbFont").onclick = () => { $("panelEmoji").classList.remove("open"); $("panelFont").classList.toggle("open"); };
+    $("tbEmoji").onclick = () => { $("panelFont").classList.remove("open"); $("panelEmoji").classList.toggle("open"); renderEmojiPanel(); };
+    $("tbBg").onclick = () => {
+      const idx = NOTE_BGS.indexOf(bgVal);
+      bgVal = NOTE_BGS[(idx + 1) % NOTE_BGS.length];
+      applyEditorBg();
+      scheduleAutosave();
+      toast("Fundo da nota alterado");
+    };
+    $("tbMic").onclick = async () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
+      if (!navigator.mediaDevices?.getUserMedia) { toast("Microfone indisponível"); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size) audioChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const r = new FileReader();
+          r.onload = () => { audioData = r.result; $("audioPlayer").src = audioData; $("audioCard").classList.add("open"); scheduleAutosave(); toast("Áudio gravado"); };
+          r.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+        toast("Gravando... toque em 🎙 de novo para parar");
+      } catch { toast("Permissão de microfone negada"); }
+    };
+    $("audioDel").onclick = () => { audioData = ""; $("audioPlayer").src = ""; $("audioCard").classList.remove("open"); scheduleAutosave(); };
     $("tbImg").onclick = () => $("imgInput").click();
     $("imgInput").onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { imgData = r.result; $("edImg").src = imgData; $("edImg").style.display = "block"; scheduleAutosave(); }; r.readAsDataURL(f); };
     $("tbList").onclick = () => toggleFmt("insertUnorderedList", $("btnListFmt"));
     $("mDel").onclick = () => { commitNote({ trashed: true }); $("editor").classList.remove("open"); render(); };
-    $("mPdf").onclick = () => openShareModal("note");
+    $("mPdf").onclick = () => { $("edMenu").classList.remove("open"); openPdfPreviewModal("note"); };
     $("mSyncBackup").onclick = () => { commitNote(); $("dBackup").click(); };
 
     const DS_PEN_MODELS = [
@@ -1266,7 +1783,18 @@
     $("dsPanBtn").onclick = () => { dsPanMode = !dsPanMode; $("dsPanBtn").classList.toggle("active", dsPanMode); toast(dsPanMode ? "Modo Mover ativo (sem riscar)" : "Modo Desenho ativo"); };
 
     const getActivePen = () => dsPenPool.find(p => p.id === dsActivePenId) || dsPenPool[2];
-    function syncPenControls() { const pen = getActivePen(); $("dsActivePenName").textContent = pen.label; $("dsColorDot").style.background = pen.eraser ? "#ffffff" : pen.color; $("dsWidthRange").value = String(pen.width); $("dsWidthLbl").textContent = `${pen.width}px`; }
+    function syncPenControls() {
+      const pen = getActivePen();
+      $("dsActivePenName").textContent = pen.label;
+      $("dsColorDot").style.background = pen.eraser ? "#ffffff" : pen.color;
+      $("dsWidthRange").value = String(pen.width);
+      $("dsWidthLbl").textContent = `${pen.width}px`;
+      $("dsPenPreviewPath").setAttribute("stroke", pen.color);
+      $("dsPenPreviewPath").setAttribute("stroke-width", String(Math.max(2, Math.min(18, pen.width))));
+      const eSize = Math.max(14, Math.min(96, pen.width * 2));
+      $("dsEraserCircle").style.width = `${eSize}px`;
+      $("dsEraserCircle").style.height = `${eSize}px`;
+    }
     function renderDsDock() {
       $("dsDock").innerHTML = dsPenPool.map(p => p.isPalette
         ? `<button type="button" class="ds-pen" data-pid="${p.id}"><div class="ds-palette-body"><div class="ds-palette-core"></div></div><span class="ds-pen-lbl">Paleta</span></button>`
@@ -1285,7 +1813,24 @@
       syncPenControls();
     }
 
-    function paintDsBackground() { dsCtx.fillStyle = "#ffffff"; dsCtx.fillRect(0, 0, dsCanvas.width, dsCanvas.height); }
+    function paintDsBackground() {
+      const preset = BG_PRESETS.find(b => b.id === drawBgMode) || BG_PRESETS[0];
+      dsCtx.fillStyle = preset.bg;
+      dsCtx.fillRect(0, 0, dsCanvas.width, dsCanvas.height);
+      dsCtx.save();
+      if (preset.id === "lined") {
+        dsCtx.strokeStyle = "rgba(109,40,217,0.16)"; dsCtx.lineWidth = 2;
+        for (let y = 70; y < dsCanvas.height; y += 44) { dsCtx.beginPath(); dsCtx.moveTo(0, y); dsCtx.lineTo(dsCanvas.width, y); dsCtx.stroke(); }
+      } else if (preset.id === "grid") {
+        dsCtx.strokeStyle = "rgba(15,23,42,0.09)"; dsCtx.lineWidth = 1.5;
+        for (let x = 0; x <= dsCanvas.width; x += 40) { dsCtx.beginPath(); dsCtx.moveTo(x, 0); dsCtx.lineTo(x, dsCanvas.height); dsCtx.stroke(); }
+        for (let y = 0; y <= dsCanvas.height; y += 40) { dsCtx.beginPath(); dsCtx.moveTo(0, y); dsCtx.lineTo(dsCanvas.width, y); dsCtx.stroke(); }
+      } else if (preset.id === "dots") {
+        dsCtx.fillStyle = "rgba(15,23,42,0.22)";
+        for (let x = 24; x < dsCanvas.width; x += 36) for (let y = 24; y < dsCanvas.height; y += 36) { dsCtx.beginPath(); dsCtx.arc(x, y, 2.2, 0, Math.PI * 2); dsCtx.fill(); }
+      }
+      dsCtx.restore();
+    }
     function pushDsHistory() { dsHistory.push(dsCanvas.toDataURL("image/png")); if (dsHistory.length > 25) dsHistory.shift(); dsRedoStack = []; dsSyncUndoRedo(); }
     function loadImgToDs(src) {
       paintDsBackground();
@@ -1337,38 +1882,46 @@
     $("dsColorBtn").onclick = () => openColorPicker("drawPen", getActivePen().color, hex => { getActivePen().color = hex; renderDsDock(); });
     $("dsToggleFloat").onclick = () => { const w = $("dsFloatTools"); w.classList.toggle("collapsed"); $("dsToggleFloat").textContent = w.classList.contains("collapsed") ? "‹" : "›"; };
 
+    function renderDbgModal() {
+      const cats = ["Todos", ...new Set(BG_PRESETS.map(b => b.cat))];
+      $("dbgTabs").innerHTML = cats.map(c => `<button type="button" class="dbg-tab ${c === dbgCategory ? "active" : ""}" onclick="dbgCategory='${c}';renderDbgModal()">${c}</button>`).join("");
+      const items = BG_PRESETS.filter(b => dbgCategory === "Todos" || b.cat === dbgCategory);
+      $("dbgGrid").innerHTML = items.map(b => `
+        <div class="dbg-card ${b.id === dbgSelectedId ? "selected" : ""}" style="background:${b.bg};background-image:${b.pattern || "none"};background-size:24px 24px;" onclick="dbgSelectedId='${b.id}';renderDbgModal()">
+          ${b.id === "dots" ? '<span class="dbg-badge-new">NOVO</span>' : ""}
+          <span>${b.label}</span>
+        </div>
+      `).join("");
+      const cur = BG_PRESETS.find(b => b.id === dbgSelectedId) || BG_PRESETS[0];
+      $("dbgPreview").style.background = cur.bg;
+      $("dbgPreview").style.backgroundImage = cur.pattern || "none";
+      $("dbgPreview").style.backgroundSize = "24px 24px";
+    }
+
     $("tbDraw").onclick = () => { dsZoom = 1.0; dsPanX = 0; dsPanY = 0; dsPanMode = false; $("dsPanBtn").classList.remove("active"); applyStageTransform(); renderDsDock(); loadImgToDs(drawingData || imgData || ""); $("drawStudio").classList.add("open"); };
     $("dsBackQuadros").onclick = () => { $("dsMenu").classList.remove("open"); $("drawStudio").classList.remove("open"); toast("Alterações descartadas"); };
     $("dsUndo").onclick = () => { if (dsHistory.length <= 1) return; dsRedoStack.push(dsHistory.pop()); const img = new Image(); img.onload = () => { dsCtx.clearRect(0, 0, dsCanvas.width, dsCanvas.height); dsCtx.drawImage(img, 0, 0); dsSyncUndoRedo(); }; img.src = dsHistory[dsHistory.length - 1]; };
     $("dsRedo").onclick = () => { if (!dsRedoStack.length) return; const next = dsRedoStack.pop(); dsHistory.push(next); const img = new Image(); img.onload = () => { dsCtx.clearRect(0, 0, dsCanvas.width, dsCanvas.height); dsCtx.drawImage(img, 0, 0); dsSyncUndoRedo(); }; img.src = next; };
     $("dsClearBtn").onclick = () => { paintDsBackground(); pushDsHistory(); };
-    $("dsSave").onclick = () => { drawingData = dsCanvas.toDataURL("image/png"); imgData = drawingData; $("edImg").src = imgData; $("edImg").style.display = "block"; commitNote({ drawing: drawingData, image: imgData }); $("drawStudio").classList.remove("open"); render(); toast("Desenho guardado offline"); };
+    $("dsSave").onclick = () => { drawingData = dsCanvas.toDataURL("image/png"); imgData = drawingData; $("edImg").src = imgData; $("edImg").style.display = "block"; commitNote({ drawing: drawingData, drawBgMode, image: imgData }); $("drawStudio").classList.remove("open"); render(); toast("Desenho guardado offline"); };
     $("dsShareTop").onclick = () => openShareModal("drawing");
     $("dsMore").onclick = e => { e.stopPropagation(); $("dsMenu").classList.toggle("open"); };
     $("dsShareImg").onclick = () => openShareModal("drawing");
-    $("dsSharePdf").onclick = () => openShareModal("drawing");
+    $("dsSharePdf").onclick = () => { $("dsMenu").classList.remove("open"); openPdfPreviewModal("drawing"); };
     $("dsDelete").onclick = () => { drawingData = ""; imgData = ""; $("edImg").style.display = "none"; $("drawStudio").classList.remove("open"); scheduleAutosave(); };
-    $("dsBgBtn").onclick = $("dsMenuQuadros").onclick = () => { $("dsMenu").classList.remove("open"); $("drawBgModal").classList.add("open"); };
+    $("dsBgBtn").onclick = $("dsMenuQuadros").onclick = () => { $("dsMenu").classList.remove("open"); dbgSelectedId = drawBgMode; renderDbgModal(); $("drawBgModal").classList.add("open"); };
     $("dbgClose").onclick = () => $("drawBgModal").classList.remove("open");
-    $("dbgPortrait").onclick = () => { dsLandscape = false; $("dsStage").classList.remove("landscape"); $("dbgPortrait").classList.add("active"); $("dbgLandscape").classList.remove("active"); };
-    $("dbgLandscape").onclick = () => { dsLandscape = true; $("dsStage").classList.add("landscape"); $("dbgLandscape").classList.add("active"); $("dbgPortrait").classList.remove("active"); };
-    $("dbgConfirm").onclick = () => { $("drawBgModal").classList.remove("open"); toast("Quadro aplicado"); };
+    $("dbgPortrait").onclick = () => { dsLandscape = false; $("dsStage").classList.remove("landscape"); $("dbgPreview").classList.remove("landscape"); $("dbgPortrait").classList.add("active"); $("dbgLandscape").classList.remove("active"); };
+    $("dbgLandscape").onclick = () => { dsLandscape = true; $("dsStage").classList.add("landscape"); $("dbgPreview").classList.add("landscape"); $("dbgLandscape").classList.add("active"); $("dbgPortrait").classList.remove("active"); };
+    $("dbgConfirm").onclick = () => { drawBgMode = dbgSelectedId; paintDsBackground(); pushDsHistory(); $("drawBgModal").classList.remove("open"); toast("Quadro aplicado"); };
 
     window.addEventListener("beforeunload", () => { if ($("editor").classList.contains("open")) commitNote({ autosaved: true }); save(); });
     document.addEventListener("visibilitychange", () => { if (document.hidden) { if ($("editor").classList.contains("open")) commitNote({ autosaved: true }); save(); } });
 
     async function initOfflinePersistence() {
-      if (navigator.storage?.persist) {
-        try { await navigator.storage.persist(); } catch {}
-      }
+      if (navigator.storage?.persist) { try { await navigator.storage.persist(); } catch {} }
       const idbDb = parseSafeDb(await idbReadSnapshot());
-      if (idbDb && idbDb.notes.length > db.notes.length) {
-        db = idbDb;
-        save();
-        render();
-      } else {
-        save();
-      }
+      if (idbDb && idbDb.notes.length > db.notes.length) { db = idbDb; save(); render(); } else { save(); }
     }
 
     buildColorPicker();
