@@ -1,2181 +1,502 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#09090b" />
-  <link rel="manifest" href="./manifest.json?v=5.0" />
-  <title>Sistema</title>
-  <style>
-    :root {
-      --bg: #faf8f5;
-      --surface: #ffffff;
-      --surface-2: #f1efe9;
-      --sep: #e4e1da;
-      --ink: #09090b;
-      --muted: #71717a;
-      --accent: #6d28d9;
-      --accent-dark: #5b21b6;
-      --accent-soft: #ddd6fe;
-      --editor-bg: #f5f3ff;
-      --border: rgba(9, 9, 11, 0.14);
-      --danger: #dc2626;
-      --ok: #16a34a;
-      --shadow: 0 12px 30px rgba(9, 9, 11, 0.16);
-      --art-stroke: #18181b;
-      --art-fill: #18181b;
-      --art-card: #ffffff;
-    }
-    body.dark {
-      --bg: #09090b;
-      --surface: #141418;
-      --surface-2: #1f1f26;
-      --sep: #232329;
-      --ink: #f4f4f5;
-      --muted: #a1a1aa;
-      --editor-bg: #17161a;
-      --border: rgba(255, 255, 255, 0.13);
-      --shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
-      --art-stroke: #f4f4f5;
-      --art-fill: #f4f4f5;
-      --art-card: #141418;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
-    button, input, select, textarea { font-family: inherit; color: inherit; }
-
-    .svg-ico { width: 20px; height: 20px; display: block; flex: 0 0 auto; }
-
-    .appbar { position: sticky; top: 0; z-index: 30; height: 56px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-bottom: 1.5px solid var(--sep); }
-    .appbar-left, .appbar-right { display: flex; align-items: center; gap: 2px; }
-    .icon-btn { width: 40px; height: 40px; border: none; background: transparent; border-radius: 50%; display: grid; place-items: center; font-size: 1.15rem; cursor: pointer; }
-    .icon-btn:active { background: var(--surface-2); }
-    .title-txt { font-weight: 800; font-size: 1.05rem; margin-left: 4px; }
-    .pill { background: var(--accent); color: #ffffff; border: none; border-radius: 999px; padding: 4px 9px; font-size: 0.72rem; font-weight: 900; margin-right: 4px; cursor: pointer; }
-
-    .sel-bar { position: sticky; top: 0; z-index: 35; height: 56px; padding: 0 10px; display: none; align-items: center; justify-content: space-between; background: var(--surface); border-bottom: 1.5px solid var(--sep); }
-    .sel-bar.open { display: flex; }
-
-    .trash-banner { display: none; align-items: center; justify-content: space-between; margin: 8px 12px 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--sep); font-size: 0.84rem; }
-    .trash-banner.open { display: flex; }
-
-    .chips-wrap { display: flex; align-items: center; gap: 6px; padding: 8px 12px 6px; }
-    .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip { flex: 0 0 auto; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-    .chip.active { background: var(--ink); color: var(--bg); border-color: transparent; }
-    body.dark .chip.active { background: var(--accent); color: #ffffff; }
-
-    .view { display: none; padding: 8px 12px 104px; min-height: calc(100vh - 56px); }
-    .view.active { display: block; }
-
-    #viewCal.active { display: flex; flex-direction: column; height: calc(100dvh - 56px); padding: 0 12px; overflow: hidden; position: relative; }
-    .cal-fixed-top { flex: 0 0 auto; background: var(--bg); padding-top: 4px; padding-bottom: 10px; border-bottom: 1.5px solid var(--sep); z-index: 2; }
-    .cal-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 0 8px; }
-    .cal-nav { display: flex; align-items: center; gap: 10px; }
-    .cal-dow, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; justify-items: center; }
-    .cal-dow div { font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 6px 0; letter-spacing: 0.04em; }
-    .cal-day { width: 40px; height: 40px; border: none; background: transparent; border-radius: 50%; font-size: 0.95rem; font-weight: 600; cursor: pointer; position: relative; display: grid; place-items: center; color: var(--ink); }
-    .cal-day.muted { color: var(--muted); opacity: 0.45; cursor: default; }
-    .cal-day.selected { background: var(--ink); color: var(--bg); font-weight: 800; }
-    body.dark .cal-day.selected { background: var(--accent); color: #ffffff; }
-    .cal-day.has-note::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); position: absolute; bottom: 4px; }
-    .cal-day.selected.has-note::after { background: #ffffff; }
-
-    .cal-scroll-notes { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 2px 96px; }
-    .cal-notes-title { font-size: 0.88rem; font-weight: 800; color: var(--accent-soft); margin-bottom: 10px; }
-    body:not(.dark) .cal-notes-title { color: var(--accent); }
-    .cal-note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 8px; cursor: pointer; }
-    .cal-note-time { font-size: 0.74rem; color: var(--muted); margin-top: 6px; }
-
-    .notes.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: start; }
-    .notes.list { display: flex; flex-direction: column; gap: 8px; }
-    .note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; position: relative; }
-    .note-card.selected { outline: 2.5px solid var(--accent); }
-    .note-meta-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
-    .note-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; word-break: break-word; }
-    .note-snip { font-size: 0.8rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
-    .note-img { width: 100%; max-height: 115px; object-fit: cover; border-radius: 8px; margin-bottom: 6px; }
-
-    .empty { display: flex; flex-direction: column; align-items: center; padding: 54px 16px; gap: 18px; text-align: center; grid-column: 1 / -1; }
-    .bubble { position: relative; background: #18181b; color: #fafafa; padding: 13px 18px; border-radius: 16px; font-weight: 700; max-width: 270px; box-shadow: var(--shadow); }
-    .bubble::after { content: ""; position: absolute; right: 22px; bottom: -9px; border-width: 9px 8px 0; border-style: solid; border-color: #18181b transparent transparent; }
-
-    .fab { position: fixed; right: 20px; bottom: 24px; z-index: 28; width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--ink); color: var(--bg); font-size: 2rem; display: grid; place-items: center; box-shadow: var(--shadow); cursor: pointer; }
-    body.dark .fab { background: var(--accent); color: #ffffff; }
-
-    .popover { position: fixed; top: 52px; right: 10px; z-index: 60; width: 232px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); display: none; overflow: hidden; }
-    .popover.open { display: block; }
-    .popover button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: none; background: transparent; text-align: left; font-size: 0.94rem; font-weight: 600; cursor: pointer; position: relative; }
-    .popover button:hover { background: var(--surface-2); }
-    .pop-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; margin-left: auto; }
-
-    .backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.52); display: none; }
-    .backdrop.open { display: block; }
-    .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 82vw; max-width: 320px; z-index: 75; background: var(--surface); overflow-y: auto; transform: translateX(-100%); transition: transform 0.2s; padding: 16px 14px 32px; border-right: 1px solid var(--sep); }
-    .drawer.open { transform: translateX(0); }
-    .brand { font-size: 1.45rem; font-weight: 900; margin-bottom: 10px; }
-    .brand span { color: var(--accent); }
-    .pro-card { background: linear-gradient(110deg, var(--accent-dark), var(--accent)); color: #ffffff; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin-bottom: 10px; }
-    .pro-badge { background: #141418; color: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; }
-    .d-group { background: var(--bg); border: 1px solid var(--sep); border-radius: 14px; padding: 4px; margin-bottom: 10px; }
-    .d-item { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 12px; border: none; background: transparent; border-radius: 10px; font-size: 0.92rem; cursor: pointer; }
-    .d-item.active { background: var(--surface-2); font-weight: 800; }
-    .d-sub { padding-left: 28px; font-size: 0.86rem; color: var(--muted); }
-
-    .modal { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,0.58); display: none; align-items: flex-end; }
-    .modal.open { display: flex; }
-    .sheet { width: 100%; max-height: 85vh; overflow-y: auto; background: var(--surface); border-radius: 22px 22px 0 0; padding: 16px; border-top: 1.5px solid var(--sep); }
-    .cat-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 8px; }
-    .mini { padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-    .mini.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-
-    .share-backdrop { position: fixed; inset: 0; z-index: 165; background: rgba(9, 9, 11, 0.56); display: none; align-items: center; justify-content: center; padding: 18px; }
-    .share-backdrop.open { display: flex; }
-    .share-card { width: 100%; max-width: 390px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 22px; padding: 20px 18px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
-    .share-title { font-size: 1.25rem; font-weight: 800; padding: 2px 6px 10px; color: var(--ink); }
-    .share-option { width: 100%; display: flex; align-items: center; gap: 14px; padding: 11px 8px; border: none; background: transparent; border-radius: 14px; text-align: left; font-size: 1.02rem; font-weight: 600; cursor: pointer; color: var(--ink); }
-    .share-option:hover { background: var(--surface-2); }
-    .share-ico-box { width: 42px; height: 42px; border-radius: 11px; background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent); color: var(--accent); display: grid; place-items: center; flex: 0 0 auto; }
-    body.dark .share-ico-box { background: rgba(109, 40, 217, 0.24); color: var(--accent-soft); border-color: rgba(221, 214, 254, 0.22); }
-    .share-info-dot { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--muted); color: var(--muted); font-size: 0.72rem; font-weight: 800; display: grid; place-items: center; margin-left: 4px; flex: 0 0 auto; }
-
-    .lock-backdrop { position: fixed; inset: 0; z-index: 160; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 18px; }
-    .lock-backdrop.open { display: flex; }
-    .lock-box { width: 100%; max-width: 360px; background: #101016; color: #f4f4f5; border: 1.5px solid #6d28d9; box-shadow: 0 0 0 1px rgba(221, 214, 254, 0.16), 0 18px 45px rgba(109, 40, 217, 0.35); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-    .lock-head { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(221, 214, 254, 0.25); font-weight: 900; letter-spacing: 0.04em; color: #ddd6fe; font-size: 0.88rem; }
-    .lock-input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(221, 214, 254, 0.3); background: #181822; color: #ffffff; font-size: 0.95rem; outline: none; }
-    .lock-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px; }
-    .lock-btn { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(221, 214, 254, 0.4); background: rgba(109, 40, 217, 0.18); color: #ffffff; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap; }
-    .lock-btn.primary { background: #6d28d9; border-color: #8b5cf6; }
-
-    /* Seletor HSV unificado (estilo print) */
-    .hsv-backdrop { position: fixed; inset: 0; z-index: 190; background: rgba(0, 0, 0, 0.76); display: none; align-items: center; justify-content: center; padding: 18px; }
-    .hsv-backdrop.open { display: flex; }
-    .hsv-card { width: 100%; max-width: 360px; background: #261f1d; color: #f4f4f5; border-radius: 26px; padding: 22px 20px 18px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65); display: flex; flex-direction: column; gap: 14px; }
-    .hsv-title { font-size: 1.22rem; font-weight: 700; color: #ffffff; }
-    .hsv-group { display: flex; flex-direction: column; gap: 6px; }
-    .hsv-label { font-size: 0.95rem; font-weight: 600; color: #f4f4f5; }
-    .hsv-track-wrap { position: relative; padding-bottom: 14px; touch-action: none; cursor: pointer; }
-    .hsv-track { width: 100%; height: 42px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.85); overflow: hidden; }
-    .hsv-hue-track { background: linear-gradient(90deg, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%); }
-    .hsv-pointer { position: absolute; bottom: 0; left: 0%; transform: translateX(-50%); width: 0; height: 0; border-left: 11px solid transparent; border-right: 11px solid transparent; border-bottom: 15px solid #2596be; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); pointer-events: none; }
-    .hsv-bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 2px; }
-    .hsv-suggest-btn { border: none; background: transparent; color: #a8c7fa; font-size: 1.05rem; font-weight: 600; cursor: pointer; padding: 6px 4px; border-radius: 8px; }
-    .hsv-suggest-btn:active { background: rgba(168, 199, 250, 0.14); }
-    .hsv-chosen-wrap { display: flex; align-items: center; gap: 12px; }
-    .hsv-chosen-lbl { font-size: 1.02rem; font-weight: 600; color: #f4f4f5; }
-    .hsv-swatch-box { width: 52px; height: 52px; border-radius: 10px; border: 2px solid rgba(255, 255, 255, 0.78); background: #000000; }
-    .hsv-suggestions { display: none; flex-wrap: wrap; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(0, 0, 0, 0.25); }
-    .hsv-suggestions.open { display: flex; }
-    .hsv-sug-dot { width: 28px; height: 28px; border-radius: 8px; border: 2px solid rgba(255, 255, 255, 0.55); cursor: pointer; }
-    .hsv-actions { display: flex; justify-content: flex-end; gap: 18px; padding-top: 4px; }
-    .hsv-act-btn { border: none; background: transparent; color: #a8c7fa; font-size: 1.04rem; font-weight: 700; cursor: pointer; padding: 6px 8px; border-radius: 8px; }
-    .hsv-act-btn:active { background: rgba(168, 199, 250, 0.14); }
-
-    .editor { position: fixed; inset: 0; z-index: 90; background: var(--editor-bg); display: none; flex-direction: column; }
-    .editor.open { display: flex; }
-    .ed-top { display: flex; align-items: center; justify-content: space-between; padding: 8px; border-bottom: 1.5px solid var(--sep); }
-    .ed-undo-redo { display: flex; align-items: center; gap: 4px; }
-    .ed-meta { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid var(--sep); }
-    .ed-meta select { border: none; background: transparent; font-weight: 700; outline: none; }
-    .ed-body { flex: 1; overflow-y: auto; padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 10px; }
-    .ed-title { border: none; background: transparent; font-size: 1.35rem; font-weight: 800; outline: none; width: 100%; }
-    .ed-rich { min-height: 110px; outline: none; font-size: 1rem; line-height: 1.55; color: #09090b; }
-    body.dark .ed-rich { color: #ffffff; }
-    .ed-rich:empty::before { content: attr(data-ph); color: var(--muted); }
-    .ed-rich *,
-    .ed-rich [style*="background"],
-    .ed-rich [style*="color"],
-    .ed-rich font,
-    .ed-rich mark {
-      background: transparent !important;
-      background-color: transparent !important;
-      color: #09090b !important;
-    }
-    body.dark .ed-rich *,
-    body.dark .ed-rich [style*="background"],
-    body.dark .ed-rich [style*="color"],
-    body.dark .ed-rich font,
-    body.dark .ed-rich mark {
-      background: transparent !important;
-      background-color: transparent !important;
-      color: #ffffff !important;
-    }
-    #edImg {
-      display: none;
-      width: 100%;
-      max-height: 280px;
-      object-fit: contain;
-      border-radius: 12px;
-      background: var(--surface-2);
-      cursor: pointer;
-    }
-    .ed-stats { padding: 6px 16px; font-size: 0.72rem; color: var(--muted); border-top: 1.5px solid var(--sep); display: flex; justify-content: space-between; background: var(--surface); }
-
-    .chk-wrap { display: none; flex-direction: column; gap: 4px; }
-    .chk-wrap.open { display: flex; }
-    .chk-box { display: flex; flex-direction: column; gap: 4px; }
-    .chk-row { display: flex; align-items: center; gap: 10px; padding: 4px 2px; border-radius: 8px; background: transparent; }
-    .chk-row.drag-over { outline: 1.5px dashed var(--accent); background: rgba(109, 40, 217, 0.06); }
-    .chk-handle { width: 22px; height: 28px; display: grid; place-items: center; color: var(--muted); font-size: 1rem; font-weight: 700; cursor: grab; user-select: none; touch-action: none; flex: 0 0 auto; }
-    .chk-check { width: 21px; height: 21px; border-radius: 4px; border: 2px solid var(--muted); background: transparent; cursor: pointer; accent-color: var(--accent); flex: 0 0 auto; }
-    .chk-row input[type="text"] { flex: 1; border: none; background: transparent; padding: 6px 2px; font-size: 1.02rem; outline: none; min-width: 0; color: var(--ink); }
-    .chk-row.done input[type="text"] { text-decoration: line-through; opacity: 0.52; }
-    .chk-del { width: 30px; height: 30px; border: none; background: transparent; color: var(--muted); font-size: 1.05rem; display: grid; place-items: center; cursor: pointer; flex: 0 0 auto; border-radius: 8px; }
-    .chk-del:active { background: var(--surface-2); color: var(--danger); }
-    .chk-add-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 8px 6px 8px 28px; border: none; background: transparent; color: var(--muted); font-size: 0.98rem; font-weight: 600; cursor: pointer; }
-
-    .audio-card { display: none; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
-    .audio-card.open { display: flex; }
-    .audio-card audio { flex: 1; height: 34px; }
-
-    .ed-bar { display: flex; justify-content: space-around; align-items: center; padding: 8px 4px; background: var(--surface); border-top: 1.5px solid var(--sep); }
-    .ed-panel { display: none; padding: 10px 14px; background: var(--surface); border-top: 1.5px solid var(--sep); gap: 8px; flex-direction: column; }
-    .ed-panel.open { display: flex; }
-    .emoji-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-    .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; max-height: 150px; overflow-y: auto; }
-    .emoji-btn { height: 34px; border: none; background: transparent; border-radius: 8px; font-size: 1.2rem; cursor: pointer; }
-    .emoji-btn:hover { background: var(--surface-2); }
-    .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .swatch { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border); cursor: pointer; display: grid; place-items: center; font-size: 0.7rem; font-weight: 900; }
-    .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .fmt-toolbar { position: relative; display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
-    .fmt-toolbar::-webkit-scrollbar { display: none; }
-    .fmt-sep { flex: 0 0 auto; width: 1px; height: 22px; background: var(--sep); margin: 0 2px; }
-    .fmt-btn { flex: 0 0 auto; min-width: 38px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
-    .fmt-btn.active { background: color-mix(in srgb, var(--accent) 18%, var(--surface-2)); border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-    body.dark .fmt-btn.active { background: rgba(109, 40, 217, 0.32); border-color: var(--accent-soft); color: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-soft); }
-    .fmt-popover { position: fixed; z-index: 120; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 8px; display: none; gap: 6px; align-items: center; }
-    .fmt-popover.open { display: flex; }
-    .fmt-popover.size-popover { max-width: min(320px, calc(100vw - 24px)); flex-wrap: wrap; justify-content: center; }
-    .fmt-pop-btn { min-width: 40px; height: 38px; padding: 0 10px; border: none; border-radius: 11px; background: transparent; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
-    .fmt-pop-btn.active { background: var(--surface-2); color: var(--accent); }
-
-    .ed-menu { position: fixed; top: 50px; right: 10px; z-index: 105; width: 266px; background: var(--surface); border: 1px solid var(--sep); border-radius: 16px; box-shadow: var(--shadow); display: none; overflow: hidden; }
-    .ed-menu.open { display: block; }
-    .ed-quick { display: grid; grid-template-columns: repeat(3, 1fr); padding: 10px 6px; border-bottom: 1px solid var(--sep); font-size: 0.76rem; }
-    .ed-quick button { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; }
-    .ed-menu-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border: none; background: transparent; text-align: left; font-size: 0.9rem; cursor: pointer; }
-    .ed-menu-item.danger { color: var(--danger); }
-
-    .draw-studio { position: fixed; inset: 0; z-index: 125; background: #05070a; color: #0b1320; display: none; flex-direction: column; }
-    .draw-studio.open { display: flex; }
-    .ds-top { height: 62px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; background: #fcf7ec; border-radius: 28px 28px 0 0; box-shadow: 0 1px 0 rgba(11, 19, 32, 0.06); position: relative; z-index: 2; }
-    .ds-top-btn { width: 44px; height: 44px; border: none; background: transparent; border-radius: 50%; display: grid; place-items: center; color: #0b1320; cursor: pointer; }
-    .ds-top-btn:disabled { color: #b8bcc2; cursor: default; }
-    .ds-top-mid { display: flex; align-items: center; gap: 22px; }
-    .ds-top-right { display: flex; align-items: center; gap: 4px; }
-    .ds-canvas-wrap { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #eef1f4; padding: 10px; touch-action: none; }
-    .ds-stage { position: relative; display: flex; align-items: center; justify-content: center; transform-origin: center center; will-change: transform; }
-    .ds-stage canvas { width: min(92vw, 680px); height: auto; aspect-ratio: 3 / 4; background: #ffffff; border-radius: 12px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16); touch-action: none; }
-    .ds-stage.landscape canvas { width: min(94vw, 860px); aspect-ratio: 4 / 3; }
-    .ds-zoom-badge { position: fixed; top: 76px; left: 14px; z-index: 127; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fcf7ec; color: #0b1320; font-size: 0.88rem; font-weight: 800; box-shadow: 0 8px 20px rgba(0,0,0,0.1); cursor: pointer; }
-    .ds-zoom-pop { position: fixed; top: 120px; left: 14px; z-index: 130; width: 220px; background: #fcf7ec; border: 1px solid #cbd5e1; border-radius: 16px; padding: 12px; box-shadow: 0 14px 30px rgba(0,0,0,0.18); display: none; flex-direction: column; gap: 8px; }
-    .ds-zoom-pop.open { display: flex; }
-    .ds-zoom-row { display: flex; justify-content: space-between; gap: 6px; }
-    .ds-float-tools { position: fixed; top: 76px; right: 12px; z-index: 127; display: flex; align-items: center; gap: 4px; background: #fcf7ec; border: 1px solid #cbd5e1; border-radius: 999px; padding: 3px 6px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1); }
-    .ds-float-tools.collapsed .ds-extra-item { display: none; }
-    .ds-tool-pill { width: 32px; height: 32px; border: none; background: transparent; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #0b1320; }
-    .ds-controls-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 10px; background: #fcf7ec; border-top: 1px solid #e4e4e7; font-size: 0.78rem; }
-    .ds-size-group { display: flex; align-items: center; gap: 6px; flex: 1; }
-    .ds-size-group input[type="range"] { flex: 1; accent-color: #6d28d9; }
-    .ds-active-color-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700; cursor: pointer; }
-    .ds-color-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.25); }
-    .ds-menu { position: fixed; top: 62px; right: 12px; z-index: 132; width: 248px; background: #fcf7ec; color: #0b1320; border: 1px solid #e4e4e7; border-radius: 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22); display: none; overflow: hidden; }
-    .ds-menu.open { display: block; }
-    .ds-menu button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: none; background: transparent; text-align: left; font-size: 0.94rem; font-weight: 600; cursor: pointer; }
-    .ds-menu button:hover { background: #f4f4f5; }
-    .ds-menu button.danger { color: #dc2626; }
-    .ds-dock { background: #fcf7ec; border-top: 1px solid #e4e4e7; padding: 6px 8px 10px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; align-items: end; }
-    .ds-pen { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding-top: 6px; border-radius: 10px 10px 0 0; transition: transform 0.15s; position: relative; }
-    .ds-pen.active { transform: translateY(-8px); background: #f3e8ff; }
-    .ds-pen-tip { width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 14px solid #0f172a; margin-bottom: -2px; }
-    .ds-pen-body { width: 26px; height: 52px; border-radius: 7px 7px 2px 2px; border: 1.5px solid rgba(15, 23, 42, 0.24); position: relative; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; }
-    .ds-pen-band { width: 100%; height: 8px; background: rgba(15, 23, 42, 0.78); }
-    .ds-palette-body { width: 32px; height: 52px; border-radius: 10px; border: 1.5px solid rgba(15, 23, 42, 0.2); background: conic-gradient(#ef4444, #f59e0b, #84cc16, #06b6d4, #6366f1, #ec4899, #ef4444); display: grid; place-items: center; }
-    .ds-palette-core { width: 16px; height: 16px; border-radius: 50%; background: #ffffff; border: 2px solid #0f172a; }
-    .ds-pen-lbl { font-size: 0.62rem; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .ds-tool-pop { position: fixed; left: 12px; right: 12px; bottom: 146px; z-index: 136; max-width: 360px; margin: 0 auto; background: #fcf7ec; color: #0b1320; border: 1px solid #e2e8f0; border-radius: 20px; padding: 16px 18px 18px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18); display: none; flex-direction: column; gap: 14px; }
-    .ds-tool-pop.open { display: flex; }
-    .ds-pop-title { text-align: center; font-size: 1.05rem; font-weight: 700; color: #0b1320; }
-    .ds-pop-preview { height: 96px; border-radius: 14px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .ds-pop-label { font-size: 0.9rem; font-weight: 600; color: #334155; }
-    .ds-pop-slider { width: 100%; accent-color: #6d28d9; height: 6px; cursor: pointer; }
-    .ds-line-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .ds-line-btn { height: 46px; border-radius: 12px; border: 1.5px solid transparent; background: transparent; display: grid; place-items: center; cursor: pointer; color: #0b1320; font-size: 1.15rem; }
-    .ds-line-btn.active { background: #ede9fe; border-color: #c4b5fd; color: #6d28d9; }
-    .ds-eraser-circle-wrap { height: 112px; display: grid; place-items: center; }
-    .ds-eraser-circle { border-radius: 50%; background: #e2e8f0; transition: width 0.1s, height 0.1s; }
-    .ds-clear-all-btn { width: 100%; height: 50px; border-radius: 999px; border: 1.5px solid #e2e8f0; background: #ffffff; color: #ea580c; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; }
-    .dbg-modal { position: fixed; inset: 0; z-index: 138; background: #fcf7ec; color: #0b1320; display: none; flex-direction: column; }
-    .dbg-modal.open { display: flex; }
-    .dbg-top { height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e4e4e7; }
-    .dbg-preview-wrap { padding: 14px 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .dbg-preview { width: 210px; height: 290px; border-radius: 14px; border: 1px solid #cbd5e1; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12); background: #ffffff; }
-    .dbg-preview.landscape { width: 300px; height: 205px; }
-    .dbg-orient { display: flex; gap: 8px; }
-    .dbg-orient button { width: 30px; height: 22px; border-radius: 5px; border: 2px solid #cbd5e1; background: #ffffff; cursor: pointer; }
-    .dbg-orient button.active { border-color: #6d28d9; background: #ede9fe; }
-    .dbg-tabs { display: flex; gap: 18px; padding: 0 16px; overflow-x: auto; border-bottom: 1px solid #e4e4e7; scrollbar-width: none; }
-    .dbg-tab { flex: 0 0 auto; padding: 12px 2px; border: none; background: transparent; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; cursor: pointer; }
-    .dbg-tab.active { color: #0b1320; border-bottom-color: #6d28d9; }
-    .dbg-grid { flex: 1; overflow-y: auto; padding: 14px 16px 92px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .dbg-card { border: 2px solid #e2e8f0; border-radius: 12px; height: 148px; position: relative; cursor: pointer; overflow: hidden; background: #ffffff; display: flex; align-items: flex-end; padding: 8px; font-size: 0.78rem; font-weight: 700; color: #334155; }
-    .dbg-card.selected { border-color: #6d28d9; background: #f5f3ff; }
-    .dbg-badge-new { position: absolute; left: 0; top: 0; background: #fb923c; color: #ffffff; font-size: 0.68rem; font-weight: 900; padding: 2px 7px; border-bottom-right-radius: 8px; }
-    .dbg-footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 18px 18px; background: linear-gradient(transparent, #fcf7ec 32%); }
-    .dbg-select-btn { width: 100%; height: 48px; border: none; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #6d28d9); color: #ffffff; font-weight: 900; letter-spacing: 0.05em; cursor: pointer; }
-
-    .pdf-modal { position: fixed; inset: 0; z-index: 168; background: var(--bg); color: var(--ink); display: none; flex-direction: column; }
-    .pdf-modal.open { display: flex; }
-    .pdf-top { height: 56px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; background: var(--surface); border-bottom: 1.5px solid var(--sep); }
-    .pdf-controls { display: flex; gap: 10px; flex-wrap: wrap; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--sep); font-size: 0.84rem; }
-    .pdf-controls label { display: flex; align-items: center; gap: 6px; font-weight: 700; }
-    .pdf-controls select { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); }
-    .pdf-scroll { flex: 1; overflow-y: auto; padding: 16px 12px 92px; display: flex; flex-direction: column; align-items: center; gap: 16px; background: #18181b; }
-    .pdf-page-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
-    .pdf-page-canvas { max-width: 100%; height: auto; background: #ffffff; border-radius: 8px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); }
-    .pdf-page-badge { font-size: 0.76rem; font-weight: 800; color: #e4e4e7; letter-spacing: 0.04em; }
-    .pdf-footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px 18px; background: linear-gradient(transparent, var(--bg) 35%); }
-    .pdf-share-btn { width: 100%; height: 48px; border: none; border-radius: 999px; background: var(--accent); color: #ffffff; font-weight: 900; letter-spacing: 0.04em; cursor: pointer; }
-
-    /* Visualizador + Editor interno de imagem */
-    .img-viewer { position: fixed; inset: 0; z-index: 175; background: #050507; color: #ffffff; display: none; flex-direction: column; }
-    .img-viewer.open { display: flex; }
-    .iv-top { height: 56px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; background: rgba(9, 9, 11, 0.92); }
-    .iv-left { display: flex; align-items: center; gap: 10px; }
-    .iv-counter { font-size: 1rem; font-weight: 700; }
-    .iv-stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; padding: 12px; overflow: hidden; }
-    .iv-canvas-wrap { position: relative; display: inline-block; max-width: 100%; max-height: 100%; }
-    #ivImg { display: block; max-width: 100%; max-height: calc(100dvh - 150px); object-fit: contain; user-select: none; }
-    #ivEditCanvas { display: none; max-width: 100%; max-height: calc(100dvh - 225px); width: auto; height: auto; border-radius: 8px; background: #000; touch-action: none; }
-    .img-viewer.editing #ivImg { display: none; }
-    .img-viewer.editing #ivEditCanvas { display: block; }
-
-    .iv-text-overlay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; display: none; }
-    .img-viewer.editing .iv-text-overlay { display: block; }
-    .iv-text-item {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      pointer-events: auto;
-      touch-action: none;
-      user-select: none;
-      cursor: grab;
-      white-space: pre-wrap;
-      line-height: 1.15;
-      font-weight: 800;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 2px dashed rgba(138, 180, 248, 0.75);
-      background: rgba(0, 0, 0, 0.25);
-    }
-    .iv-text-item.dragging { cursor: grabbing; border-style: solid; border-color: #ffffff; background: rgba(109, 40, 217, 0.35); }
-
-    .iv-crop-box { position: absolute; border: 2px solid #8ab4f8; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55); display: none; touch-action: none; cursor: move; z-index: 5; }
-    .iv-crop-box.active { display: block; }
-    .iv-crop-handle { position: absolute; width: 22px; height: 22px; right: -11px; bottom: -11px; border-radius: 50%; background: #8ab4f8; border: 2px solid #050507; }
-
-    .iv-subpanel { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #111116; border-top: 1px solid rgba(255, 255, 255, 0.08); flex-wrap: wrap; }
-    .img-viewer.editing .iv-subpanel { display: flex; }
-    .iv-color-btn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: #1f1f29; color: #fff; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-    .iv-color-dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.5); }
-
-    .iv-bar, .iv-edit-bar { display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 8px 18px; background: rgba(9, 9, 11, 0.94); border-top: 1px solid rgba(255, 255, 255, 0.08); }
-    .iv-edit-bar { display: none; }
-    .img-viewer.editing .iv-bar { display: none; }
-    .img-viewer.editing .iv-edit-bar { display: grid; }
-    .iv-btn { border: none; background: transparent; color: #f4f4f5; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; padding: 6px 4px; border-radius: 10px; }
-    .iv-btn:active { background: rgba(255, 255, 255, 0.1); }
-    .iv-btn.active { color: #8ab4f8; background: rgba(138, 180, 248, 0.14); }
-    .iv-btn span.ico { font-size: 1.25rem; line-height: 1; }
-
-    .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 210; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-    .toast.show { opacity: 1; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#09090b" />
+<link rel="manifest" href="./manifest.json?v=5.0" />
+<title>Sistema</title>
+<style>
+:root {
+--bg: #faf8f5;
+--surface: #ffffff;
+--surface-2: #f1efe9;
+--sep: #e4e1da;
+--ink: #09090b;
+--muted: #71717a;
+--accent: #6d28d9;
+--accent-dark: #5b21b6;
+--accent-soft: #ddd6fe;
+--editor-bg: #f5f3ff;
+--border: rgba(9, 9, 11, 0.14);
+--danger: #dc2626;
+--shadow: 0 12px 30px rgba(9, 9, 11, 0.16);
+}
+body.dark {
+--bg: #09090b;
+--surface: #141418;
+--surface-2: #1f1f26;
+--sep: #232329;
+--ink: #f4f4f5;
+--muted: #a1a1aa;
+--editor-bg: #17161a;
+--border: rgba(255, 255, 255, 0.13);
+--shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+button, input, select, textarea { font-family: inherit; color: inherit; }
+​.appbar { position: sticky; top: 0; z-index: 30; height: 56px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-bottom: 1.5px solid var(--sep); }
+.appbar-left, .appbar-right { display: flex; align-items: center; gap: 6px; }
+.icon-btn { width: 40px; height: 40px; border: none; background: transparent; border-radius: 50%; display: grid; place-items: center; font-size: 1.15rem; cursor: pointer; }
+.icon-btn:active { background: var(--surface-2); }
+.title-txt { font-weight: 800; font-size: 1.05rem; }
+.pill { background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 5px 10px; font-size: 0.72rem; font-weight: 900; cursor: pointer; }
+​.main { padding: 12px; display: flex; flex-direction: column; gap: 10px; padding-bottom: 96px; }
+.notes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; }
+.note-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
+.note-snip { font-size: 0.82rem; color: var(--muted); white-space: pre-wrap; }
+.note-thumb { width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; margin-bottom: 8px; display: block; background: var(--surface-2); }
+​.fab { position: fixed; right: 20px; bottom: 24px; z-index: 28; width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--accent); color: #fff; font-size: 2rem; display: grid; place-items: center; box-shadow: var(--shadow); cursor: pointer; }
+​.editor { position: fixed; inset: 0; z-index: 90; background: var(--editor-bg); display: none; flex-direction: column; }
+.editor.open { display: flex; }
+.ed-top { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-bottom: 1.5px solid var(--sep); background: var(--surface); }
+.ed-body { flex: 1; overflow-y: auto; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.ed-title { border: none; background: transparent; font-size: 1.3rem; font-weight: 800; outline: none; width: 100%; }
+.ed-rich { min-height: 120px; outline: none; font-size: 1rem; line-height: 1.55; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.ed-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.mini { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+.mini.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+#edImg { display: none; width: 100%; max-height: 260px; object-fit: contain; border-radius: 12px; background: var(--surface-2); cursor: pointer; }
+​/* Visualizador + Editor interno de imagem */
+.img-viewer { position: fixed; inset: 0; z-index: 175; background: #050507; color: #fff; display: none; flex-direction: column; }
+.img-viewer.open { display: flex; }
+.iv-top { height: 56px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; background: rgba(9, 9, 11, 0.94); }
+.iv-stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; padding: 12px; overflow: hidden; }
+.iv-canvas-wrap { position: relative; display: inline-block; max-width: 100%; max-height: 100%; }
+#ivImg { display: block; max-width: 100%; max-height: calc(100dvh - 160px); object-fit: contain; }
+#ivEditCanvas { display: none; max-width: 100%; max-height: calc(100dvh - 225px); border-radius: 8px; background: #000; touch-action: none; }
+.img-viewer.editing #ivImg { display: none; }
+.img-viewer.editing #ivEditCanvas { display: block; }
+.iv-text-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 10; display: none; }
+.img-viewer.editing .iv-text-overlay { display: block; }
+.iv-text-item { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; touch-action: none; user-select: none; cursor: grab; white-space: pre-wrap; font-weight: 800; padding: 6px 10px; border-radius: 8px; border: 2px dashed #8ab4f8; background: rgba(0, 0, 0, 0.35); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85); }
+.iv-bar, .iv-edit-bar { display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 8px 18px; background: rgba(9, 9, 11, 0.96); border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.iv-edit-bar { display: none; }
+.img-viewer.editing .iv-bar { display: none; }
+.img-viewer.editing .iv-edit-bar { display: grid; }
+.iv-btn { border: none; background: transparent; color: #f4f4f5; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 600; cursor: pointer; padding: 6px; border-radius: 10px; }
+.iv-btn.active { color: #8ab4f8; background: rgba(138, 180, 248, 0.14); }
+​/* Modal HSV unificado */
+.hsv-backdrop { position: fixed; inset: 0; z-index: 210; background: rgba(0, 0, 0, 0.76); display: none; align-items: center; justify-content: center; padding: 16px; }
+.hsv-backdrop.open { display: flex; }
+.hsv-card { width: 100%; max-width: 350px; background: #241914; color: #f5efe9; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.hsv-row { display: flex; flex-direction: column; gap: 4px; font-size: 0.88rem; font-weight: 600; }
+.hsv-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+.hsv-box { width: 48px; height: 48px; border-radius: 10px; border: 2px solid #fff; }
+.hsv-actions { display: flex; justify-content: flex-end; gap: 14px; }
+.hsv-btn { border: none; background: transparent; color: #a8c7fa; font-size: 0.98rem; font-weight: 700; cursor: pointer; padding: 6px 8px; }
+​.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 240; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.toast.show { opacity: 1; }
+</style>
 </head>
 <body>
-  <header class="appbar" id="appbar">
-    <div class="appbar-left">
-      <button class="icon-btn" id="btnMenu" aria-label="Menu">☰</button>
-      <span class="title-txt" id="topTitle">Sistema</span>
-    </div>
-    <div class="appbar-right">
-      <button class="pill" id="btnLocal">OFFLINE</button>
-      <button class="icon-btn" id="btnSearch" aria-label="Pesquisar">🔍</button>
-      <button class="icon-btn" id="btnCal" aria-label="Calendário">📅</button>
-      <button class="icon-btn" id="btnMore" aria-label="Mais opções">⋮</button>
-    </div>
-  </header>
-
-  <header class="sel-bar" id="selBar">
-    <div style="display:flex;align-items:center;gap:6px;">
-      <button class="icon-btn" id="selClose">✕</button>
-      <strong id="selCount">0 selecionadas</strong>
-    </div>
-    <div style="display:flex;gap:4px;">
-      <button class="icon-btn" id="selMove" title="Mover">📁</button>
-      <button class="icon-btn" id="selArchive" title="Arquivar">⤓</button>
-      <button class="icon-btn" id="selTrash" title="Eliminar">🗑</button>
-    </div>
-  </header>
-
-  <div class="popover" id="popover">
-    <button id="opView"><span id="opViewTxt">Vista em grelha</span></button>
-    <button id="opSelect"><span>Selecionar</span></button>
-    <button id="opSort"><span>Ordenar</span><span class="pop-dot" id="sortDot"></span></button>
-    <button id="opSync"><span>Recarregar aplicação</span></button>
-    <button id="opImport"><span>Importar cópia de segurança</span></button>
-  </div>
-  <input type="file" id="jsonInput" accept="application/json,.json" hidden />
-
-  <div class="backdrop" id="backdrop"></div>
-  <aside class="drawer" id="drawer">
-    <div class="brand">Siste<span>ma</span></div>
-    <div class="pro-card"><span>Caderno Privado</span><span class="pro-badge">OFFLINE</span></div>
-    <div class="d-group">
-      <button class="d-item active" id="dAllToggle"><span>▭ Todas as notas <small id="cntAll">(0)</small></span><span>▾</span></button>
-      <div id="dCatSub"></div>
-      <button class="d-item" id="dOpenCatMgr" style="justify-content:center;"><span class="mini">Gerir Categoria</span></button>
-      <button class="d-item" id="dCal"><span>📅 Calendário</span><span>›</span></button>
-    </div>
-    <div class="d-group">
-      <button class="d-item" data-nav="reminder"><span>Lembrete</span><span id="cntRem">0</span></button>
-      <button class="d-item" data-nav="favorite"><span>Favoritos</span><span id="cntFav">0</span></button>
-      <button class="d-item" data-nav="tags"><span>Etiquetas</span><span>›</span></button>
-      <button class="d-item" data-nav="archived"><span>Arquivar</span><span id="cntArc">0</span></button>
-      <button class="d-item" data-nav="trash"><span>Reciclagem</span><span id="cntTrash">0</span></button>
-    </div>
-    <div class="d-group">
-      <button class="d-item" id="dBackup"><span>☁ Cópia de segurança (.json)</span><span>›</span></button>
-      <button class="d-item" id="dTheme"><span id="themeName">⚙ Modo escuro</span><span id="themeLbl">On</span></button>
-    </div>
-  </aside>
-
-  <main class="view active" id="viewNotes">
-    <div class="trash-banner" id="trashBanner">
-      <span>Itens na reciclagem</span>
-      <button class="mini" id="btnEmptyTrash" style="color:var(--danger);">Esvaziar reciclagem</button>
-    </div>
-    <div class="chips-wrap">
-      <div class="chips" id="chips"></div>
-      <button class="icon-btn" id="btnCatMgr" title="Gerir Categoria">⊞</button>
-    </div>
-    <div class="notes grid" id="notesList"></div>
-    <button class="fab" id="fabNotes">+</button>
-  </main>
-
-  <section class="view" id="viewCal">
-    <div class="cal-fixed-top">
-      <div class="cal-bar">
-        <button type="button" class="icon-btn" id="calBack" aria-label="Voltar">←</button>
-        <div class="cal-nav">
-          <button type="button" class="icon-btn" id="calPrev" aria-label="Mês anterior">◀</button>
-          <strong id="calLabel">dezembro/2026</strong>
-          <button type="button" class="icon-btn" id="calNext" aria-label="Próximo mês">▶</button>
-        </div>
-        <button type="button" class="icon-btn" id="calToday" title="Ir para hoje">⋮</button>
-      </div>
-      <div class="cal-dow"><div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SAB</div></div>
-      <div class="cal-days" id="calDays"></div>
-    </div>
-    <div class="cal-scroll-notes" id="calItems"></div>
-    <button type="button" class="fab" id="fabCal">+</button>
-  </section>
-
-  <div class="modal" id="catModal">
-    <div class="sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong>Gerir Categoria</strong>
-        <button class="icon-btn" id="closeCatModal">✕</button>
-      </div>
-      <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <input id="catInput" placeholder="Nova categoria" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);" />
-        <button class="mini" id="catAddBtn" style="background:var(--accent);color:#ffffff;border:none;padding:0 14px;">+ Adicionar</button>
-      </div>
-      <div id="catRows"></div>
-    </div>
-  </div>
-
-  <div class="modal" id="searchModal">
-    <div class="sheet" style="height:88vh;max-height:88vh;border-radius:0;">
-      <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <input id="searchInput" type="search" placeholder="Pesquisar notas, etiquetas..." style="flex:1;padding:10px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg);" />
-        <button class="mini" id="closeSearch">Cancelar</button>
-      </div>
-      <div id="searchOut"></div>
-    </div>
-  </div>
-
-  <div class="share-backdrop" id="shareModal">
-    <div class="share-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
-      <div class="share-title" id="shareTitle">Partilhar como</div>
-      <button type="button" class="share-option" id="shareOptImg"><span class="share-ico-box" aria-hidden="true">🖼</span><span>Imagem</span></button>
-      <button type="button" class="share-option" id="shareOptPdf"><span class="share-ico-box" aria-hidden="true">📄</span><span>PDF</span></button>
-      <button type="button" class="share-option" id="shareOptPrint"><span class="share-ico-box" aria-hidden="true">🖨</span><span>Imprimir</span></button>
-      <button type="button" class="share-option" id="shareOptText"><span class="share-ico-box" aria-hidden="true">📝</span><span>Apenas texto</span></button>
-      <button type="button" class="share-option" id="shareOptSistema">
-        <span class="share-ico-box" aria-hidden="true">💾</span>
-        <span>Ficheiro Sistema</span>
-        <span class="share-info-dot" id="shareSistemaInfo" title="Exporta a cópia de segurança/nota em JSON do Sistema">i</span>
-      </button>
-    </div>
-  </div>
-
-  <div class="lock-backdrop" id="lockModal">
-    <div class="lock-box">
-      <div class="lock-head"><span>!</span><span id="lockTitle">NOTIFICAÇÃO · BLOQUEIO</span></div>
-      <p id="lockDesc" style="font-size:0.86rem;line-height:1.45;color:#e4e4e7;">Defina uma palavra-passe para proteger esta nota.</p>
-      <input class="lock-input" id="lockInput" type="password" placeholder="Digite a palavra-passe (vazio remove)" />
-      <div class="lock-actions">
-        <button type="button" class="lock-btn primary" id="lockConfirm">SIM</button>
-        <button type="button" class="lock-btn" id="lockCancel">NÃO</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal estilo bloqueio para Adicionar/Editar texto na imagem -->
-  <div class="lock-backdrop" id="ivTextModal" role="dialog" aria-modal="true" aria-labelledby="ivTextTitle">
-    <div class="lock-box">
-      <div class="lock-head"><span>T</span><span id="ivTextTitle">ADICIONAR TEXTO</span></div>
-      <textarea class="lock-input" id="ivTextInput" rows="3" placeholder="Escreva o texto aqui..."></textarea>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <button type="button" class="iv-color-btn" id="ivTextColorBtn">
-          <span class="iv-color-dot" id="ivTextColorDot"></span>
-          <span id="ivTextColorLbl">Cor do texto</span>
-        </button>
-        <select id="ivTextSizeSelect" style="background:#181822;color:#fff;border:1px solid rgba(221,214,254,0.3);border-radius:8px;padding:6px 8px;font-size:0.82rem;">
-          <option value="0.032">Pequeno</option>
-          <option value="0.048" selected>Médio</option>
-          <option value="0.072">Grande</option>
-        </select>
-      </div>
-      <div class="lock-actions">
-        <button type="button" class="lock-btn primary" id="ivTextConfirm">SIM</button>
-        <button type="button" class="lock-btn" id="ivTextCancel">NÃO</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Seletor de cor HSV unificado (substitui todas as paletas do app) -->
-  <div class="hsv-backdrop" id="hsvColorModal" role="dialog" aria-modal="true" aria-labelledby="hsvTitle">
-    <div class="hsv-card">
-      <div class="hsv-title" id="hsvTitle">Selecionar cor</div>
-      <div class="hsv-group">
-        <div class="hsv-label">Matiz</div>
-        <div class="hsv-track-wrap" id="hsvHueWrap">
-          <div class="hsv-track hsv-hue-track"></div>
-          <div class="hsv-pointer" id="hsvHuePtr"></div>
-        </div>
-      </div>
-      <div class="hsv-group">
-        <div class="hsv-label">Saturação</div>
-        <div class="hsv-track-wrap" id="hsvSatWrap">
-          <div class="hsv-track" id="hsvSatTrack"></div>
-          <div class="hsv-pointer" id="hsvSatPtr"></div>
-        </div>
-      </div>
-      <div class="hsv-group">
-        <div class="hsv-label">Valor</div>
-        <div class="hsv-track-wrap" id="hsvValWrap">
-          <div class="hsv-track" id="hsvValTrack"></div>
-          <div class="hsv-pointer" id="hsvValPtr"></div>
-        </div>
-      </div>
-      <div class="hsv-bottom-row">
-        <button type="button" class="hsv-suggest-btn" id="hsvSuggestBtn">Sugestões</button>
-        <div class="hsv-chosen-wrap">
-          <span class="hsv-chosen-lbl">Cor escolhida</span>
-          <div class="hsv-swatch-box" id="hsvChosenBox"></div>
-        </div>
-      </div>
-      <div class="hsv-suggestions" id="hsvSuggestions"></div>
-      <div class="hsv-actions">
-        <button type="button" class="hsv-act-btn" id="hsvCancelBtn">Cancelar</button>
-        <button type="button" class="hsv-act-btn" id="hsvConfirmBtn">Definir</button>
-      </div>
-    </div>
-  </div>
-
-  <section class="editor" id="editor">
-    <div class="ed-top">
-      <button class="icon-btn" id="edSave" title="Guardar">✓</button>
-      <div class="ed-undo-redo">
-        <button class="icon-btn" id="edUndo" title="Anular">↶</button>
-        <button class="icon-btn" id="edRedo" title="Refazer">↷</button>
-      </div>
-      <div style="display:flex;align-items:center;">
-        <button class="icon-btn" id="edShare" title="Partilhar">⎋</button>
-        <button class="icon-btn" id="edMore" title="Mais">⋮</button>
-      </div>
-    </div>
-    <div class="ed-meta"><span id="edDate">Hoje</span><select id="edCat"></select></div>
-    <div class="ed-body">
-      <input class="ed-title" id="edTitle" placeholder="Título" />
-      <div class="chk-wrap" id="chkWrap">
-        <div class="chk-box" id="chkBox"></div>
-        <button type="button" class="chk-add-btn" id="chkAddItem"><span>+</span><span>Adicionar item</span></button>
-      </div>
-      <div class="ed-rich" id="edBody" contenteditable="true" data-ph="Escreva aqui"></div>
-      <div class="audio-card" id="audioCard"><audio id="audioPlayer" controls></audio><button class="mini" id="audioDel">✕</button></div>
-      <img id="edImg" alt="Imagem da nota" />
-    </div>
-    <div class="ed-stats"><span id="edWordCount">0 palavras · 0 caracteres</span><span id="edStatus">Guardado offline</span></div>
-    <div class="ed-panel" id="panelFont">
-      <div class="fmt-toolbar">
-        <button type="button" class="fmt-btn" id="fmtBold" data-cmd="bold" onclick="toggleFmt('bold', this)"><strong>B</strong></button>
-        <button type="button" class="fmt-btn" id="fmtItalic" data-cmd="italic" onclick="toggleFmt('italic', this)"><em>/</em></button>
-        <button type="button" class="fmt-btn" id="fmtUnderline" data-cmd="underline" onclick="toggleFmt('underline', this)"><u>U</u></button>
-        <button type="button" class="fmt-btn" id="fmtStrike" data-cmd="strikeThrough" onclick="toggleFmt('strikeThrough', this)"><s>S</s></button>
-        <span class="fmt-sep"></span>
-        <button type="button" class="fmt-btn" id="btnAlignPop" onclick="toggleFmtPopover('align', event)">≡</button>
-        <button type="button" class="fmt-btn" id="btnListFmt" data-cmd="insertUnorderedList" onclick="toggleFmt('insertUnorderedList', this)">•</button>
-        <span class="fmt-sep"></span>
-        <button type="button" class="fmt-btn" id="btnSizePop" onclick="toggleFmtPopover('size', event)"><span id="sizeBtnLabel">16</span><span id="sizeBtnArrow" style="font-size:0.7rem;">▾</span></button>
-      </div>
-      <div class="row-wrap" id="textColorRow">
-        <span style="font-size:0.74rem;color:var(--muted);">A</span>
-        <div class="swatch" onclick="toggleColorSwatch('foreColor', null, this)">⊘</div>
-        <div class="swatch" data-color="#fda4af" style="background:#fda4af;" onclick="toggleColorSwatch('foreColor','#fda4af',this)"></div>
-        <div class="swatch" data-color="#fde047" style="background:#fde047;" onclick="toggleColorSwatch('foreColor','#fde047',this)"></div>
-        <div class="swatch" data-color="#a3e635" style="background:#a3e635;" onclick="toggleColorSwatch('foreColor','#a3e635',this)"></div>
-        <div class="swatch" data-color="#67e8f9" style="background:#67e8f9;" onclick="toggleColorSwatch('foreColor','#67e8f9',this)"></div>
-        <div class="swatch" data-color="#c4b5fd" style="background:#c4b5fd;" onclick="toggleColorSwatch('foreColor','#c4b5fd',this)"></div>
-        <div class="swatch" style="background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#8b5cf6,#ec4899,#f43f5e);" onclick="openColorPicker('foreColor')"></div>
-      </div>
-      <div class="font-grid">
-        <button type="button" class="mini" onclick="setFont('Georgia,serif')">Clássica</button>
-        <button type="button" class="mini" onclick="setFont('\'Courier New\',monospace')">Mono</button>
-        <button type="button" class="mini" onclick="setFont('system-ui,sans-serif')">Padrão</button>
-      </div>
-    </div>
-    <div class="fmt-popover" id="alignPopover">
-      <button type="button" class="fmt-pop-btn active" onclick="applyAlign('justifyLeft', this)">Esq</button>
-      <button type="button" class="fmt-pop-btn" onclick="applyAlign('justifyCenter', this)">Cen</button>
-      <button type="button" class="fmt-pop-btn" onclick="applyAlign('justifyRight', this)">Dir</button>
-    </div>
-    <div class="fmt-popover size-popover" id="sizePopover"></div>
-    <div class="ed-panel" id="panelEmoji"><div class="emoji-tabs" id="emojiTabs"></div><div class="emoji-grid" id="emojiGrid"></div></div>
-    <div class="ed-bar">
-      <button class="icon-btn" id="tbFont" style="font-weight:800;">Aa</button>
-      <button class="icon-btn" id="tbChk" title="Lista de verificação" aria-label="Lista de verificação">
-        <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/>
-          <path d="M8.2 12.2l2.6 2.7 5.2-5.4"/>
-        </svg>
-      </button>
-      <button class="icon-btn" id="tbMic" title="Áudio">🎙</button>
-      <button class="icon-btn" id="tbDraw" title="Desenhar">✏</button>
-      <button class="icon-btn" id="tbImg" title="Imagem">🖼</button>
-      <button class="icon-btn" id="tbEmoji" title="Emojis">😊</button>
-      <button class="icon-btn" id="tbBg" title="Fundo">🎨</button>
-      <button class="icon-btn" id="tbList" title="Lista">☰</button>
-    </div>
-    <input type="file" id="imgInput" accept="image/*" hidden />
-  </section>
-
-  <div class="ed-menu" id="edMenu">
-    <div class="ed-quick">
-      <button id="qPin"><span>📌</span><span id="qPinLbl">Fixar</span></button>
-      <button id="qRem"><span>⏰</span><span>Lembrete</span></button>
-      <button id="qLock"><span>🔒</span><span id="qLockLbl">Bloquear</span></button>
-    </div>
-    <button class="ed-menu-item" id="mPdf"><span>📄</span><span>Exportar para PDF</span></button>
-    <button class="ed-menu-item" id="mSyncBackup"><span>☁</span><span>Sincronizar e cópia de segurança</span></button>
-    <button class="ed-menu-item danger" id="mDel"><span>🗑</span><span>Eliminar</span></button>
-  </div>
-
-  <section class="draw-studio" id="drawStudio">
-    <header class="ds-top">
-      <button type="button" class="ds-top-btn" id="dsSave" title="Guardar e concluir" aria-label="Guardar">✓</button>
-      <div class="ds-top-mid">
-        <button type="button" class="ds-top-btn" id="dsUndo" title="Anular" aria-label="Anular">↶</button>
-        <button type="button" class="ds-top-btn" id="dsRedo" title="Refazer" aria-label="Refazer" disabled>↷</button>
-      </div>
-      <div class="ds-top-right">
-        <button type="button" class="ds-top-btn" id="dsShareTop" title="Partilhar como" aria-label="Partilhar">⎋</button>
-        <button type="button" class="ds-top-btn" id="dsMore" title="Opções" aria-label="Opções">⋮</button>
-      </div>
-    </header>
-
-    <button type="button" class="ds-zoom-badge" id="dsZoomBadge" title="Ajustar zoom (64% - 400%)">100%</button>
-    <div class="ds-zoom-pop" id="dsZoomPop">
-      <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;"><span>Zoom</span><span id="dsZoomLbl">100%</span></div>
-      <input type="range" id="dsZoomRange" min="64" max="400" step="1" value="100" />
-      <div class="ds-zoom-row">
-        <button type="button" class="mini" data-zoom="64">64%</button>
-        <button type="button" class="mini" data-zoom="100">100%</button>
-        <button type="button" class="mini" data-zoom="200">200%</button>
-        <button type="button" class="mini" data-zoom="400">400%</button>
-      </div>
-    </div>
-
-    <div class="ds-float-tools" id="dsFloatTools">
-      <button type="button" class="ds-tool-pill" id="dsToggleFloat" title="Expandir/recolher">›</button>
-      <button type="button" class="ds-tool-pill ds-extra-item" id="dsBgBtn" title="Quadros de pintura">📄</button>
-      <button type="button" class="ds-tool-pill ds-extra-item" id="dsClearBtn" title="Limpar folha">🧹</button>
-    </div>
-
-    <div class="ds-canvas-wrap" id="dsCanvasWrap">
-      <div class="ds-stage" id="dsStage"><canvas id="dsCanvas" width="900" height="1200"></canvas></div>
-    </div>
-
-    <div class="ds-controls-bar">
-      <button type="button" class="mini" id="dsPanBtn" title="Mover o ecrã sem riscar">✋ Mover</button>
-      <button type="button" class="ds-active-color-btn" id="dsColorBtn" title="Mudar cor do lápis atual">
-        <span class="ds-color-dot" id="dsColorDot"></span>
-        <span id="dsActivePenName">Lápis preto</span>
-      </button>
-      <div class="ds-size-group"><input type="range" id="dsWidthRange" min="1" max="42" value="4" /><span id="dsWidthLbl">4px</span></div>
-    </div>
-
-    <div class="ds-tool-pop" id="dsPenPop">
-      <div class="ds-pop-title" id="dsPenPopTitle">Caneta aguarela</div>
-      <div class="ds-pop-preview"><svg id="dsPenPreviewSvg" viewBox="0 0 240 70" width="220" height="64" fill="none"><path id="dsPenPreviewPath" d="M22 44 C70 12, 120 64, 218 28" stroke="#a855f7" stroke-width="8" stroke-linecap="round"/></svg></div>
-      <div class="ds-pop-label">Tamanho</div>
-      <input type="range" class="ds-pop-slider" id="dsPenSizeSlider" min="1" max="42" value="6" />
-      <div class="ds-pop-label">Linha</div>
-      <div class="ds-line-row" id="dsLineRow">
-        <button type="button" class="ds-line-btn active" data-shape="free">〰</button>
-        <button type="button" class="ds-line-btn" data-shape="line">／</button>
-        <button type="button" class="ds-line-btn" data-shape="circle">○</button>
-        <button type="button" class="ds-line-btn" data-shape="rect">□</button>
-      </div>
-    </div>
-
-    <div class="ds-tool-pop" id="dsEraserPop">
-      <div class="ds-pop-title">Borracha</div>
-      <div class="ds-eraser-circle-wrap"><div class="ds-eraser-circle" id="dsEraserCircle" style="width:52px;height:52px;"></div></div>
-      <div class="ds-pop-label">Tamanho</div>
-      <input type="range" class="ds-pop-slider" id="dsEraserSizeSlider" min="6" max="80" value="26" />
-      <button type="button" class="ds-clear-all-btn" id="dsEraseAllBtn">APAGAR TUDO</button>
-    </div>
-
-    <div class="ds-dock" id="dsDock"></div>
-  </section>
-
-  <div class="ds-menu" id="dsMenu">
-    <button type="button" id="dsMenuQuadros"><span>📄</span><span>Selecionar quadro de pintura</span></button>
-    <button type="button" id="dsShareImg"><span>🖼</span><span>Partilhar como imagem</span></button>
-    <button type="button" id="dsSharePdf"><span>📄</span><span>Partilhar como PDF</span></button>
-    <button type="button" id="dsBackQuadros"><span>↩</span><span>Descartar e sair</span></button>
-    <button type="button" class="danger" id="dsDelete"><span>🗑</span><span>Eliminar</span></button>
-  </div>
-
-  <div class="dbg-modal" id="drawBgModal">
-    <div class="dbg-top"><strong>Selecione um fundo para desenho</strong><button type="button" class="icon-btn" id="dbgClose">✕</button></div>
-    <div class="dbg-preview-wrap">
-      <div class="dbg-preview" id="dbgPreview"></div>
-      <div class="dbg-orient"><button type="button" class="active" id="dbgPortrait"></button><button type="button" id="dbgLandscape"></button></div>
-    </div>
-    <div class="dbg-tabs" id="dbgTabs"></div>
-    <div class="dbg-grid" id="dbgGrid"></div>
-    <div class="dbg-footer"><button type="button" class="dbg-select-btn" id="dbgConfirm">SELECIONAR</button></div>
-  </div>
-
-  <section class="pdf-modal" id="pdfPreviewModal" role="dialog" aria-modal="true" aria-labelledby="pdfPreviewTitle">
-    <header class="pdf-top">
-      <div style="display:flex;align-items:center;gap:6px;">
-        <button type="button" class="icon-btn" id="pdfBackBtn" aria-label="Voltar">←</button>
-        <strong id="pdfPreviewTitle">Pré-visualização de PDF</strong>
-      </div>
-      <span id="pdfPageSummary" style="font-size:0.8rem;color:var(--muted);font-weight:700;">1/1</span>
-    </header>
-    <div class="pdf-controls">
-      <label>Orientação
-        <select id="pdfOrientation">
-          <option value="portrait">Vertical (A4)</option>
-          <option value="landscape">Horizontal (A4)</option>
-        </select>
-      </label>
-      <label>Margens
-        <select id="pdfMargin">
-          <option value="normal">Normal</option>
-          <option value="narrow">Estreita</option>
-          <option value="wide">Ampla</option>
-        </select>
-      </label>
-    </div>
-    <div class="pdf-scroll" id="pdfPagesContainer"></div>
-    <div class="pdf-footer">
-      <button type="button" class="pdf-share-btn" id="pdfShareBtn">PARTILHAR</button>
-    </div>
-  </section>
-
-  <section class="img-viewer" id="imgViewerModal" role="dialog" aria-modal="true" aria-label="Visualizar imagem">
-    <header class="iv-top">
-      <div class="iv-left">
-        <button type="button" class="icon-btn" id="ivBack" aria-label="Voltar">←</button>
-        <span class="iv-counter" id="ivCounter">1/1</span>
-      </div>
-      <div class="iv-left" id="ivEditTopActions" style="display:none;">
-        <button type="button" class="mini" id="ivUndo">Desfazer</button>
-        <button type="button" class="mini" id="ivCancelEdit">Cancelar</button>
-        <button type="button" class="mini active" id="ivApplySave">Salvar</button>
-      </div>
-    </header>
-
-    <div class="iv-stage">
-      <div class="iv-canvas-wrap" id="ivCanvasWrap">
-        <img id="ivImg" alt="Imagem da nota" />
-        <canvas id="ivEditCanvas"></canvas>
-        <div class="iv-text-overlay" id="ivTextOverlay"></div>
-        <div class="iv-crop-box" id="ivCropBox"><div class="iv-crop-handle" id="ivCropHandle"></div></div>
-      </div>
-    </div>
-
-    <div class="iv-subpanel" id="ivSubpanel">
-      <button type="button" class="iv-color-btn" id="ivSubColorBtn">
-        <span class="iv-color-dot" id="ivSubColorDot"></span>
-        <span>Cor</span>
-      </button>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <button type="button" class="mini" id="ivNewTextBtn" style="display:none;">+ Texto</button>
-        <button type="button" class="mini" id="ivDelTextBtn" style="display:none;">Excluir texto</button>
-        <button type="button" class="mini active" id="ivApplyCropBtn" style="display:none;">Aplicar recorte</button>
-      </div>
-    </div>
-
-    <nav class="iv-bar">
-      <button type="button" class="iv-btn" id="ivSave"><span class="ico">⬇</span><span>Salvar</span></button>
-      <button type="button" class="iv-btn" id="ivShare"><span class="ico">⎋</span><span>Compartilhar</span></button>
-      <button type="button" class="iv-btn" id="ivEdit"><span class="ico">✎</span><span>Editar</span></button>
-      <button type="button" class="iv-btn" id="ivDelete"><span class="ico">🗑</span><span>Excluir</span></button>
-    </nav>
-
-    <nav class="iv-edit-bar" id="ivEditBar">
-      <button type="button" class="iv-btn" data-ivtool="crop"><span class="ico">✂</span><span>Recortar</span></button>
-      <button type="button" class="iv-btn" data-ivtool="pen"><span class="ico">✎</span><span>Caneta</span></button>
-      <button type="button" class="iv-btn" data-ivtool="highlight"><span class="ico">🖍</span><span>Realçar</span></button>
-      <button type="button" class="iv-btn" data-ivtool="text"><span class="ico">T</span><span>Texto</span></button>
-    </nav>
-  </section>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const KEY = "sistema_v2_db";
-    const BACKUP_KEY = "sistema_v2_db_backup";
-    const RECENT_COLORS_KEY = "sistema_recent_colors_v1";
-    const IDB_NAME = "SistemaOfflineDB";
-    const IDB_STORE = "snapshots";
-
-    const $ = id => document.getElementById(id);
-    const uid = () => String(Date.now()) + Math.random().toString(36).slice(2, 6);
-    const todayISO = () => {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    };
-    const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
-    const strip = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return (d.textContent || "").trim(); };
-
-    function sanitizePastedHtml(html) {
-      const container = document.createElement("div");
-      container.innerHTML = html || "";
-      const allowedTags = new Set(["B", "STRONG", "I", "EM", "U", "S", "STRIKE", "BR", "P", "DIV", "UL", "OL", "LI", "SPAN", "FONT"]);
-      const walk = node => {
-        for (const child of [...node.childNodes]) {
-          if (child.nodeType === Node.TEXT_NODE) continue;
-          if (child.nodeType !== Node.ELEMENT_NODE) { child.remove(); continue; }
-          walk(child);
-          const tag = child.tagName;
-          if (!allowedTags.has(tag)) {
-            const frag = document.createDocumentFragment();
-            while (child.firstChild) frag.appendChild(child.firstChild);
-            child.replaceWith(frag);
-            continue;
-          }
-          [...child.attributes].forEach(attr => {
-            if (attr.name.toLowerCase() !== "style") child.removeAttribute(attr.name);
-          });
-          child.removeAttribute("style");
-          if (tag === "FONT" || tag === "SPAN") {
-            const frag = document.createDocumentFragment();
-            while (child.firstChild) frag.appendChild(child.firstChild);
-            child.replaceWith(frag);
-          }
-        }
-      };
-      walk(container);
-      return container.innerHTML;
-    }
-
-    function syncPasteColorsOnThemeChange() {
-      const ed = $("edBody");
-      if (!ed) return;
-      const isDark = document.body.classList.contains("dark");
-      const targetColor = isDark ? "#ffffff" : "#09090b";
-      ed.style.color = targetColor;
-      ed.querySelectorAll("*").forEach(el => {
-        el.style.removeProperty("background");
-        el.style.removeProperty("background-color");
-        el.style.removeProperty("color");
-        el.removeAttribute("bgcolor");
-        el.removeAttribute("color");
-      });
-    }
-
-    const defaultDb = () => ({
-      categories: [
-        { id: "c1", name: "Escola", locked: false, hidden: false },
-        { id: "c2", name: "Compras", locked: false, hidden: false }
-      ],
-      notes: [], viewMode: "grid", sortBy: "updated", dark: false
-    });
-
-    function parseSafeDb(raw) {
-      if (!raw) return null;
-      try {
-        const obj = typeof raw === "string" ? JSON.parse(raw) : raw;
-        if (!obj || !Array.isArray(obj.notes)) return null;
-        return {
-          categories: Array.isArray(obj.categories) && obj.categories.length ? obj.categories : defaultDb().categories,
-          notes: obj.notes,
-          viewMode: obj.viewMode === "list" ? "list" : "grid",
-          sortBy: obj.sortBy || "updated",
-          dark: !!obj.dark
-        };
-      } catch { return null; }
-    }
-
-    function openIdb() {
-      return new Promise((resolve, reject) => {
-        if (!("indexedDB" in window)) return reject(new Error("no-idb"));
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function idbWriteSnapshot(payload) {
-      try {
-        const idb = await openIdb();
-        const tx = idb.transaction(IDB_STORE, "readwrite");
-        tx.objectStore(IDB_STORE).put({ savedAt: Date.now(), data: payload }, "latest");
-      } catch {}
-    }
-
-    async function idbReadSnapshot() {
-      try {
-        const idb = await openIdb();
-        return await new Promise(resolve => {
-          const tx = idb.transaction(IDB_STORE, "readonly");
-          const req = tx.objectStore(IDB_STORE).get("latest");
-          req.onsuccess = () => resolve(req.result?.data || null);
-          req.onerror = () => resolve(null);
-        });
-      } catch { return null; }
-    }
-
-    let db = parseSafeDb(localStorage.getItem(KEY)) || parseSafeDb(localStorage.getItem(BACKUP_KEY)) || defaultDb();
-    let navFilter = "all", activeChip = "Todos", selISO = todayISO(), editing = null, checks = [], drawingData = "", drawBgMode = "blank", imgData = "", audioData = "", bgVal = "", tagsVal = [];
-    let pinnedVal = false, reminderVal = "", passwordVal = "", unlockedSessionIds = new Set();
-    let selectMode = false, selectedIds = new Set();
-    let lockCallback = null, savedRange = null, colorTargetCmd = "foreColor", onColorPickedCallback = null;
-    let recentColors = JSON.parse(localStorage.getItem(RECENT_COLORS_KEY) || "null") || ["#ef4444", "#facc15", "#22c55e", "#38bdf8", "#a855f7", "#ffffff"];
-    let shareContext = "drawing";
-    let calDate = new Date();
-    let autosaveTimer = null;
-    let mediaRecorder = null, audioChunks = [];
-    let pdfPreviewState = { pages: [], orientation: "portrait", margin: "normal", title: "Nota", source: "note" };
-    const FONT_SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 40];
-    const NOTE_BGS = ["", "#fef3c7", "#dcfce7", "#e0f2fe", "#ede9fe", "#fce7f3", "#1e1b4b"];
-    const EMOJI_CATS = {
-      "Rostos": ["😀","😂","🥹","😍","🤩","😎","🤔","😴","🔥","💜","✅","📌","⭐","💡","🎉","❤️"],
-      "Trabalho": ["📝","📅","⏰","📎","📂","📊","🎯","🚀","🔔","🔒","💾","📄","📱","💻","🛠","✨"]
-    };
-    const BG_PRESETS = [
-      { id: "blank", cat: "Básicos", label: "Liso branco", bg: "#ffffff", pattern: "" },
-      { id: "lined", cat: "Básicos", label: "Pautado", bg: "#fffdf7", pattern: "repeating-linear-gradient(transparent, transparent 26px, rgba(109,40,217,0.16) 27px)" },
-      { id: "grid", cat: "Grade", label: "Quadriculado", bg: "#ffffff", pattern: "linear-gradient(to right, rgba(15,23,42,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.08) 1px, transparent 1px)" },
-      { id: "dots", cat: "Grade", label: "Pontilhado", bg: "#fcfaf5", pattern: "radial-gradient(rgba(15,23,42,0.22) 1.2px, transparent 1.2px)" },
-      { id: "kraft", cat: "Papel", label: "Kraft", bg: "#e7d3b5", pattern: "" },
-      { id: "darkboard", cat: "Papel", label: "Quadro escuro", bg: "#18181b", pattern: "" }
-    ];
-    let dbgCategory = "Todos", dbgSelectedId = "blank";
-
-    const activeTextFormats = { bold: false, italic: false, underline: false, strikeThrough: false, insertUnorderedList: false };
-
-    const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2000); };
-    const applyTheme = () => {
-      document.body.classList.toggle("dark", !!db.dark);
-      $("themeName").textContent = db.dark ? "⚙ Modo escuro" : "☀ Modo claro";
-      $("themeLbl").textContent = db.dark ? "On" : "Off";
-      syncPasteColorsOnThemeChange();
-    };
-
-    function save() {
-      const json = JSON.stringify(db);
-      try { localStorage.setItem(KEY, json); localStorage.setItem(BACKUP_KEY, json); }
-      catch { toast("Armazenamento local cheio — use Cópia de segurança .json"); }
-      idbWriteSnapshot(db);
-    }
-
-    function scheduleAutosave() {
-      clearTimeout(autosaveTimer);
-      $("edStatus").textContent = "A guardar...";
-      autosaveTimer = setTimeout(() => { commitNote({ autosaved: true }); $("edStatus").textContent = "Guardado offline"; }, 350);
-    }
-
-    function normalizeHex(val) {
-      if (!val) return "#ef4444";
-      const s = String(val).trim().toLowerCase();
-      if (/^#[0-9a-f]{6}$/.test(s)) return s;
-      if (/^#[0-9a-f]{3}$/.test(s)) return "#" + s.slice(1).split("").map(c => c + c).join("");
-      const m = s.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      if (m) return "#" + [m[1], m[2], m[3]].map(n => Number(n).toString(16).padStart(2, "0")).join("");
-      return "#ef4444";
-    }
-
-    function hexToHsv(hex) {
-      const clean = normalizeHex(hex);
-      const r = parseInt(clean.slice(1, 3), 16) / 255;
-      const g = parseInt(clean.slice(3, 5), 16) / 255;
-      const b = parseInt(clean.slice(5, 7), 16) / 255;
-      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
-      let h = 0;
-      if (d !== 0) {
-        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
-        else if (max === g) h = ((b - r) / d + 2) * 60;
-        else h = ((r - g) / d + 4) * 60;
-      }
-      const s = max === 0 ? 0 : d / max;
-      return { h, s, v: max };
-    }
-
-    function hsvToHex(h, s, v) {
-      const c = v * s;
-      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-      const m = v - c;
-      let r = 0, g = 0, b = 0;
-      if (h < 60) { r = c; g = x; }
-      else if (h < 120) { r = x; g = c; }
-      else if (h < 180) { g = c; b = x; }
-      else if (h < 240) { g = x; b = c; }
-      else if (h < 300) { r = x; b = c; }
-      else { r = c; b = x; }
-      const toHex = n => Math.round((n + m) * 255).toString(16).padStart(2, "0");
-      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-    }
-
-    let hsvState = { h: 0, s: 0.85, v: 0.94 };
-    function syncHsvUI() {
-      const hueHex = hsvToHex(hsvState.h, 1, 1);
-      const satEndHex = hsvToHex(hsvState.h, 1, hsvState.v);
-      const valEndHex = hsvToHex(hsvState.h, hsvState.s, 1);
-      const chosenHex = hsvToHex(hsvState.h, hsvState.s, hsvState.v);
-      $("hsvSatTrack").style.background = `linear-gradient(90deg, #ffffff 0%, ${satEndHex} 100%)`;
-      $("hsvValTrack").style.background = `linear-gradient(90deg, #000000 0%, ${valEndHex} 100%)`;
-      $("hsvHuePtr").style.left = `${(hsvState.h / 360) * 100}%`;
-      $("hsvSatPtr").style.left = `${hsvState.s * 100}%`;
-      $("hsvValPtr").style.left = `${hsvState.v * 100}%`;
-      $("hsvChosenBox").style.background = chosenHex;
-      $("hsvHuePtr").style.borderBottomColor = hueHex === "#ffffff" ? "#2596be" : "#2596be";
-    }
-
-    function bindHsvTrack(wrapId, onRatio) {
-      const wrap = $(wrapId);
-      let dragging = false;
-      const updateFromEvent = e => {
-        const rect = wrap.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        onRatio(ratio);
-        syncHsvUI();
-      };
-      wrap.addEventListener("pointerdown", e => {
-        dragging = true;
-        wrap.setPointerCapture(e.pointerId);
-        updateFromEvent(e);
-      });
-      wrap.addEventListener("pointermove", e => { if (dragging) updateFromEvent(e); });
-      const stop = e => {
-        if (!dragging) return;
-        dragging = false;
-        if (wrap.hasPointerCapture?.(e.pointerId)) wrap.releasePointerCapture(e.pointerId);
-      };
-      wrap.addEventListener("pointerup", stop);
-      wrap.addEventListener("pointercancel", stop);
-    }
-
-    bindHsvTrack("hsvHueWrap", r => { hsvState.h = r * 360; });
-    bindHsvTrack("hsvSatWrap", r => { hsvState.s = r; });
-    bindHsvTrack("hsvValWrap", r => { hsvState.v = r; });
-
-    function pushRecentColor(hex) {
-      const clean = normalizeHex(hex);
-      recentColors = [clean, ...recentColors.filter(c => normalizeHex(c) !== clean)].slice(0, 8);
-      try { localStorage.setItem(RECENT_COLORS_KEY, JSON.stringify(recentColors)); } catch {}
-    }
-
-    function renderHsvSuggestions() {
-      const box = $("hsvSuggestions");
-      box.innerHTML = recentColors.map(c => {
-        const hex = normalizeHex(c);
-        return `<button type="button" class="hsv-sug-dot" style="background:${hex}" data-hex="${hex}" title="${hex}"></button>`;
-      }).join("");
-      box.querySelectorAll(".hsv-sug-dot").forEach(btn => {
-        btn.onclick = () => { hsvState = hexToHsv(btn.dataset.hex); syncHsvUI(); };
-      });
-    }
-
-    $("hsvSuggestBtn").onclick = () => {
-      renderHsvSuggestions();
-      $("hsvSuggestions").classList.toggle("open");
-    };
-    $("hsvCancelBtn").onclick = () => {
-      onColorPickedCallback = null;
-      $("hsvSuggestions").classList.remove("open");
-      $("hsvColorModal").classList.remove("open");
-    };
-    $("hsvConfirmBtn").onclick = () => {
-      const hex = hsvToHex(hsvState.h, hsvState.s, hsvState.v);
-      const cb = onColorPickedCallback;
-      const cmd = colorTargetCmd;
-      onColorPickedCallback = null;
-      $("hsvSuggestions").classList.remove("open");
-      $("hsvColorModal").classList.remove("open");
-      pushRecentColor(hex);
-      if (cb) cb(hex);
-      else execEd(cmd, hex);
-    };
-
-    function saveSelection() {
-      const sel = window.getSelection();
-      if (sel && sel.rangeCount && $("edBody").contains(sel.getRangeAt(0).commonAncestorContainer)) savedRange = sel.getRangeAt(0).cloneRange();
-    }
-
-    function ensureEditorSelection() {
-      $("edBody").focus();
-      const sel = window.getSelection();
-      if (savedRange && $("edBody").contains(savedRange.commonAncestorContainer)) { sel.removeAllRanges(); sel.addRange(savedRange); return sel; }
-      if (!sel.rangeCount || !$("edBody").contains(sel.anchorNode)) {
-        const r = document.createRange(); r.selectNodeContents($("edBody")); r.collapse(false);
-        sel.removeAllRanges(); sel.addRange(r); savedRange = r.cloneRange();
-      }
-      return sel;
-    }
-
-    function syncFmtButtonsUI() {
-      document.querySelectorAll("#panelFont .fmt-btn[data-cmd]").forEach(btn => btn.classList.toggle("active", !!activeTextFormats[btn.dataset.cmd]));
-    }
-
-    function syncFmtToolbarFromSelection() {
-      const sel = window.getSelection();
-      if (!sel || !sel.rangeCount || !$("edBody").contains(sel.getRangeAt(0).commonAncestorContainer)) return;
-      if (!sel.isCollapsed) {
-        ["bold", "italic", "underline", "strikeThrough", "insertUnorderedList"].forEach(cmd => {
-          try { activeTextFormats[cmd] = !!document.queryCommandState(cmd); } catch {}
-        });
-      }
-      syncFmtButtonsUI();
-    }
-
-    function execEd(cmd, val = null) {
-      ensureEditorSelection();
-      document.execCommand(cmd, false, val);
-      saveSelection(); syncFmtToolbarFromSelection(); updateStats(); scheduleAutosave();
-    }
-
-    window.execEd = execEd;
-    window.toggleFmt = (cmd, btn) => {
-      const sel = ensureEditorSelection();
-      const hasSelection = sel && !sel.isCollapsed;
-      const nextState = hasSelection ? !document.queryCommandState(cmd) : !activeTextFormats[cmd];
-      document.execCommand(cmd, false, null);
-      if (hasSelection) { try { activeTextFormats[cmd] = !!document.queryCommandState(cmd); } catch { activeTextFormats[cmd] = nextState; } }
-      else activeTextFormats[cmd] = nextState;
-      saveSelection(); syncFmtButtonsUI();
-      if (btn) btn.classList.toggle("active", !!activeTextFormats[cmd]);
-      updateStats(); scheduleAutosave();
-    };
-
-    window.applyAlign = (cmd, btn) => {
-      execEd(cmd);
-      document.querySelectorAll("#alignPopover .fmt-pop-btn").forEach(b => b.classList.toggle("active", b === btn));
-      $("alignPopover").classList.remove("open");
-    };
-
-    function positionPopover(pop, anchorRect) {
-      const pad = 12;
-      pop.style.left = `${pad}px`; pop.style.top = `${Math.max(pad, anchorRect.top - 56)}px`;
-      requestAnimationFrame(() => {
-        const pr = pop.getBoundingClientRect();
-        let left = anchorRect.left + (anchorRect.width / 2) - (pr.width / 2);
-        left = Math.max(pad, Math.min(left, window.innerWidth - pr.width - pad));
-        let top = anchorRect.top - pr.height - 8;
-        if (top < pad) top = Math.min(anchorRect.bottom + 8, window.innerHeight - pr.height - pad);
-        pop.style.left = `${left}px`; pop.style.top = `${top}px`;
-      });
-    }
-
-    window.toggleFmtPopover = (kind, ev) => {
-      ev.stopPropagation(); saveSelection();
-      const pop = kind === "align" ? $("alignPopover") : $("sizePopover");
-      const open = !pop.classList.contains("open");
-      $("alignPopover").classList.remove("open"); $("sizePopover").classList.remove("open");
-      if (open) { const rect = ev.currentTarget.getBoundingClientRect(); pop.classList.add("open"); positionPopover(pop, rect); }
-    };
-
-    window.applyFontSizeSelection = sz => {
-      $("sizeBtnLabel").textContent = sz; $("edBody").style.fontSize = `${sz}px`;
-      document.querySelectorAll("#sizePopover .fmt-pop-btn").forEach(btn => btn.classList.toggle("active", Number(btn.textContent) === Number(sz)));
-      $("sizePopover").classList.remove("open"); scheduleAutosave();
-    };
-    window.setFont = f => { $("edBody").style.fontFamily = f; scheduleAutosave(); };
-    window.toggleColorSwatch = (cmd, hex) => { ensureEditorSelection(); document.execCommand("foreColor", false, hex || "#09090b"); saveSelection(); scheduleAutosave(); };
-
-    window.openColorPicker = (cmd, initialHex, cb) => {
-      colorTargetCmd = cmd || "foreColor";
-      onColorPickedCallback = cb || null;
-      hsvState = hexToHsv(initialHex || recentColors[0] || "#ef4444");
-      $("hsvSuggestions").classList.remove("open");
-      syncHsvUI();
-      $("hsvColorModal").classList.add("open");
-    };
-
-    $("sizePopover").innerHTML = FONT_SIZES.map(sz => `<button type="button" class="fmt-pop-btn ${sz === 16 ? "active" : ""}" onclick="applyFontSizeSelection(${sz})">${sz}</button>`).join("");
-
-    function requestLockModal(title, desc, currentPwd, cb) {
-      $("lockTitle").textContent = title; $("lockDesc").textContent = desc; $("lockInput").value = "";
-      lockCallback = pwd => cb(pwd, currentPwd); $("lockModal").classList.add("open"); setTimeout(() => $("lockInput").focus(), 40);
-    }
-    $("lockCancel").onclick = () => { lockCallback = null; $("lockModal").classList.remove("open"); };
-    $("lockConfirm").onclick = () => {
-      const val = $("lockInput").value; const cb = lockCallback; lockCallback = null;
-      $("lockModal").classList.remove("open"); if (cb) cb(val);
-    };
-
-    function sanitizeFilename(name) {
-      return String(name || "nota").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "nota";
-    }
-    function pdfSafeText(str) {
-      return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, " ").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
-    }
-    function wrapPdfLines(text, maxChars = 76) {
-      const out = [];
-      for (const para of String(text || "").split(/\r?\n/)) {
-        if (!para.trim()) { out.push(""); continue; }
-        let line = "";
-        for (const word of para.split(/\s+/)) {
-          const next = line ? `${line} ${word}` : word;
-          if (next.length > maxChars) { if (line) out.push(line); line = word.slice(0, maxChars); } else line = next;
-        }
-        if (line) out.push(line);
-      }
-      return out;
-    }
-    function buildNotePdfBlob() {
-      const title = $("edTitle").value.trim() || "Sem titulo";
-      const cat = $("edCat").value || "Sem categoria";
-      const bodyText = strip($("edBody").innerHTML);
-      const checkLines = checks.map(c => `${c.done ? "[X]" : "[ ]"} ${c.text || ""}`);
-      const mediaNote = (drawingData || imgData) ? ["", "[Contem imagem/desenho anexado na nota]"] : [];
-      const allLines = [`Categoria: ${cat} | Data: ${editing?.isoDate || todayISO()}`, "", ...wrapPdfLines(bodyText, 76), ...(checkLines.length ? ["", "Lista:", ...checkLines.flatMap(l => wrapPdfLines(l, 74))] : []), ...mediaNote];
-      let stream = "BT\n/F1 18 Tf\n50 780 Td\n(" + pdfSafeText(title) + ") Tj\n/F1 11 Tf\n0 -28 Td\n16 TL\n";
-      for (const line of allLines.slice(0, 44)) stream += "(" + pdfSafeText(line) + ") Tj T*\n";
-      stream += "ET\n";
-      const objects = [
-        "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
-        "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
-        "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n",
-        "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
-        `5 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`
-      ];
-      let pdf = "%PDF-1.4\n"; const offsets = [0];
-      for (const obj of objects) { offsets.push(pdf.length); pdf += obj; }
-      const xrefPos = pdf.length;
-      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-      for (let i = 1; i <= objects.length; i++) pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
-      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
-      return new Blob([pdf], { type: "application/pdf" });
-    }
-
-    function getPdfMarginPx(marginKey) { return marginKey === "narrow" ? 36 : marginKey === "wide" ? 84 : 56; }
-    function collectPdfSourceData(source = "note") {
-      return {
-        title: $("edTitle").value.trim() || "Sem título",
-        meta: `${$("edCat").value || "Sem categoria"} · ${editing?.isoDate || todayISO()}`,
-        bodyText: strip($("edBody").innerHTML),
-        checkLines: checks.map(c => `${c.done ? "☑" : "☐"} ${c.text || ""}`),
-        imgSrc: source === "drawing" ? dsCanvas.toDataURL("image/png") : (drawingData || imgData || "")
-      };
-    }
-    function wrapCanvasLines(ctx, text, maxWidth) {
-      const lines = [];
-      for (const para of String(text || "").split(/\r?\n/)) {
-        if (!para.trim()) { lines.push(""); continue; }
-        let current = "";
-        for (const word of para.split(/\s+/)) {
-          const candidate = current ? `${current} ${word}` : word;
-          if (ctx.measureText(candidate).width > maxWidth && current) { lines.push(current); current = word; } else current = candidate;
-        }
-        if (current) lines.push(current);
-      }
-      return lines;
-    }
-
-    function renderPdfPreviewPages(source = "note") {
-      const orientation = $("pdfOrientation")?.value || "portrait";
-      const marginKey = $("pdfMargin")?.value || "normal";
-      const margin = getPdfMarginPx(marginKey);
-      const isLandscape = orientation === "landscape";
-      const pageW = isLandscape ? 1122 : 794, pageH = isLandscape ? 794 : 1122, contentW = pageW - margin * 2;
-      const data = collectPdfSourceData(source);
-      const mCtx = document.createElement("canvas").getContext("2d");
-      mCtx.font = "600 28px system-ui, -apple-system, sans-serif";
-      const titleLines = wrapCanvasLines(mCtx, data.title, contentW);
-      mCtx.font = "400 18px system-ui, -apple-system, sans-serif";
-      const bodyLines = wrapCanvasLines(mCtx, data.bodyText, contentW);
-      const checkLines = data.checkLines.flatMap(l => wrapCanvasLines(mCtx, l, contentW));
-      const blocks = [
-        ...titleLines.map(text => ({ type: "title", text, h: 38 })),
-        { type: "meta", text: data.meta, h: 30 },
-        ...bodyLines.map(text => ({ type: "body", text, h: 28 })),
-        ...(checkLines.length ? [{ type: "heading", text: "Lista de verificação", h: 34 }, ...checkLines.map(text => ({ type: "check", text, h: 28 }))] : [])
-      ];
-      const pages = []; let currentBlocks = [], usedY = margin;
-      for (const b of blocks) {
-        if (usedY + b.h > pageH - margin && currentBlocks.length) { pages.push(currentBlocks); currentBlocks = []; usedY = margin; }
-        currentBlocks.push({ ...b, y: usedY }); usedY += b.h;
-      }
-      if (data.imgSrc) {
-        const imgH = Math.min(340, pageH - margin * 2 - (usedY > margin ? 40 : 0));
-        if (usedY + imgH > pageH - margin && currentBlocks.length) { pages.push(currentBlocks); currentBlocks = []; usedY = margin; }
-        currentBlocks.push({ type: "image", src: data.imgSrc, y: usedY + 12, h: imgH });
-      }
-      if (!currentBlocks.length) currentBlocks.push({ type: "body", text: "", y: margin, h: 28 });
-      pages.push(currentBlocks);
-
-      const container = $("pdfPagesContainer"); container.innerHTML = ""; const pageDataUrls = [];
-      pages.forEach((pageBlocks, idx) => {
-        const wrap = document.createElement("div"); wrap.className = "pdf-page-wrap";
-        const canvas = document.createElement("canvas"); canvas.className = "pdf-page-canvas"; canvas.width = pageW; canvas.height = pageH;
-        const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, pageW, pageH);
-        const drawRest = () => {
-          for (const item of pageBlocks) {
-            if (item.type === "title") { ctx.fillStyle = "#09090b"; ctx.font = "700 28px system-ui, -apple-system, sans-serif"; ctx.fillText(item.text, margin, item.y + 26); }
-            else if (item.type === "meta") { ctx.fillStyle = "#71717a"; ctx.font = "600 14px system-ui, -apple-system, sans-serif"; ctx.fillText(item.text, margin, item.y + 16); }
-            else if (item.type === "heading") { ctx.fillStyle = "#6d28d9"; ctx.font = "700 18px system-ui, -apple-system, sans-serif"; ctx.fillText(item.text, margin, item.y + 22); }
-            else if (item.type === "body" || item.type === "check") { ctx.fillStyle = "#18181b"; ctx.font = "400 18px system-ui, -apple-system, sans-serif"; ctx.fillText(item.text, margin, item.y + 20); }
-          }
-          const badge = document.createElement("div"); badge.className = "pdf-page-badge"; badge.textContent = `${idx + 1}/${pages.length}`;
-          wrap.append(canvas, badge); container.appendChild(wrap); pageDataUrls[idx] = canvas.toDataURL("image/jpeg", 0.92);
-        };
-        const imgItem = pageBlocks.find(b => b.type === "image");
-        if (imgItem) {
-          const img = new Image();
-          img.onload = () => { const ratio = Math.min(contentW / img.width, imgItem.h / img.height); ctx.drawImage(img, margin, imgItem.y, img.width * ratio, img.height * ratio); drawRest(); };
-          img.onerror = drawRest; img.src = imgItem.src;
-        } else drawRest();
-      });
-      pdfPreviewState = { pages: pageDataUrls, orientation, margin: marginKey, title: data.title, source };
-      $("pdfPageSummary").textContent = `${pages.length}/${pages.length}`;
-    }
-
-    function buildPdfFromPreviewState() {
-      const isLandscape = pdfPreviewState.orientation === "landscape";
-      const pageW = isLandscape ? 842 : 595, pageH = isLandscape ? 595 : 842;
-      const canvases = [...$("pdfPagesContainer").querySelectorAll("canvas")];
-      if (!canvases.length) return buildNotePdfBlob();
-      const objects = []; let nextId = 3;
-      const imgEntries = canvases.map(c => {
-        const b64 = c.toDataURL("image/jpeg", 0.9).split(",")[1] || "";
-        const bin = atob(b64); const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return { w: c.width, h: c.height, bytes };
-      });
-      const kidsRefs = [];
-      imgEntries.forEach((entry, idx) => {
-        const imgId = nextId++, contentId = nextId++, pageId = nextId++;
-        kidsRefs.push(`${pageId} 0 R`);
-        const cs = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im${idx} Do Q\n`;
-        objects.push({ id: imgId, header: `${imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${entry.w} /Height ${entry.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${entry.bytes.length} >>\nstream\n`, bytes: entry.bytes, footer: `\nendstream\nendobj\n` });
-        objects.push({ id: contentId, text: `${contentId} 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}endstream\nendobj\n` });
-        objects.push({ id: pageId, text: `${pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im${idx} ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>\nendobj\n` });
-      });
-      const parts = [], offsets = [0]; let cursor = 0;
-      const pushStr = s => { const b = new TextEncoder().encode(s); parts.push(b); cursor += b.length; };
-      pushStr("%PDF-1.4\n"); offsets.push(cursor); pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
-      offsets.push(cursor); pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kidsRefs.join(" ")}] /Count ${kidsRefs.length} >>\nendobj\n`);
-      objects.sort((a, b) => a.id - b.id);
-      for (const obj of objects) {
-        offsets.push(cursor);
-        if (obj.bytes) { pushStr(obj.header); parts.push(obj.bytes); cursor += obj.bytes.length; pushStr(obj.footer); }
-        else pushStr(obj.text);
-      }
-      const xrefPos = cursor;
-      let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
-      for (let i = 1; i < offsets.length; i++) xref += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
-      pushStr(`${xref}trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
-      return new Blob(parts, { type: "application/pdf" });
-    }
-
-    function openPdfPreviewModal(source = "note") {
-      commitNote({ autosaved: true }); pdfPreviewState.source = source;
-      $("pdfPreviewModal").classList.add("open"); renderPdfPreviewPages(source);
-    }
-
-    $("pdfBackBtn").onclick = () => $("pdfPreviewModal").classList.remove("open");
-    $("pdfOrientation").onchange = $("pdfMargin").onchange = () => renderPdfPreviewPages(pdfPreviewState.source);
-    $("pdfShareBtn").onclick = async () => {
-      const blob = buildPdfFromPreviewState();
-      await shareFileOrDownload(blob, `${sanitizeFilename(pdfPreviewState.title || `nota-${todayISO()}`)}.pdf`, pdfPreviewState.title || "PDF");
-    };
-
-    async function shareFileOrDownload(blob, filename, titleText = "Sistema") {
-      const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
-      try {
-        if (navigator.canShare && navigator.canShare({ files: [file] }) && typeof navigator.share === "function") {
-          await navigator.share({ title: titleText, text: titleText, files: [file] });
-          toast("Partilhado"); return true;
-        }
-      } catch (err) { if (err && err.name === "AbortError") { toast("Partilha cancelada"); return false; } }
-      const url = URL.createObjectURL(blob); const a = document.createElement("a");
-      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      toast(`Ficheiro guardado: ${filename}`); return true;
-    }
-
-    function openShareModal(ctx = "drawing") { shareContext = ctx; $("shareModal").classList.add("open"); }
-    function closeShareModal() { $("shareModal").classList.remove("open"); }
-    $("shareModal").onclick = e => { if (e.target === $("shareModal")) closeShareModal(); };
-    $("shareSistemaInfo").onclick = e => { e.stopPropagation(); toast("Guarda em formato nativo do Sistema (.json)"); };
-    function downloadFile(content, filename, mime = "application/json") {
-      return shareFileOrDownload(content instanceof Blob ? content : new Blob([content], { type: mime }), filename, filename);
-    }
-    function dataUrlToBlob(dataUrl) {
-      const [meta, b64] = String(dataUrl).split(",");
-      const mime = (meta.match(/data:([^;]+)/) || [])[1] || "image/png";
-      const bin = atob(b64 || ""); const arr = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return new Blob([arr], { type: mime });
-    }
-    $("shareOptImg").onclick = async () => {
-      closeShareModal();
-      const src = shareContext === "drawing" ? dsCanvas.toDataURL("image/png") : (drawingData || imgData || "");
-      if (!src) { toast("Nenhuma imagem para exportar"); return; }
-      await shareFileOrDownload(dataUrlToBlob(src), `${sanitizeFilename($("edTitle").value.trim() || `sistema-${todayISO()}`)}.png`, "Imagem");
-    };
-    $("shareOptPdf").onclick = () => { closeShareModal(); openPdfPreviewModal(shareContext); };
-    $("shareOptPrint").onclick = () => {
-      closeShareModal();
-      const w = window.open("", "_blank"); if (!w) { window.print(); return; }
-      const title = esc($("edTitle").value.trim() || "Sistema");
-      const checksHtml = checks.map(c => `<li>${c.done ? "☑" : "☐"} ${esc(c.text || "")}</li>`).join("");
-      const imgSrc = shareContext === "drawing" ? dsCanvas.toDataURL("image/png") : (drawingData || imgData || "");
-      w.document.write(`<html><body style="font-family:system-ui;padding:24px;"><h2>${title}</h2><div>${$("edBody").innerHTML || ""}</div>${checksHtml ? `<ul>${checksHtml}</ul>` : ""}${imgSrc ? `<img src="${imgSrc}" style="max-width:100%;margin-top:16px;" />` : ""}<script>window.onload=()=>{window.print();window.close();};<\/script></body></html>`);
-      w.document.close();
-    };
-    $("shareOptText").onclick = async () => {
-      closeShareModal();
-      const lines = [$("edTitle").value.trim(), strip($("edBody").innerHTML), ...checks.map(c => `${c.done ? "[x]" : "[ ]"} ${c.text || ""}`)].filter(Boolean).join("\n");
-      await shareFileOrDownload(new Blob([lines || "Sistema"], { type: "text/plain;charset=utf-8" }), `${sanitizeFilename($("edTitle").value.trim() || `nota-${todayISO()}`)}.txt`, $("edTitle").value.trim() || "Nota");
-    };
-    $("shareOptSistema").onclick = async () => {
-      closeShareModal(); commitNote();
-      await downloadFile(JSON.stringify({ app: "Sistema", version: "5.0-offline", exportedAt: new Date().toISOString(), db }, null, 2), `sistema-backup-${todayISO()}.json`);
-    };
-
-    /* Visualizador + Editor interno de imagem (Recortar, Caneta, Realçar, Texto arrastável) */
-    const ivCanvas = $("ivEditCanvas"), ivCtx = ivCanvas.getContext("2d");
-    let ivBackupSrc = "", ivHistory = [], ivTool = "crop", ivColor = "#ef4444";
-    let ivDrawing = false, ivLastPt = null, ivCropDrag = null, ivCropRect = { x: 0, y: 0, w: 0, h: 0 };
-    let ivTextLayers = [], ivSelectedTextId = null, ivEditingTextId = null, ivPendingTextPt = null, ivDragState = null;
-
-    function getCurrentNoteImageSrc() { return imgData || drawingData || $("edImg").getAttribute("src") || ""; }
-
-    function syncIvColorDots() {
-      $("ivSubColorDot").style.background = ivColor;
-      $("ivTextColorDot").style.background = ivColor;
-      $("ivTextColorLbl").textContent = ivColor;
-    }
-
-    function openImageViewer() {
-      const src = getCurrentNoteImageSrc(); if (!src) return;
-      exitIvEditMode(false);
-      $("ivImg").src = src; $("ivCounter").textContent = "1/1";
-      $("imgViewerModal").classList.add("open");
-    }
-
-    function loadIvCanvas(src, reset = true) {
-      const img = new Image();
-      img.onload = () => {
-        ivCanvas.width = img.naturalWidth || 900;
-        ivCanvas.height = img.naturalHeight || 540;
-        ivCtx.clearRect(0, 0, ivCanvas.width, ivCanvas.height);
-        ivCtx.drawImage(img, 0, 0);
-        if (reset) ivHistory = [ivCanvas.toDataURL("image/png")];
-        syncIvCrop();
-        renderIvTexts();
-      };
-      img.src = src;
-    }
-
-    function enterIvEditMode() {
-      const src = getCurrentNoteImageSrc(); if (!src) return;
-      ivBackupSrc = src;
-      ivTextLayers = []; ivSelectedTextId = null;
-      $("imgViewerModal").classList.add("editing");
-      $("ivEditTopActions").style.display = "flex";
-      syncIvColorDots();
-      loadIvCanvas(src, true);
-      setIvTool("crop");
-    }
-
-    function exitIvEditMode(restore) {
-      $("imgViewerModal").classList.remove("editing");
-      $("ivEditTopActions").style.display = "none";
-      $("ivCropBox").classList.remove("active");
-      $("ivApplyCropBtn").style.display = "none";
-      $("ivNewTextBtn").style.display = "none";
-      $("ivDelTextBtn").style.display = "none";
-      ivTextLayers = []; ivSelectedTextId = null; renderIvTexts();
-      if (restore && ivBackupSrc) {
-        $("ivImg").src = ivBackupSrc;
-      }
-    }
-
-    function setIvTool(tool) {
-      ivTool = tool;
-      document.querySelectorAll("#ivEditBar .iv-btn").forEach(b => b.classList.toggle("active", b.dataset.ivtool === tool));
-      $("ivCropBox").classList.toggle("active", tool === "crop");
-      $("ivApplyCropBtn").style.display = tool === "crop" ? "inline-flex" : "none";
-      $("ivNewTextBtn").style.display = tool === "text" ? "inline-flex" : "none";
-      $("ivDelTextBtn").style.display = (tool === "text" && ivSelectedTextId) ? "inline-flex" : "none";
-      if (tool === "crop") syncIvCrop();
-      renderIvTexts();
-    }
-
-    function syncIvCrop() {
-      const r = ivCanvas.getBoundingClientRect(); if (!r.width || !r.height) return;
-      ivCropRect = { x: r.width * 0.08, y: r.height * 0.08, w: r.width * 0.84, h: r.height * 0.84 };
-      $("ivCropBox").style.cssText = `left:${ivCropRect.x}px;top:${ivCropRect.y}px;width:${ivCropRect.w}px;height:${ivCropRect.h}px;`;
-      renderIvTexts();
-    }
-
-    function renderIvTexts() {
-      const r = ivCanvas.getBoundingClientRect(), ov = $("ivTextOverlay");
-      ov.style.width = `${r.width || 0}px`; ov.style.height = `${r.height || 0}px`;
-      ov.innerHTML = ivTextLayers.map(t => {
-        const fs = Math.max(18, Math.round((r.width || 360) * t.scale));
-        return `<div class="iv-text-item" data-id="${t.id}" style="left:${t.x * 100}%;top:${t.y * 100}%;color:${t.color};font-size:${fs}px;">${esc(t.text)}</div>`;
-      }).join("");
-      ov.querySelectorAll(".iv-text-item").forEach(el => {
-        const id = el.dataset.id;
-        el.addEventListener("pointerdown", e => {
-          e.preventDefault(); e.stopPropagation();
-          ivSelectedTextId = id;
-          $("ivDelTextBtn").style.display = ivTool === "text" ? "inline-flex" : "none";
-          const layer = ivTextLayers.find(x => x.id === id); if (!layer) return;
-          const rect = ov.getBoundingClientRect();
-          el.setPointerCapture(e.pointerId); el.classList.add("dragging");
-          ivDragState = { id, el, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, origX: layer.x * rect.width, origY: layer.y * rect.height, rectW: rect.width, rectH: rect.height, moved: false };
-        });
-        el.addEventListener("pointermove", e => {
-          if (!ivDragState || ivDragState.id !== id || ivDragState.pointerId !== e.pointerId) return;
-          e.preventDefault(); e.stopPropagation();
-          const dx = e.clientX - ivDragState.startX, dy = e.clientY - ivDragState.startY;
-          if (Math.hypot(dx, dy) > 3) ivDragState.moved = true;
-          const nx = Math.max(24, Math.min(ivDragState.rectW - 24, ivDragState.origX + dx));
-          const ny = Math.max(24, Math.min(ivDragState.rectH - 24, ivDragState.origY + dy));
-          el.style.left = `${(nx / ivDragState.rectW) * 100}%`; el.style.top = `${(ny / ivDragState.rectH) * 100}%`;
-          const layer = ivTextLayers.find(x => x.id === id);
-          if (layer) { layer.x = nx / ivDragState.rectW; layer.y = ny / ivDragState.rectH; }
-        });
-        const stopDrag = e => {
-          if (!ivDragState || ivDragState.id !== id) return;
-          el.classList.remove("dragging");
-          if (el.hasPointerCapture?.(e.pointerId)) el.releasePointerCapture(e.pointerId);
-          ivDragState = null;
-        };
-        el.addEventListener("pointerup", stopDrag); el.addEventListener("pointercancel", stopDrag);
-        el.addEventListener("dblclick", e => {
-          e.stopPropagation();
-          const layer = ivTextLayers.find(x => x.id === id);
-          if (layer) openIvTextModal(null, layer);
-        });
-      });
-    }
-
-    function bakeIvTexts() {
-      if (!ivTextLayers.length) return;
-      ivCtx.save();
-      ivTextLayers.forEach(t => {
-        const fs = Math.max(20, Math.round(ivCanvas.width * t.scale));
-        ivCtx.font = `800 ${fs}px system-ui,sans-serif`;
-        ivCtx.fillStyle = t.color; ivCtx.textAlign = "center"; ivCtx.textBaseline = "middle";
-        ivCtx.shadowColor = "rgba(0,0,0,0.8)"; ivCtx.shadowBlur = 8;
-        t.text.split(/\r?\n/).forEach((ln, i) => ivCtx.fillText(ln, t.x * ivCanvas.width, t.y * ivCanvas.height + i * fs * 1.15));
-      });
-      ivCtx.restore();
-      ivTextLayers = []; ivSelectedTextId = null; renderIvTexts();
-    }
-
-    function openIvTextModal(pt = null, layer = null) {
-      ivPendingTextPt = pt || { x: 0.5, y: 0.45 };
-      ivEditingTextId = layer ? layer.id : null;
-      $("ivTextTitle").textContent = layer ? "EDITAR TEXTO" : "ADICIONAR TEXTO";
-      $("ivTextInput").value = layer ? layer.text : "";
-      ivColor = layer ? layer.color : ivColor;
-      $("ivTextSizeSelect").value = layer ? String(layer.scale) : "0.048";
-      syncIvColorDots();
-      $("ivTextModal").classList.add("open");
-      setTimeout(() => $("ivTextInput").focus(), 40);
-    }
-
-    $("ivTextColorBtn").onclick = () => {
-      openColorPicker("ivText", ivColor, hex => { ivColor = hex; syncIvColorDots(); });
-    };
-    $("ivSubColorBtn").onclick = () => {
-      openColorPicker("ivTool", ivColor, hex => {
-        ivColor = hex; syncIvColorDots();
-        const layer = ivTextLayers.find(x => x.id === ivSelectedTextId);
-        if (layer) { layer.color = hex; renderIvTexts(); }
-      });
-    };
-    $("ivTextCancel").onclick = () => { ivEditingTextId = null; $("ivTextModal").classList.remove("open"); };
-    $("ivTextConfirm").onclick = () => {
-      const txt = $("ivTextInput").value.trim();
-      const scale = parseFloat($("ivTextSizeSelect").value) || 0.048;
-      $("ivTextModal").classList.remove("open");
-      if (!txt) { ivEditingTextId = null; return; }
-      if (ivEditingTextId) {
-        const layer = ivTextLayers.find(x => x.id === ivEditingTextId);
-        if (layer) { layer.text = txt; layer.color = ivColor; layer.scale = scale; ivSelectedTextId = layer.id; }
-      } else {
-        const id = "ivt_" + Date.now();
-        ivTextLayers.push({ id, text: txt, color: ivColor, scale, x: ivPendingTextPt?.x ?? 0.5, y: ivPendingTextPt?.y ?? 0.45 });
-        ivSelectedTextId = id;
-      }
-      ivEditingTextId = null; setIvTool("text"); renderIvTexts();
-    };
-
-    $("ivCropBox").onpointerdown = e => { e.stopPropagation(); ivCropDrag = { mode: e.target === $("ivCropHandle") ? "resize" : "move", sx: e.clientX, sy: e.clientY, start: { ...ivCropRect } }; };
-    window.addEventListener("pointermove", e => {
-      if (ivCropDrag) {
-        const r = ivCanvas.getBoundingClientRect(), dx = e.clientX - ivCropDrag.sx, dy = e.clientY - ivCropDrag.sy;
-        if (ivCropDrag.mode === "move") { ivCropRect.x = Math.max(0, Math.min(r.width - ivCropRect.w, ivCropDrag.start.x + dx)); ivCropRect.y = Math.max(0, Math.min(r.height - ivCropRect.h, ivCropDrag.start.y + dy)); }
-        else { ivCropRect.w = Math.max(40, Math.min(r.width - ivCropRect.x, ivCropDrag.start.w + dx)); ivCropRect.h = Math.max(40, Math.min(r.height - ivCropRect.y, ivCropDrag.start.h + dy)); }
-        $("ivCropBox").style.cssText = `left:${ivCropRect.x}px;top:${ivCropRect.y}px;width:${ivCropRect.w}px;height:${ivCropRect.h}px;`; return;
-      }
-      if (!ivDrawing) return;
-      const r = ivCanvas.getBoundingClientRect(), pt = { x: (e.clientX - r.left) * (ivCanvas.width / r.width), y: (e.clientY - r.top) * (ivCanvas.height / r.height) };
-      ivCtx.save(); ivCtx.lineCap = "round"; ivCtx.strokeStyle = ivColor; ivCtx.globalAlpha = ivTool === "highlight" ? 0.35 : 0.95; ivCtx.lineWidth = ivTool === "highlight" ? 28 : 6;
-      ivCtx.beginPath(); ivCtx.moveTo(ivLastPt.x, ivLastPt.y); ivCtx.lineTo(pt.x, pt.y); ivCtx.stroke(); ivCtx.restore(); ivLastPt = pt;
-    });
-    window.addEventListener("pointerup", () => { ivCropDrag = null; if (ivDrawing) { ivDrawing = false; ivHistory.push(ivCanvas.toDataURL("image/png")); } });
-
-    ivCanvas.onpointerdown = e => {
-      if (!$("imgViewerModal").classList.contains("editing")) return;
-      if (ivTool === "text") {
-        const r = ivCanvas.getBoundingClientRect();
-        return openIvTextModal({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
-      }
-      if (ivTool === "pen" || ivTool === "highlight") {
-        ivDrawing = true; const r = ivCanvas.getBoundingClientRect();
-        ivLastPt = { x: (e.clientX - r.left) * (ivCanvas.width / r.width), y: (e.clientY - r.top) * (ivCanvas.height / r.height) };
-      }
-    };
-
-    $("ivApplyCropBtn").onclick = () => {
-      bakeIvTexts(); const r = ivCanvas.getBoundingClientRect(), tmp = document.createElement("canvas");
-      tmp.width = Math.max(1, Math.round((ivCropRect.w / r.width) * ivCanvas.width));
-      tmp.height = Math.max(1, Math.round((ivCropRect.h / r.height) * ivCanvas.height));
-      tmp.getContext("2d").drawImage(ivCanvas, (ivCropRect.x / r.width) * ivCanvas.width, (ivCropRect.y / r.height) * ivCanvas.height, tmp.width, tmp.height, 0, 0, tmp.width, tmp.height);
-      ivCanvas.width = tmp.width; ivCanvas.height = tmp.height; ivCtx.drawImage(tmp, 0, 0);
-      ivHistory.push(ivCanvas.toDataURL("image/png")); syncIvCrop(); toast("Recorte aplicado");
-    };
-
-    document.querySelectorAll("#ivEditBar .iv-btn").forEach(b => b.onclick = () => setIvTool(b.dataset.ivtool));
-    $("ivNewTextBtn").onclick = () => openIvTextModal({ x: 0.5, y: 0.45 });
-    $("ivDelTextBtn").onclick = () => { ivTextLayers = ivTextLayers.filter(x => x.id !== ivSelectedTextId); ivSelectedTextId = null; setIvTool("text"); renderIvTexts(); };
-    $("ivUndo").onclick = () => {
-      if (ivTextLayers.length) { ivTextLayers.pop(); ivSelectedTextId = ivTextLayers.at(-1)?.id || null; return renderIvTexts(); }
-      if (ivHistory.length > 1) { ivHistory.pop(); loadIvCanvas(ivHistory.at(-1), false); }
-    };
-    $("ivCancelEdit").onclick = () => { exitIvEditMode(true); toast("Edição cancelada"); };
-    $("ivApplySave").onclick = () => {
-      bakeIvTexts();
-      const out = ivCanvas.toDataURL("image/png");
-      imgData = out; drawingData = out;
-      $("edImg").src = out; $("edImg").style.display = "block";
-      $("ivImg").src = out;
-      exitIvEditMode(false);
-      scheduleAutosave();
-      toast("Imagem editada e guardada");
-    };
-
-    $("ivBack").onclick = () => {
-      if ($("imgViewerModal").classList.contains("editing")) exitIvEditMode(true);
-      else $("imgViewerModal").classList.remove("open");
-    };
-    $("imgViewerModal").onclick = e => {
-      if (e.target === $("imgViewerModal") && !$("imgViewerModal").classList.contains("editing")) $("imgViewerModal").classList.remove("open");
-    };
-    $("ivEdit").onclick = enterIvEditMode;
-    $("ivSave").onclick = async () => {
-      const src = getCurrentNoteImageSrc(); if (!src) return;
-      const filename = `${sanitizeFilename($("edTitle").value.trim() || `imagem-${todayISO()}`)}.png`;
-      const url = URL.createObjectURL(dataUrlToBlob(src)); const a = document.createElement("a");
-      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500); toast(`Imagem salva: ${filename}`);
-    };
-    $("ivShare").onclick = async () => {
-      const src = getCurrentNoteImageSrc(); if (!src) return;
-      await shareFileOrDownload(dataUrlToBlob(src), `${sanitizeFilename($("edTitle").value.trim() || `imagem-${todayISO()}`)}.png`, $("edTitle").value.trim() || "Imagem");
-    };
-    $("ivDelete").onclick = () => {
-      imgData = ""; drawingData = ""; $("edImg").removeAttribute("src"); $("edImg").style.display = "none";
-      exitIvEditMode(false); $("imgViewerModal").classList.remove("open"); scheduleAutosave(); toast("Imagem removida");
-    };
-
-    function updateCounts() {
-      $("cntAll").textContent = `(${db.notes.filter(x => !x.trashed && !x.archived).length})`;
-      $("cntRem").textContent = db.notes.filter(x => !x.trashed && x.reminder).length;
-      $("cntFav").textContent = db.notes.filter(x => !x.trashed && x.favorite).length;
-      $("cntArc").textContent = db.notes.filter(x => !x.trashed && x.archived).length;
-      $("cntTrash").textContent = db.notes.filter(x => x.trashed).length;
-      $("dCatSub").innerHTML = db.categories.map(c => `<button class="d-item d-sub" data-chip="${esc(c.name)}"><span>▭ ${esc(c.name)}</span><span>${db.notes.filter(n => !n.trashed && !n.archived && n.category === c.name).length}</span></button>`).join("");
-      $("dCatSub").querySelectorAll("[data-chip]").forEach(b => b.onclick = () => { activeChip = b.dataset.chip; navFilter = "all"; closeDrawer(); render(); });
-    }
-
-    function getFilteredNotes() {
-      let list = db.notes.filter(n => {
-        if (navFilter === "trash") return !!n.trashed;
-        if (n.trashed) return false;
-        if (navFilter === "archived") return !!n.archived;
-        if (n.archived) return false;
-        if (navFilter === "reminder") return !!n.reminder;
-        if (navFilter === "favorite") return !!n.favorite;
-        if (navFilter === "tags") return Array.isArray(n.tags) && n.tags.length > 0;
-        return activeChip === "Todos" || n.category === activeChip;
-      });
-      list.sort((a, b) => {
-        if (navFilter !== "trash" && !!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
-        if (db.sortBy === "title") return (a.title || "").localeCompare(b.title || "");
-        return (b.updatedAt || 0) - (a.updatedAt || 0);
-      });
-      return list;
-    }
-
-    function syncSelectionBar() {
-      $("selBar").classList.toggle("open", selectMode); $("appbar").style.display = selectMode ? "none" : "flex";
-      $("selCount").textContent = `${selectedIds.size} selecionadas`;
-    }
-
-    function handleNoteClick(note) {
-      if (!note) return;
-      if (selectMode) {
-        if (selectedIds.has(note.id)) selectedIds.delete(note.id); else selectedIds.add(note.id);
-        syncSelectionBar(); render(); return;
-      }
-      if (note.password && !unlockedSessionIds.has(note.id)) {
-        requestLockModal("NOTA BLOQUEADA", "Digite a palavra-passe para abrir esta nota.", note.password, (pwd, expected) => {
-          if (pwd === expected) { unlockedSessionIds.add(note.id); openEditor(note); } else toast("Palavra-passe incorreta");
-        });
-        return;
-      }
-      openEditor(note);
-    }
-
-    function render() {
-      applyTheme(); updateCounts();
-      $("trashBanner").classList.toggle("open", navFilter === "trash");
-      $("opViewTxt").textContent = db.viewMode === "grid" ? "Vista em lista" : "Vista em grelha";
-      $("sortDot").style.display = db.sortBy === "title" ? "block" : "none";
-      const titles = { all: "Sistema", reminder: "Lembretes", favorite: "Favoritos", tags: "Etiquetas", archived: "Arquivadas", trash: "Reciclagem" };
-      $("topTitle").textContent = titles[navFilter] || "Sistema";
-      const chips = ["Todos", ...db.categories.filter(c => !c.hidden).map(c => c.name)];
-      $("chips").innerHTML = chips.map(c => `<button class="chip ${activeChip === c ? "active" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
-      $("chips").querySelectorAll(".chip").forEach(b => b.onclick = () => { navFilter = "all"; activeChip = b.dataset.c; render(); });
-      const list = getFilteredNotes();
-      $("notesList").className = `notes ${db.viewMode}`;
-      $("notesList").innerHTML = list.length ? list.map(n => {
-        const bgStyle = n.bg ? `style="background:${esc(n.bg)};${n.bg === "#1e1b4b" ? "color:#fff;" : ""}"` : "";
-        const badges = [n.pinned ? "📌" : "", n.password ? "🔒" : "", n.reminder ? "⏰" : "", n.audio ? "🎙" : ""].filter(Boolean).join(" ");
-        return `<article class="note-card ${selectedIds.has(n.id) ? "selected" : ""}" data-id="${n.id}" ${bgStyle}>
-          ${badges ? `<div class="note-meta-top"><span>${badges}</span><span>${esc(n.category || "")}</span></div>` : ""}
-          ${n.image ? `<img class="note-img" src="${n.image}" />` : ""}
-          <div class="note-title">${esc(n.title || "Sem título")}</div>
-          <div class="note-snip">${esc(n.password && !unlockedSessionIds.has(n.id) ? "Conteúdo protegido por palavra-passe" : (strip(n.body) || (n.checks?.length ? `${n.checks.length} itens na lista` : "")))}</div>
-        </article>`;
-      }).join("") : `<div class="empty"><div class="bubble">Toque para adicionar a sua primeira nota</div></div>`;
-      $("notesList").querySelectorAll(".note-card").forEach(el => el.onclick = () => handleNoteClick(db.notes.find(x => x.id === el.dataset.id)));
-      if ($("viewCal").classList.contains("active")) renderCal();
-    }
-
-    const openDrawer = () => { $("backdrop").classList.add("open"); $("drawer").classList.add("open"); };
-    const closeDrawer = () => { $("backdrop").classList.remove("open"); $("drawer").classList.remove("open"); };
-    $("btnMenu").onclick = openDrawer; $("backdrop").onclick = closeDrawer;
-    $("dAllToggle").onclick = () => { navFilter = "all"; activeChip = "Todos"; closeDrawer(); render(); };
-    document.querySelectorAll(".drawer [data-nav]").forEach(b => b.onclick = () => { navFilter = b.dataset.nav; closeDrawer(); render(); });
-    $("btnEmptyTrash").onclick = () => { db.notes = db.notes.filter(n => !n.trashed); save(); render(); toast("Reciclagem esvaziada"); };
-    $("dTheme").onclick = () => { db.dark = !db.dark; save(); render(); };
-    $("dBackup").onclick = () => downloadFile(JSON.stringify(db, null, 2), `sistema-offline-${todayISO()}.json`);
-    $("btnMore").onclick = e => { e.stopPropagation(); $("popover").classList.toggle("open"); };
-    document.addEventListener("click", e => {
-      $("popover").classList.remove("open"); $("edMenu").classList.remove("open");
-      if (!e.target.closest("#btnAlignPop, #alignPopover")) $("alignPopover").classList.remove("open");
-      if (!e.target.closest("#btnSizePop, #sizePopover")) $("sizePopover").classList.remove("open");
-      if (!e.target.closest("#dsZoomBadge, #dsZoomPop")) $("dsZoomPop").classList.remove("open");
-      if (!e.target.closest("#dsMenu, #dsMore")) $("dsMenu").classList.remove("open");
-    });
-    $("opView").onclick = () => { db.viewMode = db.viewMode === "grid" ? "list" : "grid"; save(); render(); };
-    $("opSelect").onclick = () => { selectMode = true; selectedIds.clear(); syncSelectionBar(); render(); };
-    $("opSort").onclick = () => { db.sortBy = db.sortBy === "updated" ? "title" : "updated"; save(); render(); toast(db.sortBy === "title" ? "Ordenado por título" : "Ordenado por data"); };
-    $("selClose").onclick = () => { selectMode = false; selectedIds.clear(); syncSelectionBar(); render(); };
-    $("selArchive").onclick = () => { db.notes.forEach(n => { if (selectedIds.has(n.id)) n.archived = !n.archived; }); selectMode = false; selectedIds.clear(); save(); syncSelectionBar(); render(); toast("Arquivamento atualizado"); };
-    $("selTrash").onclick = () => { db.notes.forEach(n => { if (selectedIds.has(n.id)) n.trashed = true; }); selectMode = false; selectedIds.clear(); save(); syncSelectionBar(); render(); toast("Movido para a reciclagem"); };
-    $("selMove").onclick = () => {
-      const names = db.categories.map(c => c.name); if (!names.length) return;
-      db.notes.forEach(n => { if (selectedIds.has(n.id)) n.category = names[0]; });
-      selectMode = false; selectedIds.clear(); save(); syncSelectionBar(); render(); toast(`Movidas para ${names[0]}`);
-    };
-    $("opSync").onclick = () => { save(); location.reload(); };
-    $("opImport").onclick = () => $("jsonInput").click();
-    $("jsonInput").onchange = async e => {
-      const f = e.target.files?.[0]; if (!f) return;
-      const parsed = parseSafeDb(JSON.parse(await f.text())?.db || await f.text());
-      if (!parsed) { toast("Ficheiro inválido"); return; }
-      db = parsed; save(); render(); toast("Cópia de segurança restaurada");
-    };
-    $("btnCatMgr").onclick = $("dOpenCatMgr").onclick = () => { closeDrawer(); renderCats(); $("catModal").classList.add("open"); };
-    $("closeCatModal").onclick = () => $("catModal").classList.remove("open");
-    $("catAddBtn").onclick = () => { const v = $("catInput").value.trim(); if (!v) return; db.categories.push({ id: uid(), name: v, locked: false, hidden: false }); $("catInput").value = ""; save(); renderCats(); render(); };
-    function renderCats() { $("catRows").innerHTML = db.categories.map((c, i) => `<div class="cat-row"><strong>${esc(c.name)}</strong><button class="mini" onclick="db.categories.splice(${i},1);save();renderCats();render();">✕</button></div>`).join(""); }
-    $("btnSearch").onclick = () => { $("searchModal").classList.add("open"); $("searchInput").focus(); };
-    $("closeSearch").onclick = () => $("searchModal").classList.remove("open");
-    $("searchInput").oninput = () => { const q = $("searchInput").value.trim().toLowerCase(); $("searchOut").innerHTML = db.notes.filter(n => !n.trashed && ((n.title||"")+" "+strip(n.body)).toLowerCase().includes(q)).map(n => `<div class="note-card" style="margin-bottom:8px;" onclick="$('searchModal').classList.remove('open');openEditor(db.notes.find(x=>x.id==='${n.id}'))"><div class="note-title">${esc(n.title||"Sem título")}</div></div>`).join(""); };
-
-    $("btnCal").onclick = $("dCal").onclick = () => { closeDrawer(); $("viewNotes").classList.remove("active"); $("viewCal").classList.add("active"); renderCal(); };
-    $("calBack").onclick = () => { $("viewCal").classList.remove("active"); $("viewNotes").classList.add("active"); render(); };
-    $("calPrev").onclick = () => { calDate = new Date(calDate.getFullYear(), calDate.getMonth() - 1, 1); renderCal(); };
-    $("calNext").onclick = () => { calDate = new Date(calDate.getFullYear(), calDate.getMonth() + 1, 1); renderCal(); };
-    $("calToday").onclick = () => { const now = new Date(); calDate = new Date(now.getFullYear(), now.getMonth(), 1); selISO = todayISO(); renderCal(); toast("Hoje selecionado"); };
-
-    function renderCal() {
-      const y = calDate.getFullYear(), m = calDate.getMonth();
-      $("calLabel").textContent = `${new Date(y, m, 1).toLocaleDateString("pt-PT", { month: "long" })}/${y}`;
-      const first = new Date(y, m, 1).getDay(), total = new Date(y, m + 1, 0).getDate(), prevTotal = new Date(y, m, 0).getDate();
-      const noteDates = new Set(db.notes.filter(n => !n.trashed && n.isoDate).map(n => n.isoDate));
-      let h = "";
-      for (let i = first - 1; i >= 0; i--) h += `<button type="button" class="cal-day muted" disabled>${prevTotal - i}</button>`;
-      for (let d = 1; d <= total; d++) {
-        const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const cls = ["cal-day", iso === selISO ? "selected" : "", noteDates.has(iso) ? "has-note" : ""].filter(Boolean).join(" ");
-        h += `<button type="button" class="${cls}" data-iso="${iso}">${d}</button>`;
-      }
-      const trailing = (7 - ((first + total) % 7)) % 7;
-      for (let t = 1; t <= trailing; t++) h += `<button type="button" class="cal-day muted" disabled>${t}</button>`;
-      $("calDays").innerHTML = h;
-      $("calDays").querySelectorAll("[data-iso]").forEach(btn => btn.onclick = () => { selISO = btn.dataset.iso; renderCal(); });
-      const dayNotes = db.notes.filter(n => !n.trashed && n.isoDate === selISO);
-      $("calItems").innerHTML = `<div class="cal-notes-title">Notas</div>` + (dayNotes.length
-        ? dayNotes.map(n => {
-            const dt = n.updatedAt ? new Date(n.updatedAt).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) : "";
-            return `<div class="cal-note-card" data-id="${n.id}"><div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snip">${esc(strip(n.body) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""))}</div><div class="cal-note-time">${dt}</div></div>`;
-          }).join("")
-        : `<div style="color:var(--muted);font-size:0.86rem;">Nenhuma nota neste dia.</div>`);
-      $("calItems").querySelectorAll(".cal-note-card").forEach(card => card.onclick = () => openEditor(db.notes.find(x => x.id === card.dataset.id)));
-    }
-
-    let dragFromIdx = null;
-    function syncChecklistVisibility() { $("chkWrap").classList.toggle("open", checks.length > 0); }
-    function focusCheckInput(index) { const inputs = $("chkBox").querySelectorAll('input[type="text"]'); inputs[Math.max(0, Math.min(index, inputs.length - 1))]?.focus(); }
-    function addCheckAt(index, focusIt = false) { checks.splice(index, 0, { text: "", done: false }); renderChecks(focusIt ? index : -1); scheduleAutosave(); }
-    function renderChecks(focusIndex = -1) {
-      syncChecklistVisibility(); const box = $("chkBox");
-      box.innerHTML = checks.map((c, i) => `
-        <div class="chk-row ${c.done ? "done" : ""}" data-idx="${i}" draggable="true">
-          <span class="chk-handle" title="Arrastar">=</span>
-          <input type="checkbox" class="chk-check" ${c.done ? "checked" : ""} />
-          <input type="text" value="${esc(c.text)}" enterkeyhint="enter" placeholder="" />
-          <button type="button" class="chk-del" title="Apagar item">✕</button>
-        </div>
-      `).join("");
-      box.querySelectorAll(".chk-row").forEach((row, i) => {
-        const cb = row.querySelector('input[type="checkbox"]'), inp = row.querySelector('input[type="text"]'), del = row.querySelector(".chk-del");
-        cb.onchange = () => { checks[i].done = cb.checked; row.classList.toggle("done", cb.checked); scheduleAutosave(); };
-        inp.oninput = () => { checks[i].text = inp.value; scheduleAutosave(); };
-        inp.addEventListener("keydown", e => {
-          if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); addCheckAt(i + 1, true); }
-          else if (e.key === "Backspace" && inp.value === "" && inp.selectionStart === 0) {
-            e.preventDefault(); checks.splice(i, 1); renderChecks(-1); scheduleAutosave();
-            if (checks.length > 0) focusCheckInput(Math.max(0, i - 1)); else $("edBody").focus();
-          }
-        });
-        del.onclick = () => { checks.splice(i, 1); renderChecks(-1); scheduleAutosave(); if (checks.length > 0) focusCheckInput(Math.max(0, i - 1)); };
-        row.addEventListener("dragstart", () => { dragFromIdx = i; });
-        row.addEventListener("dragover", e => { e.preventDefault(); row.classList.add("drag-over"); });
-        row.addEventListener("dragleave", () => row.classList.remove("drag-over"));
-        row.addEventListener("drop", e => { e.preventDefault(); row.classList.remove("drag-over"); if (dragFromIdx === null || dragFromIdx === i) return; const [m] = checks.splice(dragFromIdx, 1); checks.splice(i, 0, m); dragFromIdx = null; renderChecks(-1); scheduleAutosave(); });
-      });
-      if (focusIndex >= 0) requestAnimationFrame(() => focusCheckInput(focusIndex));
-    }
-    $("chkAddItem").onclick = $("tbChk").onclick = () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); addCheckAt(checks.length, false); };
-
-    function applyEditorBg() { $("editor").style.background = bgVal || "var(--editor-bg)"; }
-    function renderEmojiPanel() {
-      const cats = Object.keys(EMOJI_CATS), curCat = $("emojiTabs").dataset.cat || cats[0];
-      $("emojiTabs").innerHTML = cats.map(c => `<button type="button" class="mini ${c === curCat ? "active" : ""}" onclick="$('emojiTabs').dataset.cat='${c}';renderEmojiPanel()">${c}</button>`).join("");
-      $("emojiGrid").innerHTML = (EMOJI_CATS[curCat] || []).map(em => `<button type="button" class="emoji-btn" onclick="insertEmoji('${em}')">${em}</button>`).join("");
-    }
-    window.insertEmoji = em => { ensureEditorSelection(); document.execCommand("insertText", false, em); saveSelection(); updateStats(); scheduleAutosave(); };
-
-    function updateStats() { const t = strip($("edBody").innerHTML); $("edWordCount").textContent = `${t ? t.split(/\s+/).length : 0} palavras · ${t.length} caracteres`; }
-    function openEditor(note, isoOverride) {
-      editing = note ? { ...note } : { isoDate: isoOverride || selISO };
-      $("edCat").innerHTML = ["Sem categoria", ...db.categories.map(c => c.name)].map(c => `<option ${c === (note?.category || "Sem categoria") ? "selected" : ""}>${esc(c)}</option>`).join("");
-      $("edTitle").value = note?.title || ""; $("edBody").innerHTML = sanitizePastedHtml(note?.body || "");
-      syncPasteColorsOnThemeChange();
-      checks = note?.checks ? JSON.parse(JSON.stringify(note.checks)) : [];
-      drawingData = note?.drawing || ""; drawBgMode = note?.drawBgMode || "blank"; imgData = note?.image || ""; audioData = note?.audio || "";
-      bgVal = note?.bg || ""; tagsVal = note?.tags ? [...note.tags] : [];
-      pinnedVal = !!note?.pinned; reminderVal = note?.reminder || ""; passwordVal = note?.password || "";
-      $("qPinLbl").textContent = pinnedVal ? "Fixado" : "Fixar"; $("qLockLbl").textContent = passwordVal ? "Desbloquear" : "Bloquear";
-      $("edDate").textContent = (editing.isoDate || todayISO()) + (reminderVal ? ` · ⏰ ${reminderVal}` : "");
-      applyEditorBg();
-      $("edImg").src = imgData; $("edImg").style.display = imgData ? "block" : "none";
-      $("audioCard").classList.toggle("open", !!audioData); $("audioPlayer").src = audioData;
-      $("edStatus").textContent = "Guardado offline";
-      Object.keys(activeTextFormats).forEach(k => { activeTextFormats[k] = false; });
-      syncFmtButtonsUI(); renderChecks(-1); updateStats(); $("editor").classList.add("open");
-    }
-    $("fabNotes").onclick = () => openEditor(null, todayISO());
-    $("fabCal").onclick = () => openEditor(null, selISO);
-    $("edTitle").oninput = scheduleAutosave;
-    $("edBody").addEventListener("paste", e => {
-      e.preventDefault();
-      const cd = e.clipboardData || window.clipboardData;
-      const html = cd?.getData("text/html"), text = cd?.getData("text/plain") || "";
-      const cleanHtml = html ? sanitizePastedHtml(html) : esc(text).replace(/\r?\n/g, "<br>");
-      ensureEditorSelection(); document.execCommand("insertHTML", false, cleanHtml);
-      syncPasteColorsOnThemeChange(); saveSelection(); updateStats(); scheduleAutosave();
-    });
-    $("edBody").oninput = () => { updateStats(); saveSelection(); scheduleAutosave(); };
-    $("edBody").addEventListener("mouseup", () => { saveSelection(); syncFmtToolbarFromSelection(); });
-    $("edBody").addEventListener("keyup", () => { saveSelection(); syncFmtToolbarFromSelection(); });
-    $("edCat").onchange = scheduleAutosave;
-
-    function commitNote(extra = {}) {
-      clearTimeout(autosaveTimer);
-      const cleanChecks = checks.filter(c => (c.text || "").trim() !== "" || c.done);
-      const title = $("edTitle").value.trim(), body = sanitizePastedHtml($("edBody").innerHTML);
-      if (!title && !strip(body) && !cleanChecks.length && !drawingData && !imgData && !audioData && !editing?.id) return;
-      const prev = editing?.id ? db.notes.find(x => x.id === editing.id) : null;
-      const history = Array.isArray(prev?.history) ? [...prev.history] : [];
-      if (prev && !extra.autosaved && (prev.title !== title || prev.body !== body)) { history.unshift({ at: Date.now(), title: prev.title || "", body: prev.body || "" }); if (history.length > 10) history.length = 10; }
-      const rec = {
-        id: editing?.id || uid(), title, body, category: $("edCat").value,
-        checks: cleanChecks, drawing: drawingData, drawBgMode, image: imgData,
-        audio: audioData, bg: bgVal, tags: tagsVal, pinned: pinnedVal,
-        reminder: reminderVal, password: passwordVal,
-        favorite: prev?.favorite || false, archived: prev?.archived || false,
-        isoDate: editing?.isoDate || todayISO(), updatedAt: Date.now(), history, ...extra
-      };
-      delete rec.autosaved;
-      const i = db.notes.findIndex(x => x.id === rec.id);
-      if (i >= 0) db.notes[i] = rec; else db.notes.unshift(rec);
-      save(); editing = rec;
-    }
-
-    $("edSave").onclick = () => { commitNote(); $("editor").classList.remove("open"); render(); toast("Guardado offline"); };
-    $("edUndo").onclick = () => execEd("undo"); $("edRedo").onclick = () => execEd("redo");
-    $("edShare").onclick = () => openShareModal("note");
-    $("edMore").onclick = e => { e.stopPropagation(); $("edMenu").classList.toggle("open"); };
-    $("qPin").onclick = () => { pinnedVal = !pinnedVal; $("qPinLbl").textContent = pinnedVal ? "Fixado" : "Fixar"; scheduleAutosave(); toast(pinnedVal ? "Nota fixada" : "Nota desafixada"); };
-    $("qRem").onclick = () => {
-      const next = prompt("Horário/lembrete (ex: 18:30 ou 2026-12-30 09:00):", reminderVal || "");
-      if (next === null) return; reminderVal = next.trim();
-      $("edDate").textContent = (editing?.isoDate || todayISO()) + (reminderVal ? ` · ⏰ ${reminderVal}` : "");
-      scheduleAutosave(); toast(reminderVal ? "Lembrete definido" : "Lembrete removido");
-    };
-    $("qLock").onclick = () => {
-      requestLockModal("BLOQUEIO DA NOTA", "Digite uma nova palavra-passe (deixe vazio para remover).", passwordVal, pwd => {
-        passwordVal = pwd || ""; if (editing?.id) unlockedSessionIds.add(editing.id);
-        $("qLockLbl").textContent = passwordVal ? "Desbloquear" : "Bloquear";
-        scheduleAutosave(); toast(passwordVal ? "Palavra-passe definida" : "Bloqueio removido");
-      });
-    };
-    $("tbFont").onclick = () => { $("panelEmoji").classList.remove("open"); $("panelFont").classList.toggle("open"); };
-    $("tbEmoji").onclick = () => { $("panelFont").classList.remove("open"); $("panelEmoji").classList.toggle("open"); renderEmojiPanel(); };
-    $("tbBg").onclick = () => { bgVal = NOTE_BGS[(NOTE_BGS.indexOf(bgVal) + 1) % NOTE_BGS.length]; applyEditorBg(); scheduleAutosave(); toast("Fundo da nota alterado"); };
-    $("tbMic").onclick = async () => {
-      if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
-      if (!navigator.mediaDevices?.getUserMedia) { toast("Microfone indisponível"); return; }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = []; mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = e => { if (e.data.size) audioChunks.push(e.data); };
-        mediaRecorder.onstop = () => {
-          stream.getTracks().forEach(t => t.stop());
-          const r = new FileReader();
-          r.onload = () => { audioData = r.result; $("audioPlayer").src = audioData; $("audioCard").classList.add("open"); scheduleAutosave(); toast("Áudio gravado"); };
-          r.readAsDataURL(new Blob(audioChunks, { type: "audio/webm" }));
-        };
-        mediaRecorder.start(); toast("A gravar... toque em 🎙 novamente para parar");
-      } catch { toast("Permissão de microfone negada"); }
-    };
-    $("audioDel").onclick = () => { audioData = ""; $("audioPlayer").src = ""; $("audioCard").classList.remove("open"); scheduleAutosave(); };
-    $("tbImg").onclick = () => $("imgInput").click();
-    $("imgInput").onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { imgData = r.result; $("edImg").src = imgData; $("edImg").style.display = "block"; scheduleAutosave(); }; r.readAsDataURL(f); };
-    $("tbList").onclick = () => toggleFmt("insertUnorderedList", $("btnListFmt"));
-    $("mDel").onclick = () => { commitNote({ trashed: true }); $("editor").classList.remove("open"); render(); };
-    $("mPdf").onclick = () => { $("edMenu").classList.remove("open"); openPdfPreviewModal("note"); };
-    $("mSyncBackup").onclick = () => { commitNote(); $("dBackup").click(); };
-
-    const DS_PEN_MODELS = [
-      { id: "marker", color: "#7c3aed", width: 14, alpha: 0.9, label: "Caneta aguarela", kind: "marker" },
-      { id: "highlighter", color: "#facc15", width: 22, alpha: 0.45, label: "Marcador", kind: "highlighter" },
-      { id: "pencilBlack", color: "#18181b", width: 4, alpha: 0.95, label: "Lápis preto", kind: "pencil" },
-      { id: "fountain", color: "#0284c7", width: 6, alpha: 0.95, label: "Caneta", kind: "fountain" },
-      { id: "roller", color: "#38bdf8", width: 18, alpha: 0.72, label: "Rolo", kind: "roller" },
-      { id: "eraser", color: "#ffffff", width: 26, alpha: 1, eraser: true, label: "Borracha", kind: "eraser" },
-      { id: "fineliner", color: "#16a34a", width: 2.5, alpha: 1, label: "Fina", kind: "fineliner" },
-      { id: "palettePicker", color: "#ec4899", width: 6, alpha: 1, isPalette: true, label: "Paleta", kind: "palette" }
-    ];
-    let dsPenPool = DS_PEN_MODELS.map(p => ({ ...p })), dsActivePenId = "pencilBlack", dsShapeMode = "free", dsStartPt = null, dsSnapshotBeforeShape = null;
-    const dsCanvas = $("dsCanvas"), dsCtx = dsCanvas.getContext("2d");
-    let dsHistory = [], dsRedoStack = [], dsDrawing = false, dsLandscape = false;
-    let dsZoom = 1.0, dsPanX = 0, dsPanY = 0, dsPanMode = false, dsPanDragging = false, dsPanStart = { x: 0, y: 0 };
-    const activePointers = new Map(); let pinchStartDist = 0, pinchStartZoom = 1;
-
-    function dsSyncUndoRedo() { $("dsUndo").disabled = dsHistory.length <= 1; $("dsRedo").disabled = dsRedoStack.length === 0; }
-    function applyStageTransform() { const pct = Math.round(dsZoom * 100); $("dsStage").style.transform = `translate(${dsPanX}px, ${dsPanY}px) scale(${dsZoom})`; $("dsZoomBadge").textContent = `${pct}%`; $("dsZoomLbl").textContent = `${pct}%`; $("dsZoomRange").value = String(pct); }
-    function setZoomPercent(pct) { dsZoom = Math.max(64, Math.min(400, Number(pct) || 100)) / 100; applyStageTransform(); }
-
-    $("dsZoomBadge").onclick = e => { e.stopPropagation(); $("dsZoomPop").classList.toggle("open"); };
-    $("dsZoomRange").oninput = e => setZoomPercent(e.target.value);
-    $("dsZoomPop").querySelectorAll("[data-zoom]").forEach(b => b.onclick = () => setZoomPercent(b.dataset.zoom));
-    $("dsPanBtn").onclick = () => { dsPanMode = !dsPanMode; $("dsPanBtn").classList.toggle("active", dsPanMode); toast(dsPanMode ? "Modo Mover ativo (sem riscar)" : "Modo Desenho ativo"); };
-
-    const getActivePen = () => dsPenPool.find(p => p.id === dsActivePenId) || dsPenPool[2];
-    function syncPenControls() {
-      const pen = getActivePen();
-      $("dsActivePenName").textContent = pen.label; $("dsColorDot").style.background = pen.eraser ? "#ffffff" : pen.color;
-      $("dsWidthRange").value = String(pen.width); $("dsWidthLbl").textContent = `${pen.width}px`;
-      $("dsPenPreviewPath").setAttribute("stroke", pen.color); $("dsPenPreviewPath").setAttribute("stroke-width", String(Math.max(2, Math.min(18, pen.width))));
-      const eSize = Math.max(14, Math.min(96, pen.width * 2));
-      $("dsEraserCircle").style.width = `${eSize}px`; $("dsEraserCircle").style.height = `${eSize}px`;
-    }
-    function renderDsDock() {
-      $("dsDock").innerHTML = dsPenPool.map(p => p.isPalette
-        ? `<button type="button" class="ds-pen" data-pid="${p.id}"><div class="ds-palette-body"><div class="ds-palette-core"></div></div><span class="ds-pen-lbl">Paleta</span></button>`
-        : `<button type="button" class="ds-pen ${dsActivePenId === p.id ? "active" : ""}" data-pid="${p.id}"><div class="ds-pen-tip" style="border-bottom-color:${p.eraser ? "#e2e8f0" : p.color};"></div><div class="ds-pen-body" style="background:${p.eraser ? "#f8fafc" : p.color};">${p.kind === "pencil" ? '<div class="ds-pen-band"></div>' : ""}</div><span class="ds-pen-lbl">${p.label}</span></button>`
-      ).join("");
-      $("dsDock").querySelectorAll(".ds-pen").forEach(btn => {
-        btn.onclick = () => {
-          const p = dsPenPool.find(x => x.id === btn.dataset.pid); if (!p) return;
-          if (p.isPalette) { openColorPicker("drawPen", getActivePen().color, hex => { getActivePen().color = hex; renderDsDock(); }); return; }
-          dsPanMode = false; $("dsPanBtn").classList.remove("active");
-          const same = dsActivePenId === p.id; dsActivePenId = p.id; renderDsDock(); syncPenControls();
-          $("dsPenPop").classList.remove("open"); $("dsEraserPop").classList.remove("open");
-          if (!same) { if (p.eraser) { $("dsEraserSizeSlider").value = p.width; $("dsEraserPop").classList.add("open"); } else { $("dsPenPopTitle").textContent = p.label; $("dsPenSizeSlider").value = p.width; $("dsPenPop").classList.add("open"); } }
-        };
-      });
-      syncPenControls();
-    }
-
-    function paintDsBackground() {
-      const preset = BG_PRESETS.find(b => b.id === drawBgMode) || BG_PRESETS[0];
-      dsCtx.fillStyle = preset.bg; dsCtx.fillRect(0, 0, dsCanvas.width, dsCanvas.height); dsCtx.save();
-      if (preset.id === "lined") { dsCtx.strokeStyle = "rgba(109,40,217,0.16)"; dsCtx.lineWidth = 2; for (let y = 70; y < dsCanvas.height; y += 44) { dsCtx.beginPath(); dsCtx.moveTo(0, y); dsCtx.lineTo(dsCanvas.width, y); dsCtx.stroke(); } }
-      else if (preset.id === "grid") { dsCtx.strokeStyle = "rgba(15,23,42,0.09)"; dsCtx.lineWidth = 1.5; for (let x = 0; x <= dsCanvas.width; x += 40) { dsCtx.beginPath(); dsCtx.moveTo(x, 0); dsCtx.lineTo(x, dsCanvas.height); dsCtx.stroke(); } for (let y = 0; y <= dsCanvas.height; y += 40) { dsCtx.beginPath(); dsCtx.moveTo(0, y); dsCtx.lineTo(dsCanvas.width, y); dsCtx.stroke(); } }
-      else if (preset.id === "dots") { dsCtx.fillStyle = "rgba(15,23,42,0.22)"; for (let x = 24; x < dsCanvas.width; x += 36) for (let y = 24; y < dsCanvas.height; y += 36) { dsCtx.beginPath(); dsCtx.arc(x, y, 2.2, 0, Math.PI * 2); dsCtx.fill(); } }
-      dsCtx.restore();
-    }
-    function pushDsHistory() { dsHistory.push(dsCanvas.toDataURL("image/png")); if (dsHistory.length > 25) dsHistory.shift(); dsRedoStack = []; dsSyncUndoRedo(); }
-    function loadImgToDs(src) {
-      paintDsBackground();
-      if (!src) { dsHistory = [dsCanvas.toDataURL("image/png")]; dsRedoStack = []; dsSyncUndoRedo(); return; }
-      const img = new Image();
-      img.onload = () => { dsCtx.drawImage(img, 0, 0, dsCanvas.width, dsCanvas.height); dsHistory = [dsCanvas.toDataURL("image/png")]; dsRedoStack = []; dsSyncUndoRedo(); };
-      img.src = src;
-    }
-
-    const dsPt = e => { const r = dsCanvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (dsCanvas.width / r.width), y: (e.clientY - r.top) * (dsCanvas.height / r.height) }; };
-    $("dsCanvasWrap").addEventListener("pointerdown", e => {
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (activePointers.size === 2) { dsDrawing = false; dsPanDragging = false; const pts = [...activePointers.values()]; pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y); pinchStartZoom = dsZoom; return; }
-      if (dsPanMode) { dsPanDragging = true; dsPanStart = { x: e.clientX - dsPanX, y: e.clientY - dsPanY }; return; }
-      if (e.target !== dsCanvas) return;
-      dsDrawing = true; const p = dsPt(e); const pen = getActivePen(); dsStartPt = p;
-      dsSnapshotBeforeShape = dsCtx.getImageData(0, 0, dsCanvas.width, dsCanvas.height);
-      dsCtx.save(); dsCtx.globalAlpha = pen.alpha; dsCtx.strokeStyle = pen.eraser ? "#ffffff" : pen.color; dsCtx.lineWidth = pen.width; dsCtx.lineCap = "round"; dsCtx.lineJoin = "round";
-      dsCtx.beginPath(); dsCtx.moveTo(p.x, p.y);
-    });
-    $("dsCanvasWrap").addEventListener("pointermove", e => {
-      if (!activePointers.has(e.pointerId)) return;
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (activePointers.size === 2 && pinchStartDist > 0) { const pts = [...activePointers.values()]; setZoomPercent(pinchStartZoom * (Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) / pinchStartDist) * 100); return; }
-      if (dsPanDragging) { dsPanX = e.clientX - dsPanStart.x; dsPanY = e.clientY - dsPanStart.y; applyStageTransform(); return; }
-      if (!dsDrawing || e.target !== dsCanvas) return;
-      const p = dsPt(e); const pen = getActivePen();
-      if (dsShapeMode !== "free" && dsStartPt && dsSnapshotBeforeShape) {
-        dsCtx.putImageData(dsSnapshotBeforeShape, 0, 0); dsCtx.save(); dsCtx.globalAlpha = pen.alpha; dsCtx.strokeStyle = pen.eraser ? "#ffffff" : pen.color; dsCtx.lineWidth = pen.width; dsCtx.lineCap = "round"; dsCtx.lineJoin = "round";
-        dsCtx.beginPath();
-        if (dsShapeMode === "line") { dsCtx.moveTo(dsStartPt.x, dsStartPt.y); dsCtx.lineTo(p.x, p.y); }
-        else if (dsShapeMode === "circle") { dsCtx.ellipse((dsStartPt.x + p.x) / 2, (dsStartPt.y + p.y) / 2, Math.max(4, Math.abs(p.x - dsStartPt.x) / 2), Math.max(4, Math.abs(p.y - dsStartPt.y) / 2), 0, 0, Math.PI * 2); }
-        else if (dsShapeMode === "rect") { dsCtx.strokeRect(dsStartPt.x, dsStartPt.y, p.x - dsStartPt.x, p.y - dsStartPt.y); }
-        dsCtx.stroke(); dsCtx.restore(); return;
-      }
-      dsCtx.lineTo(p.x, p.y); dsCtx.stroke(); dsCtx.beginPath(); dsCtx.moveTo(p.x, p.y);
-    });
-    window.addEventListener("pointerup", e => {
-      activePointers.delete(e.pointerId); if (activePointers.size < 2) pinchStartDist = 0; dsPanDragging = false;
-      if (dsDrawing) { dsDrawing = false; dsCtx.restore(); pushDsHistory(); }
-    });
-
-    $("dsWidthRange").oninput = e => { getActivePen().width = Number(e.target.value) || 4; syncPenControls(); };
-    $("dsPenSizeSlider").oninput = e => { getActivePen().width = Number(e.target.value) || 4; syncPenControls(); };
-    $("dsEraserSizeSlider").oninput = e => { getActivePen().width = Number(e.target.value) || 26; syncPenControls(); };
-    $("dsLineRow").querySelectorAll(".ds-line-btn").forEach(b => b.onclick = () => { dsShapeMode = b.dataset.shape; $("dsLineRow").querySelectorAll(".ds-line-btn").forEach(x => x.classList.toggle("active", x === b)); });
-    $("dsEraseAllBtn").onclick = () => { paintDsBackground(); pushDsHistory(); $("dsEraserPop").classList.remove("open"); };
-    $("dsColorBtn").onclick = () => openColorPicker("drawPen", getActivePen().color, hex => { getActivePen().color = hex; renderDsDock(); });
-    $("dsToggleFloat").onclick = () => { const w = $("dsFloatTools"); w.classList.toggle("collapsed"); $("dsToggleFloat").textContent = w.classList.contains("collapsed") ? "‹" : "›"; };
-
-    function renderDbgModal() {
-      const cats = ["Todos", ...new Set(BG_PRESETS.map(b => b.cat))];
-      $("dbgTabs").innerHTML = cats.map(c => `<button type="button" class="dbg-tab ${c === dbgCategory ? "active" : ""}" onclick="dbgCategory='${c}';renderDbgModal()">${c}</button>`).join("");
-      const items = BG_PRESETS.filter(b => dbgCategory === "Todos" || b.cat === dbgCategory);
-      $("dbgGrid").innerHTML = items.map(b => `<div class="dbg-card ${b.id === dbgSelectedId ? "selected" : ""}" style="background:${b.bg};background-image:${b.pattern || "none"};background-size:24px 24px;" onclick="dbgSelectedId='${b.id}';renderDbgModal()">${b.id === "dots" ? '<span class="dbg-badge-new">NOVO</span>' : ""}<span>${b.label}</span></div>`).join("");
-      const cur = BG_PRESETS.find(b => b.id === dbgSelectedId) || BG_PRESETS[0];
-      $("dbgPreview").style.background = cur.bg; $("dbgPreview").style.backgroundImage = cur.pattern || "none"; $("dbgPreview").style.backgroundSize = "24px 24px";
-    }
-
-    $("tbDraw").onclick = () => { dsZoom = 1.0; dsPanX = 0; dsPanY = 0; dsPanMode = false; $("dsPanBtn").classList.remove("active"); applyStageTransform(); renderDsDock(); loadImgToDs(drawingData || imgData || ""); $("drawStudio").classList.add("open"); };
-    $("dsBackQuadros").onclick = () => { $("dsMenu").classList.remove("open"); $("drawStudio").classList.remove("open"); toast("Alterações descartadas"); };
-    $("dsUndo").onclick = () => { if (dsHistory.length <= 1) return; dsRedoStack.push(dsHistory.pop()); const img = new Image(); img.onload = () => { dsCtx.clearRect(0, 0, dsCanvas.width, dsCanvas.height); dsCtx.drawImage(img, 0, 0); dsSyncUndoRedo(); }; img.src = dsHistory[dsHistory.length - 1]; };
-    $("dsRedo").onclick = () => { if (!dsRedoStack.length) return; const next = dsRedoStack.pop(); dsHistory.push(next); const img = new Image(); img.onload = () => { dsCtx.clearRect(0, 0, dsCanvas.width, dsCanvas.height); dsCtx.drawImage(img, 0, 0); dsSyncUndoRedo(); }; img.src = next; };
-    $("dsClearBtn").onclick = () => { paintDsBackground(); pushDsHistory(); };
-    $("dsSave").onclick = () => { drawingData = dsCanvas.toDataURL("image/png"); imgData = drawingData; $("edImg").src = imgData; $("edImg").style.display = "block"; commitNote({ drawing: drawingData, drawBgMode, image: imgData }); $("drawStudio").classList.remove("open"); render(); toast("Desenho guardado offline"); };
-    $("dsShareTop").onclick = () => openShareModal("drawing");
-    $("dsMore").onclick = e => { e.stopPropagation(); $("dsMenu").classList.toggle("open"); };
-    $("dsShareImg").onclick = () => openShareModal("drawing");
-    $("dsSharePdf").onclick = () => { $("dsMenu").classList.remove("open"); openPdfPreviewModal("drawing"); };
-    $("dsDelete").onclick = () => { drawingData = ""; imgData = ""; $("edImg").style.display = "none"; $("drawStudio").classList.remove("open"); scheduleAutosave(); };
-    $("dsBgBtn").onclick = $("dsMenuQuadros").onclick = () => { $("dsMenu").classList.remove("open"); dbgSelectedId = drawBgMode; renderDbgModal(); $("drawBgModal").classList.add("open"); };
-    $("dbgClose").onclick = () => $("drawBgModal").classList.remove("open");
-    $("dbgPortrait").onclick = () => { dsLandscape = false; $("dsStage").classList.remove("landscape"); $("dbgPreview").classList.remove("landscape"); $("dbgPortrait").classList.add("active"); $("dbgLandscape").classList.remove("active"); };
-    $("dbgLandscape").onclick = () => { dsLandscape = true; $("dsStage").classList.add("landscape"); $("dbgPreview").classList.add("landscape"); $("dbgLandscape").classList.add("active"); $("dbgPortrait").classList.remove("active"); };
-    $("dbgConfirm").onclick = () => { drawBgMode = dbgSelectedId; paintDsBackground(); pushDsHistory(); $("drawBgModal").classList.remove("open"); toast("Quadro aplicado"); };
-
-    window.addEventListener("beforeunload", () => { if ($("editor").classList.contains("open")) commitNote({ autosaved: true }); save(); });
-    document.addEventListener("visibilitychange", () => { if (document.hidden) { if ($("editor").classList.contains("open")) commitNote({ autosaved: true }); save(); } });
-
-    async function initOfflinePersistence() {
-      if (navigator.storage?.persist) { try { await navigator.storage.persist(); } catch {} }
-      const idbDb = parseSafeDb(await idbReadSnapshot());
-      if (idbDb && idbDb.notes.length > db.notes.length) { db = idbDb; save(); render(); } else { save(); }
-    }
-
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=5.0").catch(() => {}));
-    render();
-    initOfflinePersistence();
-  </script>
+<header class="appbar">
+<div class="appbar-left">
+<span class="title-txt">Sistema</span>
+<button class="pill" id="btnTheme" type="button">Tema</button>
+</div>
+<div class="appbar-right">
+<button class="icon-btn" id="btnExport" type="button" title="Exportar JSON">💾</button>
+</div>
+</header>
+​<main class="main">
+<div class="notes-grid" id="notesList"></div>
+</main>
+​<button class="fab" id="fabNew" type="button" aria-label="Nova nota">+</button>
+​<section class="editor" id="editor">
+<div class="ed-top">
+<button class="mini active" id="edSave" type="button">Guardar</button>
+<div style="display:flex;gap:6px;">
+<button class="mini" id="edColorText" type="button">Cor texto</button>
+<button class="mini" id="edClose" type="button">Fechar</button>
+</div>
+</div>
+<div class="ed-body">
+<input class="ed-title" id="edTitle" placeholder="Título da nota" />
+<div class="ed-rich" id="edBody" contenteditable="true"></div>
+<div class="ed-actions">
+<button class="mini" id="btnPickPhoto" type="button">🖼 Foto</button>
+<button class="mini" id="btnRotatePhoto" type="button">↻ Girar 90°</button>
+<button class="mini" id="btnSavePhotoDb" type="button">💾 Guardar foto (IDB)</button>
+</div>
+<input type="file" id="photoInput" accept="image/*" hidden />
+<img id="edImg" alt="Imagem da nota" />
+</div>
+</section>
+​<section class="img-viewer" id="imgViewerModal" role="dialog" aria-modal="true">
+<header class="iv-top">
+<button class="mini" id="ivBack" type="button">← Voltar</button>
+<div id="ivEditTopActions" style="display:none;gap:6px;">
+<button class="mini" id="ivUndo" type="button">Desfazer</button>
+<button class="mini" id="ivAddText" type="button">+ Texto</button>
+<button class="mini" id="ivBakeText" type="button">Fundir texto</button>
+<button class="mini active" id="ivApplySave" type="button">Salvar</button>
+</div>
+</header>
+<div class="iv-stage">
+<div class="iv-canvas-wrap">
+<img id="ivImg" alt="Visualização" />
+<canvas id="ivEditCanvas"></canvas>
+<div class="iv-text-overlay" id="ivTextOverlay"></div>
+</div>
+</div>
+<nav class="iv-bar">
+<button class="iv-btn" id="ivEdit" type="button">✎ Editar</button>
+<button class="iv-btn" id="ivRotate" type="button">↻ Girar 90°</button>
+<button class="iv-btn" id="ivSaveDb" type="button">💾 IDB</button>
+<button class="iv-btn" id="ivRemove" type="button">🗑 Remover</button>
+</nav>
+<nav class="iv-edit-bar">
+<button class="iv-btn active" data-tool="pen" type="button">✎ Caneta</button>
+<button class="iv-btn" data-tool="highlight" type="button">🖍 Realçar</button>
+<button class="iv-btn" data-tool="text" type="button">T Texto</button>
+<button class="iv-btn" id="ivPickColor" type="button">🎨 Cor</button>
+</nav>
+</section>
+​<div class="hsv-backdrop" id="hsvModal">
+<div class="hsv-card">
+<strong>Selecionar cor</strong>
+<label class="hsv-row">Matiz <input type="range" id="hsvH" min="0" max="360" value="0" /></label>
+<label class="hsv-row">Saturação <input type="range" id="hsvS" min="0" max="100" value="85" /></label>
+<label class="hsv-row">Valor <input type="range" id="hsvV" min="0" max="100" value="95" /></label>
+<div class="hsv-bottom">
+<span id="hsvHex">#f22424</span>
+<div class="hsv-box" id="hsvBox"></div>
+</div>
+<div class="hsv-actions">
+<button class="hsv-btn" id="hsvCancel" type="button">Cancelar</button>
+<button class="hsv-btn" id="hsvConfirm" type="button">Definir</button>
+</div>
+</div>
+</div>
+​<div class="toast" id="toast"></div>
+​<script>
+const DB_KEY = "sistema_notes_v1";
+const MEDIA_DB = "sistema_media_db";
+const MEDIA_STORE = "photos";
+const $ = id => document.getElementById(id);
+const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&","<":"<",">":">" }[c]));
+​let notes = JSON.parse(localStorage.getItem(DB_KEY) || "[]");
+let currentNoteId = null;
+let currentPhotoData = "";
+let photoAngle = 0;
+let hsvCallback = null;
+​function toast(msg) {
+const t = $("toast");
+t.textContent = msg;
+t.classList.add("show");
+clearTimeout(toast._t);
+toast._t = setTimeout(() => t.classList.remove("show"), 1900);
+}
+​function saveNotes() {
+try { localStorage.setItem(DB_KEY, JSON.stringify(notes)); } catch {}
+}
+​// 1. Persistência de foto no IndexedDB
+function openMediaDb() {
+return new Promise((res, rej) => {
+const req = indexedDB.open(MEDIA_DB, 1);
+req.onupgradeneeded = () => req.result.createObjectStore(MEDIA_STORE);
+req.onsuccess = () => res(req.result);
+req.onerror = () => rej(req.error);
+});
+}
+​async function savePhotoToIdb(key, dataUrl) {
+if (!dataUrl) return;
+const resp = await fetch(dataUrl);
+const blob = await resp.blob();
+const db = await openMediaDb();
+const tx = db.transaction(MEDIA_STORE, "readwrite");
+tx.objectStore(MEDIA_STORE).put(blob, key);
+await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+toast("Foto salva no IndexedDB");
+}
+​async function loadPhotoFromIdb(key) {
+try {
+const db = await openMediaDb();
+const tx = db.transaction(MEDIA_STORE, "readonly");
+const req = tx.objectStore(MEDIA_STORE).get(key);
+const blob = await new Promise(res => { req.onsuccess = () => res(req.result || null); req.onerror = () => res(null); });
+if (!blob) return "";
+return await new Promise(res => {
+const r = new FileReader();
+r.onload = () => res(r.result || "");
+r.readAsDataURL(blob);
+});
+} catch { return ""; }
+}
+​// 2. Seletor HSV unificado
+function hsvToHex(h, s, v) {
+s /= 100; v /= 100;
+const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c;
+let r = 0, g = 0, b = 0;
+if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
+else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
+else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+const toHex = n => Math.round((n + m) * 255).toString(16).padStart(2, "0");
+return #${toHex(r)}${toHex(g)}${toHex(b)};
+}
+function updateHsvPreview() {
+const hex = hsvToHex(Number(("hsvH").value), Number(("hsvS").value), Number($("hsvV").value));
+$("hsvHex").textContent = hex;
+$("hsvBox").style.background = hex;
+return hex;
+}
+function openHsvPicker(cb) {
+hsvCallback = cb;
+$("hsvModal").classList.add("open");
+updateHsvPreview();
+}
+$("hsvH").oninput = $("hsvS").oninput = $("hsvV").oninput = updateHsvPreview;
+$("hsvCancel").onclick = () => { $("hsvModal").classList.remove("open"); hsvCallback = null; };
+$("hsvConfirm").onclick = () => {
+const hex = updateHsvPreview();
+$("hsvModal").classList.remove("open");
+if (hsvCallback) hsvCallback(hex);
+};
+​// Rotação via Canvas
+function rotateDataUrl(src, deg, cb) {
+const img = new Image();
+img.onload = () => {
+const rad = (deg * Math.PI) / 180;
+const swap = deg % 180 !== 0;
+const c = document.createElement("canvas");
+c.width = swap ? img.height : img.width;
+c.height = swap ? img.width : img.height;
+const ctx = c.getContext("2d");
+ctx.translate(c.width / 2, c.height / 2);
+ctx.rotate(rad);
+ctx.drawImage(img, -img.width / 2, -img.height / 2);
+cb(c.toDataURL("image/jpeg", 0.9));
+};
+img.src = src;
+}
+​// 3. Editor interno de imagem + camadas de texto arrastáveis
+const ivCanvas = $("ivEditCanvas"), ivCtx = ivCanvas.getContext("2d");
+let ivTool = "pen", ivColor = "#facc15", ivDrawing = false, ivLast = null, ivHistory = [], ivTextLayers = [], ivDrag = null;
+​function renderIvTexts() {
+const ov = $("ivTextOverlay");
+ov.innerHTML = "";
+ivTextLayers.forEach(item => {
+const el = document.createElement("div");
+el.className = "iv-text-item";
+el.textContent = item.text;
+el.style.left = ${item.x * 100}%;
+el.style.top = ${item.y * 100}%;
+el.style.color = item.color;
+el.style.fontSize = "26px";
+el.addEventListener("pointerdown", e => {
+e.preventDefault();
+el.setPointerCapture(e.pointerId);
+ivDrag = { id: item.id, el, sx: e.clientX, sy: e.clientY, ox: item.x, oy: item.y, rect: ov.getBoundingClientRect() };
+});
+el.addEventListener("pointermove", e => {
+if (!ivDrag || ivDrag.id !== item.id) return;
+item.x = Math.max(0.05, Math.min(0.95, ivDrag.ox + (e.clientX - ivDrag.sx) / ivDrag.rect.width));
+item.y = Math.max(0.05, Math.min(0.95, ivDrag.oy + (e.clientY - ivDrag.sy) / ivDrag.rect.height));
+el.style.left = ${item.x * 100}%;
+el.style.top = ${item.y * 100}%;
+});
+const stop = e => {
+if (el.hasPointerCapture?.(e.pointerId)) el.releasePointerCapture(e.pointerId);
+ivDrag = null;
+};
+el.addEventListener("pointerup", stop);
+el.addEventListener("pointercancel", stop);
+ov.appendChild(el);
+});
+}
+​function bakeIvTexts() {
+if (!ivTextLayers.length) return;
+ivTextLayers.forEach(item => {
+ivCtx.font = "800 38px system-ui,sans-serif";
+ivCtx.fillStyle = item.color;
+ivCtx.textAlign = "center";
+ivCtx.textBaseline = "middle";
+ivCtx.fillText(item.text, item.x * ivCanvas.width, item.y * ivCanvas.height);
+});
+ivTextLayers = [];
+renderIvTexts();
+ivHistory.push(ivCanvas.toDataURL("image/png"));
+}
+​function openViewer() {
+if (!currentPhotoData) return;
+$("imgViewerModal").classList.remove("editing");
+$("ivEditTopActions").style.display = "none";
+$("ivImg").src = currentPhotoData;
+$("imgViewerModal").classList.add("open");
+}
+​$("ivEdit").onclick = () => {
+const img = new Image();
+img.onload = () => {
+ivCanvas.width = img.naturalWidth || 800;
+ivCanvas.height = img.naturalHeight || 500;
+ivCtx.clearRect(0, 0, ivCanvas.width, ivCanvas.height);
+ivCtx.drawImage(img, 0, 0);
+ivHistory = [ivCanvas.toDataURL("image/png")];
+ivTextLayers = [];
+renderIvTexts();
+$("imgViewerModal").classList.add("editing");
+$("ivEditTopActions").style.display = "flex";
+};
+img.src = currentPhotoData;
+};
+​document.querySelectorAll("#imgViewerModal .iv-edit-bar [data-tool]").forEach(btn => {
+btn.onclick = () => {
+ivTool = btn.dataset.tool;
+document.querySelectorAll("#imgViewerModal .iv-edit-bar [data-tool]").forEach(b => b.classList.toggle("active", b === btn));
+};
+});
+​$("ivPickColor").onclick = () => openHsvPicker(hex => { ivColor = hex; toast(Cor: ${hex}); });
+$("ivAddText").onclick = () => {
+const text = prompt("Texto na imagem:");
+if (!text) return;
+ivTextLayers.push({ id: Date.now(), text, color: ivColor, x: 0.5, y: 0.5 });
+renderIvTexts();
+};
+$("ivBakeText").onclick = () => { bakeIvTexts(); toast("Texto fundido no canvas"); };
+$("ivUndo").onclick = () => {
+if (ivTextLayers.length) { ivTextLayers.pop(); return renderIvTexts(); }
+if (ivHistory.length > 1) {
+ivHistory.pop();
+const img = new Image();
+img.onload = () => { ivCtx.clearRect(0, 0, ivCanvas.width, ivCanvas.height); ivCtx.drawImage(img, 0, 0); };
+img.src = ivHistory[ivHistory.length - 1];
+}
+};
+$("ivApplySave").onclick = () => {
+bakeIvTexts();
+currentPhotoData = ivCanvas.toDataURL("image/png");
+$("edImg").src = currentPhotoData;
+$("edImg").style.display = "block";
+$("ivImg").src = currentPhotoData;
+$("imgViewerModal").classList.remove("editing");
+$("ivEditTopActions").style.display = "none";
+savePhotoToIdb(currentNoteId || "nota_atual", currentPhotoData);
+};
+$("ivRotate").onclick = () => {
+photoAngle = (photoAngle + 90) % 360;
+rotateDataUrl(currentPhotoData, 90, out => {
+currentPhotoData = out;
+$("ivImg").src = out;
+$("edImg").src = out;
+});
+};
+$("ivSaveDb").onclick = () => savePhotoToIdb(currentNoteId || "nota_atual", currentPhotoData);
+$("ivRemove").onclick = () => {
+currentPhotoData = "";
+$("edImg").removeAttribute("src");
+$("edImg").style.display = "none";
+$("imgViewerModal").classList.remove("open");
+};
+$("ivBack").onclick = () => $("imgViewerModal").classList.remove("open");
+​ivCanvas.onpointerdown = e => {
+if (ivTool === "text") return;
+ivDrawing = true;
+const r = ivCanvas.getBoundingClientRect();
+ivLast = { x: (e.clientX - r.left) * (ivCanvas.width / r.width), y: (e.clientY - r.top) * (ivCanvas.height / r.height) };
+};
+ivCanvas.onpointermove = e => {
+if (!ivDrawing) return;
+const r = ivCanvas.getBoundingClientRect();
+const pt = { x: (e.clientX - r.left) * (ivCanvas.width / r.width), y: (e.clientY - r.top) * (ivCanvas.height / r.height) };
+ivCtx.save();
+ivCtx.lineCap = "round";
+ivCtx.strokeStyle = ivColor;
+ivCtx.globalAlpha = ivTool === "highlight" ? 0.35 : 0.95;
+ivCtx.lineWidth = ivTool === "highlight" ? 26 : 6;
+ivCtx.beginPath();
+ivCtx.moveTo(ivLast.x, ivLast.y);
+ivCtx.lineTo(pt.x, pt.y);
+ivCtx.stroke();
+ivCtx.restore();
+ivLast = pt;
+};
+window.addEventListener("pointerup", () => {
+if (ivDrawing) { ivDrawing = false; ivHistory.push(ivCanvas.toDataURL("image/png")); }
+});
+​// Notas e editor
+function renderNotes() {
+$("notesList").innerHTML = notes.map(n => <article class="note-card" data-id="${n.id}"> ${n.image ?<img class="note-thumb" src="${n.image}" alt="" />: ""} <div class="note-title">${esc(n.title || "Sem título")}</div> <div class="note-snip">${esc(n.text || "")}</div> </article>).join("");
+$("notesList").querySelectorAll(".note-card").forEach(el => {
+el.onclick = async () => {
+const n = notes.find(x => x.id === el.dataset.id);
+if (!n) return;
+currentNoteId = n.id;
+$("edTitle").value = n.title || "";
+$("edBody").innerHTML = n.bodyHtml || esc(n.text || "");
+currentPhotoData = n.image || (await loadPhotoFromIdb(n.id));
+$("edImg").src = currentPhotoData;
+$("edImg").style.display = currentPhotoData ? "block" : "none";
+$("editor").classList.add("open");
+};
+});
+}
+​$("fabNew").onclick = () => {
+currentNoteId = "nota_" + Date.now();
+currentPhotoData = "";
+photoAngle = 0;
+$("edTitle").value = "";
+$("edBody").innerHTML = "";
+$("edImg").style.display = "none";
+$("editor").classList.add("open");
+};
+$("edClose").onclick = () => $("editor").classList.remove("open");
+$("edColorText").onclick = () => openHsvPicker(hex => {
+document.execCommand("foreColor", false, hex);
+toast(Cor do texto: ${hex});
+});
+$("btnPickPhoto").onclick = () => $("photoInput").click();
+$("photoInput").onchange = e => {
+const f = e.target.files?.[0];
+if (!f) return;
+const r = new FileReader();
+r.onload = () => {
+currentPhotoData = r.result;
+photoAngle = 0;
+$("edImg").src = currentPhotoData;
+$("edImg").style.display = "block";
+savePhotoToIdb(currentNoteId || "nota_atual", currentPhotoData);
+};
+r.readAsDataURL(f);
+};
+$("btnRotatePhoto").onclick = () => {
+if (!currentPhotoData) return;
+rotateDataUrl(currentPhotoData, 90, out => {
+currentPhotoData = out;
+$("edImg").src = out;
+$("edImg").style.display = "block";
+});
+};
+$("btnSavePhotoDb").onclick = () => savePhotoToIdb(currentNoteId || "nota_atual", currentPhotoData);
+$("edImg").onclick = openViewer;
+​$("edSave").onclick = () => {
+const rec = {
+id: currentNoteId || ("nota_" + Date.now()),
+title: ("edTitle").value.trim(),
+text: (("edBody").textContent || "").trim(),
+bodyHtml: $("edBody").innerHTML,
+image: currentPhotoData,
+updatedAt: Date.now()
+};
+const i = notes.findIndex(x => x.id === rec.id);
+if (i >= 0) notes[i] = rec; else notes.unshift(rec);
+saveNotes();
+if (currentPhotoData) savePhotoToIdb(rec.id, currentPhotoData);
+$("editor").classList.remove("open");
+renderNotes();
+toast("Nota guardada");
+};
+​$("btnTheme").onclick = () => document.body.classList.toggle("dark");
+$("btnExport").onclick = () => {
+const blob = new Blob([JSON.stringify(notes, null, 2)], { type: "application/json" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url; a.download = "sistema-notas.json"; a.click();
+setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+​renderNotes();
+</script>
 </body>
 </html>
