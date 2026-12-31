@@ -97,7 +97,18 @@
     .cal-day.selected { background: var(--ink); color: var(--bg); font-weight: 800; }
     body.dark .cal-day.selected { background: var(--accent); color: #ffffff; }
     .cal-day.has-note::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); position: absolute; bottom: 4px; }
+    .cal-day.is-holiday:not(.selected) { color: #f59e0b; font-weight: 800; }
+    .cal-day.is-holiday::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #f59e0b; position: absolute; top: 4px; }
     .cal-day.selected.has-note::after { background: #ffffff; }
+    .cal-holiday-card {
+      background: color-mix(in srgb, #f59e0b 14%, var(--surface));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
 
     .cal-scroll-notes {
       flex: 1 1 auto;
@@ -120,11 +131,21 @@
 
     .notes.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: start; }
     .notes.list { display: flex; flex-direction: column; gap: 8px; }
-    .note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; }
+    .note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; position: relative; user-select: none; -webkit-user-select: none; }
     .note-card.selected { outline: 2px solid var(--accent); }
+    .note-card.pinned { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+    .note-badges { display: flex; gap: 5px; align-items: center; margin-bottom: 4px; font-size: 0.72rem; color: var(--accent); font-weight: 800; }
     .note-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; word-break: break-word; }
     .note-snip { font-size: 0.8rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
     .note-img { width: 100%; max-height: 115px; object-fit: cover; border-radius: 8px; margin-bottom: 6px; }
+
+    .note-ctx-backdrop { position: fixed; inset: 0; z-index: 155; background: rgba(9, 9, 11, 0.28); display: none; }
+    .note-ctx-backdrop.open { display: block; }
+    .note-ctx-menu { position: fixed; z-index: 156; width: 224px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 6px; display: none; flex-direction: column; }
+    .note-ctx-menu.open { display: flex; }
+    .note-ctx-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: none; background: transparent; border-radius: 11px; text-align: left; font-size: 0.93rem; font-weight: 600; cursor: pointer; }
+    .note-ctx-item:hover, .note-ctx-item:active { background: var(--surface-2); }
+    .note-ctx-item .ctx-ico { width: 20px; text-align: center; font-size: 1rem; flex: 0 0 auto; }
 
     .empty { display: flex; flex-direction: column; align-items: center; padding: 54px 16px; gap: 18px; text-align: center; }
     .bubble { position: relative; background: #18181b; color: #fafafa; padding: 13px 18px; border-radius: 16px; font-weight: 700; max-width: 270px; box-shadow: var(--shadow); }
@@ -179,6 +200,18 @@
     .lock-btn { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(221, 214, 254, 0.4); background: rgba(109, 40, 217, 0.18); color: #ffffff; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap; }
     .lock-btn.primary { background: #6d28d9; border-color: #8b5cf6; }
 
+    .confirm-backdrop { position: fixed; inset: 0; z-index: 175; background: rgba(9, 9, 11, 0.56); display: none; align-items: center; justify-content: center; padding: 20px; }
+    .confirm-backdrop.open { display: flex; }
+    .confirm-box { width: 100%; max-width: 340px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 16px; padding: 22px 20px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 20px; }
+    .confirm-title { font-size: 1.06rem; font-weight: 700; color: var(--ink); }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 18px; }
+    .confirm-btn { border: none; background: transparent; font-size: 0.88rem; font-weight: 800; letter-spacing: 0.05em; cursor: pointer; padding: 6px 4px; color: var(--ink); }
+    .confirm-btn.danger { color: var(--danger); }
+
+    .move-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+    .move-opt { width: 100%; padding: 11px 14px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-weight: 700; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .move-opt.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--bg)); color: var(--accent); }
+
     .color-backdrop { position: fixed; inset: 0; z-index: 220; background: rgba(0, 0, 0, 0.78); display: none; align-items: center; justify-content: center; padding: 18px; }
     .color-backdrop.open { display: flex; }
     .color-sheet { width: 100%; max-width: 344px; margin: 0 auto; background: #241914; color: #f5efe9; border-radius: 26px; padding: 22px 20px 18px; border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65); display: flex; flex-direction: column; gap: 14px; }
@@ -214,10 +247,65 @@
     .ed-undo-redo { display: flex; align-items: center; gap: 4px; }
     .ed-meta { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid var(--sep); }
     .ed-meta select { border: none; background: transparent; font-weight: 700; outline: none; }
-    .ed-body { flex: 1; overflow-y: auto; padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .ed-body { flex: 1; overflow-y: auto; padding: 10px 16px 24px; display: flex; flex-direction: column; gap: 10px; }
     .ed-title { border: none; background: transparent; font-size: 1.35rem; font-weight: 800; outline: none; width: 100%; }
-    .ed-rich { min-height: 110px; outline: none; font-size: 1rem; line-height: 1.55; }
-    .ed-rich:empty::before { content: attr(data-ph); color: var(--muted); }
+
+    .ed-blocks { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .ed-text-block { min-height: 54px; outline: none; font-size: 1rem; line-height: 1.55; cursor: text; padding: 2px 0; }
+    .ed-text-block:empty::before { content: attr(data-ph); color: var(--muted); }
+    body.dark .ed-text-block span[data-ed-color="1"]:not([style*="background-color: transparent"]):not([style*="background-color:transparent"]),
+    body.dark .ed-text-block mark { color: #09090b !important; border-radius: 3px; padding: 0 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    body.dark .ed-text-block,
+    body.dark .ed-text-block div,
+    body.dark .ed-text-block p,
+    body.dark .ed-text-block li,
+    body.dark .ed-text-block span:not([data-ed-color="1"]),
+    body.dark .ed-text-block font[color="#000000"],
+    body.dark .ed-text-block font[color="#09090b"],
+    body.dark .ed-text-block [style*="color: rgb(0, 0, 0)"],
+    body.dark .ed-text-block [style*="color:rgb(0,0,0)"],
+    body.dark .ed-text-block [style*="color: #000"],
+    body.dark .ed-text-block [style*="color: #000000"],
+    body.dark .ed-text-block [style*="color: #09090b"] {
+      color: var(--ink) !important;
+    }
+
+    body.dark .editor {
+      --bg: #faf5e4;
+      --surface: #fffdf5;
+      --surface-2: #efe7d0;
+      --sep: #e3dac0;
+      --ink: #09090b;
+      --muted: #6b6659;
+      --editor-bg: #faf5e4;
+      --border: rgba(9, 9, 11, 0.14);
+      background: #faf5e4;
+      color: #09090b;
+    }
+    body.dark .editor .ed-text-block,
+    body.dark .editor .ed-text-block div,
+    body.dark .editor .ed-text-block p,
+    body.dark .editor .ed-text-block li,
+    body.dark .editor .ed-text-block span:not([data-ed-color="1"]),
+    body.dark .editor .ed-text-block font[color="#000000"],
+    body.dark .editor .ed-text-block font[color="#09090b"],
+    body.dark .editor .ed-text-block [style*="color: rgb(0, 0, 0)"],
+    body.dark .editor .ed-text-block [style*="color:rgb(0,0,0)"],
+    body.dark .editor .ed-text-block [style*="color: #000"],
+    body.dark .editor .ed-text-block [style*="color: #000000"],
+    body.dark .editor .ed-text-block [style*="color: #09090b"] {
+      color: #09090b !important;
+    }
+    body.dark .editor .fmt-btn.active {
+      background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .ed-img-block { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+    .ed-img-block img { display: block; width: 100%; max-width: 100%; cursor: pointer; }
+    .ed-img-remove { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(9, 9, 11, 0.72); color: #ffffff; font-size: 0.85rem; font-weight: 800; cursor: pointer; }
     .ed-stats { padding: 6px 16px; font-size: 0.72rem; color: var(--muted); border-top: 1.5px solid var(--sep); display: flex; justify-content: space-between; background: var(--surface); }
 
     .chk-wrap { display: none; flex-direction: column; gap: 4px; }
@@ -240,6 +328,13 @@
     .ed-bar { display: flex; justify-content: space-around; align-items: center; padding: 8px 4px; background: var(--surface); border-top: 1.5px solid var(--sep); }
     .ed-panel { display: none; padding: 10px 14px; background: var(--surface); border-top: 1.5px solid var(--sep); gap: 8px; flex-direction: column; }
     .ed-panel.open { display: flex; }
+    .emoji-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; border-bottom: 1px solid var(--sep); }
+    .emoji-tabs::-webkit-scrollbar { display: none; }
+    .emoji-tab { flex: 0 0 auto; width: 38px; height: 34px; border: none; border-radius: 10px; background: transparent; font-size: 1.15rem; cursor: pointer; display: grid; place-items: center; }
+    .emoji-tab.active { background: var(--surface-2); outline: 1.5px solid var(--accent); }
+    .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; max-height: 216px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: 4px; }
+    .emoji-btn { height: 38px; border: none; border-radius: 10px; background: transparent; font-size: 1.32rem; cursor: pointer; display: grid; place-items: center; }
+    .emoji-btn:active { background: var(--surface-2); transform: scale(0.94); }
     .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .swatch { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border); cursor: pointer; display: grid; place-items: center; font-size: 0.7rem; font-weight: 900; }
     .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -298,7 +393,8 @@
     .ed-menu { position: fixed; top: 50px; right: 10px; z-index: 105; width: 266px; background: var(--surface); border: 1px solid var(--sep); border-radius: 16px; box-shadow: var(--shadow); display: none; overflow: hidden; }
     .ed-menu.open { display: block; }
     .ed-quick { display: grid; grid-template-columns: repeat(3, 1fr); padding: 10px 6px; border-bottom: 1px solid var(--sep); font-size: 0.76rem; }
-    .ed-quick button { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; }
+    .ed-quick button { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; padding: 6px 4px; border-radius: 10px; }
+    .ed-quick button.active { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-weight: 800; }
     .ed-menu-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border: none; background: transparent; text-align: left; font-size: 0.9rem; cursor: pointer; }
     .ed-menu-item.danger { color: var(--danger); }
 
@@ -399,7 +495,6 @@
     .dbg-footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 18px 18px; background: linear-gradient(transparent, #fcf7ec 32%); }
     .dbg-select-btn { width: 100%; height: 48px; border: none; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #6d28d9); color: #ffffff; font-weight: 900; letter-spacing: 0.05em; cursor: pointer; }
 
-    /* Pré-visualização de PDF */
     .pdf-modal { position: fixed; inset: 0; z-index: 210; background: #09090b; color: #f4f4f5; display: none; flex-direction: column; }
     .pdf-modal.open { display: flex; }
     .pdf-top { height: 56px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); background: #121216; }
@@ -413,7 +508,7 @@
     .pdf-paper h1 { font-size: 1.5rem; margin-bottom: 4px; color: #111827; }
     .pdf-meta { font-size: 0.82rem; color: #6b7280; margin-bottom: 18px; }
     .pdf-content { font-size: 0.98rem; line-height: 1.55; word-break: break-word; }
-    .pdf-content img { max-width: 100%; border-radius: 8px; margin-top: 12px; display: block; }
+    .pdf-content img { max-width: 100%; border-radius: 8px; margin: 12px 0; display: block; }
     .pdf-footer { padding: 12px 16px 18px; background: #121216; border-top: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .pdf-share-btn { width: 100%; max-width: 560px; height: 52px; border: none; border-radius: 999px; background: #7c3aed; color: #ffffff; font-weight: 900; letter-spacing: 0.06em; font-size: 0.98rem; cursor: pointer; }
 
@@ -499,6 +594,37 @@
     <button class="fab" id="fabNotes">+</button>
   </main>
 
+  <div class="note-ctx-backdrop" id="noteCtxBackdrop"></div>
+  <div class="note-ctx-menu" id="noteCtxMenu" role="menu">
+    <button type="button" class="note-ctx-item" id="ctxPin"><span class="ctx-ico">📌</span><span id="ctxPinLabel">Fixar</span></button>
+    <button type="button" class="note-ctx-item" id="ctxLock"><span class="ctx-ico">🔒</span><span id="ctxLockLabel">Adicionar bloqueio</span></button>
+    <button type="button" class="note-ctx-item" id="ctxDuplicate"><span class="ctx-ico">⧉</span><span>Duplicar</span></button>
+    <button type="button" class="note-ctx-item" id="ctxWidget"><span class="ctx-ico">▣</span><span>Adicionar widget</span></button>
+    <button type="button" class="note-ctx-item" id="ctxMove"><span class="ctx-ico">↪</span><span>Mover</span></button>
+    <button type="button" class="note-ctx-item" id="ctxShare"><span class="ctx-ico">⎋</span><span>Compartilhar</span></button>
+    <button type="button" class="note-ctx-item" id="ctxDelete" style="color:var(--danger);"><span class="ctx-ico">🗑</span><span>Excluir</span></button>
+  </div>
+
+  <div class="modal" id="moveModal">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>Mover para categoria</strong>
+        <button class="icon-btn" id="closeMoveModal">✕</button>
+      </div>
+      <div class="move-list" id="moveCatList"></div>
+    </div>
+  </div>
+
+  <div class="confirm-backdrop" id="confirmDeleteModal" role="dialog" aria-modal="true">
+    <div class="confirm-box">
+      <div class="confirm-title" id="confirmDeleteTitle">Excluir esta nota?</div>
+      <div class="confirm-actions">
+        <button type="button" class="confirm-btn" id="confirmDeleteCancel">CANCELAR</button>
+        <button type="button" class="confirm-btn danger" id="confirmDeleteOk">EXCLUIR</button>
+      </div>
+    </div>
+  </div>
+
   <section class="view" id="viewCal">
     <div class="cal-fixed-top">
       <div class="cal-bar">
@@ -564,6 +690,18 @@
       <div class="lock-actions">
         <button type="button" class="lock-btn primary" id="lockConfirm">SIM</button>
         <button type="button" class="lock-btn" id="lockCancel">NÃO</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lock-backdrop" id="reminderModal" role="dialog" aria-modal="true" aria-labelledby="reminderTitle">
+    <div class="lock-box">
+      <div class="lock-head"><span>⏰</span><span id="reminderTitle">LEMBRETE DA NOTA</span></div>
+      <p style="font-size:0.86rem;line-height:1.45;color:#e4e4e7;">Escolha data e hora para o lembrete ou remova o lembrete atual.</p>
+      <input class="lock-input" id="reminderInput" type="datetime-local" />
+      <div class="lock-actions">
+        <button type="button" class="lock-btn primary" id="reminderSave">GUARDAR</button>
+        <button type="button" class="lock-btn" id="reminderClear">REMOVER</button>
       </div>
     </div>
   </div>
@@ -659,8 +797,7 @@
         <div class="chk-box" id="chkBox"></div>
         <button type="button" class="chk-add-btn" id="chkAddItem"><span>+</span><span>Adicionar item</span></button>
       </div>
-      <div class="ed-rich" id="edBody" contenteditable="true" data-ph="Escreva aqui"></div>
-      <img id="edImg" style="display:none;max-width:100%;border-radius:10px;cursor:pointer;" />
+      <div class="ed-blocks" id="edBlocks"></div>
       <div class="audio-card" id="audioCard"><audio id="audioPlayer" controls></audio><button class="mini" id="audioDel">✕</button></div>
       <div id="edDrawingWrap" style="display:none;flex-direction:column;gap:6px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -693,6 +830,16 @@
         <div class="swatch" data-color="#c4b5fd" style="background:#c4b5fd;" onclick="toggleColorSwatch('foreColor','#c4b5fd',this)"></div>
         <div class="swatch" style="background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#8b5cf6,#ec4899,#f43f5e);" onclick="openColorPicker('foreColor')"></div>
       </div>
+      <div class="row-wrap" id="bgColorRow">
+        <span style="font-size:0.74rem;color:var(--muted);">BG</span>
+        <div class="swatch" onclick="toggleColorSwatch('hiliteColor', null, this)">⊘</div>
+        <div class="swatch" data-color="#fef08a" style="background:#fef08a;" onclick="toggleColorSwatch('hiliteColor','#fef08a',this)"></div>
+        <div class="swatch" data-color="#bbf7d0" style="background:#bbf7d0;" onclick="toggleColorSwatch('hiliteColor','#bbf7d0',this)"></div>
+        <div class="swatch" data-color="#bae6fd" style="background:#bae6fd;" onclick="toggleColorSwatch('hiliteColor','#bae6fd',this)"></div>
+        <div class="swatch" data-color="#fbcfe8" style="background:#fbcfe8;" onclick="toggleColorSwatch('hiliteColor','#fbcfe8',this)"></div>
+        <div class="swatch" data-color="#ddd6fe" style="background:#ddd6fe;" onclick="toggleColorSwatch('hiliteColor','#ddd6fe',this)"></div>
+        <div class="swatch" style="background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#8b5cf6,#ec4899,#f43f5e);" onclick="openColorPicker('hiliteColor')"></div>
+      </div>
       <div class="font-grid">
         <button type="button" class="mini" onclick="setFont('Georgia,serif')">Clássica</button>
         <button type="button" class="mini" onclick="setFont('Courier New,monospace')">Mono</button>
@@ -718,10 +865,8 @@
       <button class="icon-btn" id="tbDraw" title="Desenhar">✏</button>
       <button class="icon-btn" id="tbImg" title="Imagem">🖼</button>
       <button class="icon-btn" id="tbEmoji" title="Emojis">😊</button>
-      <button class="icon-btn" id="tbBg" title="Fundo">🎨</button>
-      <button class="icon-btn" id="tbList" title="Lista">☰</button>
     </div>
-    <input type="file" id="imgInput" accept="image/*" hidden />
+    <input type="file" id="imgInput" accept="image/*" multiple hidden />
   </section>
 
   <section class="viewer" id="viewer">
@@ -774,13 +919,13 @@
 
   <div class="ed-menu" id="edMenu">
     <div class="ed-quick">
-      <button id="qPin"><span>📌</span><span>Fixar</span></button>
-      <button id="qRem"><span>⏰</span><span>Lembrete</span></button>
-      <button id="qLock"><span>🔒</span><span>Bloquear</span></button>
+      <button type="button" id="qPin"><span>📌</span><span id="qPinLbl">Fixar</span></button>
+      <button type="button" id="qRem"><span>⏰</span><span id="qRemLbl">Lembrete</span></button>
+      <button type="button" id="qLock"><span>🔒</span><span id="qLockLbl">Bloquear</span></button>
     </div>
-    <button class="ed-menu-item" id="mPdf"><span>📄</span><span>Exportar para PDF</span></button>
-    <button class="ed-menu-item" id="mSyncBackup"><span>☁</span><span>Sincronizar e cópia de segurança</span></button>
-    <button class="ed-menu-item danger" id="mDel"><span>🗑</span><span>Excluir</span></button>
+    <button type="button" class="ed-menu-item" id="mPdf"><span>📄</span><span>Exportar para PDF</span></button>
+    <button type="button" class="ed-menu-item" id="mSyncBackup"><span>☁</span><span>Sincronizar e cópia de segurança</span></button>
+    <button type="button" class="ed-menu-item danger" id="mDel"><span>🗑</span><span>Excluir</span></button>
   </div>
 
   <section class="draw-studio" id="drawStudio">
@@ -866,7 +1011,7 @@
     <div class="dbg-top"><strong>Selecione um fundo para desenho</strong><button type="button" class="icon-btn" id="dbgClose">✕</button></div>
     <div class="dbg-preview-wrap">
       <div class="dbg-preview" id="dbgPreview"></div>
-      <div class="dbg-orient"><button type="button" class="active" id="dbgPortrait"></button><button type="button" class="dbg-orient" id="dbgLandscape"></button></div>
+      <div class="dbg-orient"><button type="button" class="active" id="dbgPortrait"></button><button type="button" class="active" id="dbgLandscape"></button></div>
     </div>
     <div class="dbg-tabs" id="dbgTabs"></div>
     <div class="dbg-grid" id="dbgGrid"></div>
@@ -938,6 +1083,73 @@
     const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
     const strip = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return (d.textContent || "").trim(); };
 
+    function blocksToText(blocks) {
+      if (!Array.isArray(blocks)) return "";
+      return blocks.filter(b => b?.type === "text").map(b => strip(b.html || "")).filter(Boolean).join("\n").trim();
+    }
+
+    function blocksToImages(blocks) {
+      if (!Array.isArray(blocks)) return [];
+      return blocks.filter(b => b?.type === "image" && b.src).map(b => b.src);
+    }
+
+    function normalizeBlocks(note) {
+      if (Array.isArray(note?.blocks) && note.blocks.length) {
+        const clean = note.blocks.map(b => b?.type === "image"
+          ? { type: "image", src: b.src || "" }
+          : { type: "text", html: b?.html || "" }
+        ).filter(b => b.type === "text" || b.src);
+        if (clean.length) return clean;
+      }
+
+      const out = [];
+      const before = Array.isArray(note?.imagesBefore) ? note.imagesBefore : [];
+      const after = Array.isArray(note?.imagesAfter) ? note.imagesAfter : [];
+      before.forEach(src => src && out.push({ type: "image", src }));
+
+      const rawBody = String(note?.body || "");
+      if (/<img\b/i.test(rawBody)) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = rawBody;
+        let textBuf = "";
+        const flushText = () => {
+          const t = textBuf.trim();
+          if (t) out.push({ type: "text", html: textBuf });
+          textBuf = "";
+        };
+        tmp.childNodes.forEach(node => {
+          if (node.nodeType === 1 && (node.tagName === "IMG" || node.querySelector?.("img"))) {
+            flushText();
+            const img = node.tagName === "IMG" ? node : node.querySelector("img");
+            if (img?.src) out.push({ type: "image", src: img.src });
+          } else {
+            textBuf += node.outerHTML || node.textContent || "";
+          }
+        });
+        flushText();
+      } else if (rawBody.trim()) {
+        out.push({ type: "text", html: rawBody });
+      }
+
+      after.forEach(src => src && out.push({ type: "image", src }));
+      if (!out.length && note?.image) out.push({ type: "image", src: note.image });
+      if (!out.some(b => b.type === "text")) out.push({ type: "text", html: "" });
+      return out;
+    }
+
+    function blocksToHtml(blocks) {
+      return (blocks || []).map(b => b.type === "image"
+        ? `<figure><img src="${b.src}" alt="Foto" /></figure>`
+        : `<div>${b.html || ""}</div>`
+      ).join("");
+    }
+
+    const noteText = n => Array.isArray(n?.blocks) ? blocksToText(n.blocks) : strip(n?.body);
+    function getCoverImage(note) {
+      const imgs = Array.isArray(note?.blocks) ? blocksToImages(note.blocks) : [];
+      return imgs[0] || note?.imagesBefore?.[0] || note?.imagesAfter?.[0] || note?.image || "";
+    }
+
     const defaultDb = () => ({
       categories: [
         { id: "c1", name: "Escola", locked: false, hidden: false },
@@ -994,38 +1206,149 @@
       } catch { return null; }
     }
 
-    async function idbSavePhoto(id, dataUrl) {
+    async function idbSavePhotos(id, list) {
       if (!id) return;
       try {
         const idb = await openIdb();
         const tx = idb.transaction(IDB_PHOTOS_STORE, "readwrite");
-        if (dataUrl) tx.objectStore(IDB_PHOTOS_STORE).put({ dataUrl, updatedAt: Date.now() }, id);
+        if (Array.isArray(list) && list.length) tx.objectStore(IDB_PHOTOS_STORE).put({ images: list, updatedAt: Date.now() }, id);
         else tx.objectStore(IDB_PHOTOS_STORE).delete(id);
       } catch {}
     }
 
-    async function idbGetPhoto(id) {
-      if (!id) return "";
+    async function idbGetPhotos(id) {
+      if (!id) return null;
       try {
         const idb = await openIdb();
         return await new Promise(resolve => {
           const tx = idb.transaction(IDB_PHOTOS_STORE, "readonly");
           const req = tx.objectStore(IDB_PHOTOS_STORE).get(id);
-          req.onsuccess = () => resolve(req.result?.dataUrl || "");
-          req.onerror = () => resolve("");
+          req.onsuccess = () => {
+            const val = req.result;
+            if (!val) return resolve(null);
+            if (Array.isArray(val.images)) return resolve(val.images);
+            const merged = [...(val.before || []), ...(val.after || []), ...(val.dataUrl ? [val.dataUrl] : [])];
+            resolve(merged);
+          };
+          req.onerror = () => resolve(null);
         });
-      } catch { return ""; }
+      } catch { return null; }
     }
 
     let db = parseSafeDb(localStorage.getItem(KEY)) || parseSafeDb(localStorage.getItem(BACKUP_KEY)) || defaultDb();
-    let navFilter = "all", activeChip = "Todos", selISO = todayISO(), editing = null, checks = [], drawingData = "", drawBgMode = "blank", imgData = "", audioData = "", bgVal = "", tagsVal = [];
-    let lockCallback = null, savedRange = null, colorTargetCmd = "foreColor", onColorPickedCallback = null, selectedColorHex = "#ef4444";
+    let navFilter = "all", activeChip = "Todos", selISO = todayISO(), editing = null, checks = [], drawingData = "", drawBgMode = "blank";
+    let editorBlocks = [{ type: "text", html: "" }], activeTextBlockIdx = 0, activeViewerBlockIdx = -1;
+    let audioData = "", bgVal = "", tagsVal = [];
+    let lockCallback = null, savedRange = null, activeRichEditor = null, colorTargetCmd = "foreColor", onColorPickedCallback = null, selectedColorHex = "#ef4444";
     let recentColors = JSON.parse(localStorage.getItem(RECENT_COLORS_KEY) || "null") || ["#ef4444", "#22c55e", "#8ab4f8"];
     const SUGGESTED_COLORS = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899", "#ffffff", "#09090b"];
     let shareContext = "drawing";
+    let ctxNoteId = null;
+    let confirmDeleteCallback = null;
     let calDate = new Date();
     let autosaveTimer = null;
     const FONT_SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 40];
+
+    const EMOJI_CATEGORIES = [
+      {
+        icon: "😊",
+        label: "Rostos",
+        emojis: [
+          "😀","😃","😄","😁","😆","😅","🤣","😂","🙂","🙃","😉","😊","😇","🥰","😍","🤩",
+          "😘","😗","😚","😙","😋","😛","😜","🤪","😝","🤑","🤗","🤭","🤫","🤔","🤐","🤨",
+          "😐","😑","😶","🙄","😏","😣","😥","😮","🤐","😯","😪","😫","🥱","😴","😌","😛",
+          "😜","😝","🤤","😒","😓","😔","😕","🙃","🤑","😲","☹️","🙁","😖","😞","😟","😤",
+          "😢","😭","😦","😧","😨","😩","🤯","😬","😰","😱","🥵","🥶","😳","🤪","😵","🥴",
+          "😠","😡","🤬","😷","🤒","🤕","🤢","🤮","🤧","🤠","🥳","🥸","😎","🤓","🧐","😈",
+          "👿","💀","☠️","💩","🤡","👹","👺","👻","👽","👾","🤖","🎃","⛄","☃️","🌞","🌝"
+        ]
+      },
+      {
+        icon: "❤️",
+        label: "Corações e corpo",
+        emojis: [
+          "🖤","🤍","🤎","🩶","🩷","🩵","❤️","🧡","💛","💚","💙","💜","💘","💝","💖","💗",
+          "💓","💞","💕","💟","❣️","💔","❤️‍🔥","❤️‍🩹","💌","💋","💯","💢","💥","💫","💦","💨",
+          "💤","🔥","💧","🩸","🫀","🫁","🧠","🦷","🦴","👀","👁️","👅","👄","🫦","👂","👃","🦶",
+          "🦵","🦾","🦿","💪","👍","👎","👏","🙌","👐","🤲","🤝","🙏","✍️","💅","🤳","✌️"
+        ]
+      },
+      {
+        icon: "🏃",
+        label: "Pessoas",
+        emojis: [
+          "🙋","🙋‍♂️","🙋‍♀️","🙆","🙆‍♂️","🙆‍♀️","🙅","🙅‍♂️","🙅‍♀️","💁","💁‍♂️","💁‍♀️","🙇","🙇‍♂️","🙇‍♀️","🤦",
+          "🤦‍♂️","🤦‍♀️","🤷","🤷‍♂️","🤷‍♀️","🧑‍⚕️","🧑‍🎓","🧑‍🏫","🧑‍🍳","🧑‍🔧","🧑‍🏭","🧑‍💼","🧑‍🔬","🧑‍🎨","🧑‍🚀","🧑‍🚒","👮",
+          "🕵️","💂","🥷","👷","🤴","👸","👳","👲","🧕","🤵","👰","🤰","🤱","👼","🎅","🤶",
+          "🦸","🦹","🧙","🧚","🧛","🧜","🧝","🧞","🧟","🧌","💆","💇","🚶","🏃","💃","🕺"
+        ]
+      },
+      {
+        icon: "🐦",
+        label: "Animais e natureza",
+        emojis: [
+          "🌹","🥀","🌺","🌷","🪷","🌻","🌼","🌾","🌵","🌴","🌲","🌳","🍀","🍃","🍂","🍁",
+          "☀️","🌤️","⛅","🌦️","🌧️","⛈️","🌩️","🌨️","❄️","☃️","🌬️","💨","🌪️","🌈","🌊","🌋",
+          "🌙","🌛","🌜","🌚","🌕","🌖","🌗","🌘","🌑","🌒","🌓","🌔","⭐","🌟","✨","💫",
+          "🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐮","🐷","🐸","🐵","🙈",
+          "🐦","🐧","🐤","🐣","🐥","🦆","🦅","🦉","🦇","🐺","🐗","🐴","🦄","🐝","🐛","🦋",
+          "🐌","🐞","🐜","🪲","🪳","🦀","🦞","🦐","🦑","🐙","🐠","🐟","🐬","🐳","🦈","🐊"
+        ]
+      },
+      {
+        icon: "☕",
+        label: "Comida e bebida",
+        emojis: [
+          "🍏","🍎","🍐","🍊","🍋","🍌","🍉","🍇","🍓","🫐","🍈","🍒","🍑","🥭","🍍","🥥",
+          "🥐","🥯","🍞","🥖","🥨","🧀","🥚","🍳","🥞","🧇","🥓","🥩","🍗","🍖","🌭","🍔",
+          "🍟","🍕","🥪","🥙","🌮","🌯","🥗","🍲","🍜","🍝","🍣","🍤","🍙","🍚","🍛","🥟",
+          "🍩","🍪","🎂","🍰","🧁","🥧","🍫","🍬","🍭","🍮","🍯","🍨","🍧","🍦","🧋","🍵",
+          "☕","🫖","🍼","🥛","🍺","🍻","🥂","🍷","🥃","🍸","🍹","🧉","🧊","🍽️","🥄","🍴"
+        ]
+      },
+      {
+        icon: "🏆",
+        label: "Atividades e eventos",
+        emojis: [
+          "🧳","💺","🎫","🎟️","🎉","🎊","🎈","🎂","🎀","🎁","🎇","🎆","🧨","🧧","🏮","🪔",
+          "🎃","🎄","🎋","🎍","🎎","🎏","🎐","🎑","🎗️","🎟️","🏅","🏆","🥇","🥈","🥉","⚽",
+          "🏀","🏈","⚾","🥎","🎾","🏐","🏉","🥏","🎱","🪀","🏓","🏸","🏒","🏑","🥍","🏏",
+          "🥅","⛳","🪁","🏹","🎣","🥊","🥋","🎽","🛹","🛼","🛷","⛸️","🥌","🎿","🏂","🪂"
+        ]
+      },
+      {
+        icon: "💡",
+        label: "Objetos",
+        emojis: [
+          "⌚","📱","📲","💻","⌨️","🖥️","🖨️","🖱️","🖲️","🕹️","🗜️","💽","💾","💿","📀","📼",
+          "📷","📸","📹","🎥","📽️","🎞️","📞","☎️","📟","📠","📺","📻","🎙️","🎚️","🎛️","🧭",
+          "⏱️","⏲️","⏰","🕰️","⌛","⏳","📡","🔋","🔌","💡","🔦","🕯️","🧯","🛢️","💸","💵",
+          "💴","💶","💷","🪙","💳","💎","⚖️","🪜","🧰","🪛","🔧","🔨","⚒️","🛠️","⛏️","🪚",
+          "🔩","⚙️","🪤","🧲","🔫","💣","🧨","🪓","🔪","🗡️","⚔️","🛡️","🚬","⚰️","🪦","⚱️"
+        ]
+      },
+      {
+        icon: "♈",
+        label: "Símbolos",
+        emojis: [
+          "♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓","⛎","♀️","♂️","⚧️",
+          "❗","❓","⁉️","‼️","〰️","⭕","❌","❎","🚫","🚭","🚯","🚱","🚷","📵","🔞","☢️",
+          "☣️","⬆️","↗️","➡️","↘️","⬇️","↙️","⬅️","↖️","↕️","↔️","↩️","↪️","⤴️","⤵️","🔃",
+          "🔄","🔙","🔚","🔛","🔜","🔝","🛐","⚛️","🕉️","✡️","☸️","☯️","✝️","☦️","☪️","☮️",
+          "🕎","🔯","♈","🆔","⚛️","🉑","☢️","☣️","📴","📳","🈶","🈚","🈸","🈺","🈷️","✴️"
+        ]
+      },
+      {
+        icon: "🏳️",
+        label: "Bandeiras",
+        emojis: [
+          "🏳️","🏴","🏁","🚩","🏳️‍🌈","🏳️‍⚧️","🏴‍☠️","🇧🇷","🇵🇹","🇺🇸","🇦🇷","🇨🇦","🇲🇽","🇯🇵","🇩🇪","🇫🇷",
+          "🇮🇹","🇪🇸","🇬🇧","🇨🇳","🇰🇷","🇦🇺","🇮🇳","🇷🇺","🇳🇱","🇧🇪","🇨🇭","🇸🇪","🇳🇴","🇩🇰","🇫🇮","🇵🇱",
+          "🇺🇦","🇦🇹","🇬🇷","🇮🇪","🇳🇿","🇿🇦","🇨🇱","🇨🇴","🇵🇪","🇺🇾","🇵🇾","🇻🇪","🇨🇺","🇩🇴","🇨🇷","🇵🇦"
+        ]
+      }
+    ];
+    let activeEmojiCategoryIdx = 0;
 
     const activeTextFormats = {
       bold: false,
@@ -1035,7 +1358,7 @@
       insertUnorderedList: false
     };
 
-    const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2000); };
+    const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200); };
     const applyTheme = () => { document.body.classList.toggle("dark", !!db.dark); $("themeName").textContent = db.dark ? "⚙ Modo escuro" : "☀ Modo claro"; };
 
     function save() {
@@ -1056,6 +1379,107 @@
         commitNote({ autosaved: true });
         $("edStatus").textContent = "Guardado offline";
       }, 350);
+    }
+
+    function syncBlocksFromDom() {
+      const els = [...$("edBlocks").children];
+      if (!els.length) return;
+      editorBlocks = els.map(el => {
+        const idx = Number(el.dataset.idx);
+        const prev = editorBlocks[idx];
+        if (el.dataset.type === "image") {
+          return { type: "image", src: prev?.src || el.querySelector("img")?.src || "" };
+        }
+        return { type: "text", html: el.innerHTML || "" };
+      });
+    }
+
+    function escapeOutsideColorSpan(el) {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const r = sel.getRangeAt(0);
+      if (!r.collapsed || !el.contains(r.startContainer)) return;
+      const span = r.startContainer.nodeType === 1
+        ? r.startContainer.closest?.('span[data-ed-color="1"]')
+        : r.startContainer.parentElement?.closest?.('span[data-ed-color="1"]');
+      if (!span || !el.contains(span)) return;
+      const afterRange = document.createRange();
+      afterRange.selectNodeContents(span);
+      afterRange.setStart(r.startContainer, r.startOffset);
+      const trailing = afterRange.extractContents();
+      const afterSpan = document.createElement("span");
+      afterSpan.appendChild(trailing);
+      if (afterSpan.textContent.length) {
+        span.after(afterSpan);
+      }
+      const marker = document.createTextNode("\u200B");
+      span.after(marker);
+      const next = document.createRange();
+      next.setStartAfter(marker);
+      next.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(next);
+    }
+
+    function renderEditorBlocks(focusIdx = -1) {
+      if (!editorBlocks.length) editorBlocks = [{ type: "text", html: "" }];
+      const container = $("edBlocks");
+      container.innerHTML = editorBlocks.map((b, i) => {
+        if (b.type === "image") {
+          return `<div class="ed-img-block" data-type="image" data-idx="${i}">
+            <img src="${b.src}" alt="Foto" />
+            <button type="button" class="ed-img-remove" title="Remover foto" aria-label="Remover foto">✕</button>
+          </div>`;
+        }
+        return `<div class="ed-text-block" data-type="text" data-idx="${i}" contenteditable="true" data-ph="${i === 0 ? "Toque aqui para escrever..." : "Continue escrevendo..."}">${b.html || ""}</div>`;
+      }).join("");
+
+      container.querySelectorAll(".ed-text-block").forEach(el => {
+        const idx = Number(el.dataset.idx);
+        el.addEventListener("focus", () => {
+          activeTextBlockIdx = idx;
+          activeRichEditor = el;
+        });
+        el.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.keyCode === 13) {
+            escapeOutsideColorSpan(el);
+          }
+        });
+        el.addEventListener("input", () => {
+          editorBlocks[idx].html = el.innerHTML;
+          updateStats();
+          saveSelection();
+          scheduleAutosave();
+        });
+        el.addEventListener("mouseup", () => { saveSelection(); syncFmtToolbarFromSelection(); });
+        el.addEventListener("keyup", () => { saveSelection(); syncFmtToolbarFromSelection(); });
+      });
+
+      container.querySelectorAll(".ed-img-block").forEach(card => {
+        const idx = Number(card.dataset.idx);
+        card.querySelector("img").onclick = () => {
+          activeViewerBlockIdx = idx;
+          openViewer(false);
+        };
+        card.querySelector(".ed-img-remove").onclick = e => {
+          e.stopPropagation();
+          editorBlocks.splice(idx, 1);
+          if (!editorBlocks.some(b => b.type === "text")) editorBlocks.push({ type: "text", html: "" });
+          renderEditorBlocks(-1);
+          updateStats();
+          scheduleAutosave();
+          toast("Foto removida");
+        };
+      });
+
+      if (focusIdx >= 0) {
+        const target = container.querySelector(`.ed-text-block[data-idx="${focusIdx}"]`);
+        if (target) {
+          activeTextBlockIdx = focusIdx;
+          activeRichEditor = target;
+          target.focus();
+        }
+      }
     }
 
     function hsvToRgb(h, s, v) {
@@ -1103,30 +1527,245 @@
       return { h, s: max === 0 ? 0 : d / max, v: max };
     }
 
+    function getTargetRichEditor() {
+      if (activeRichEditor && $("edBlocks").contains(activeRichEditor)) return activeRichEditor;
+      const blocks = [...$("edBlocks").querySelectorAll(".ed-text-block")];
+      return blocks[activeTextBlockIdx] || blocks[blocks.length - 1] || null;
+    }
+
     function saveSelection() {
+      const target = getTargetRichEditor();
+      if (!target) return;
       const sel = window.getSelection();
-      if (sel && sel.rangeCount && $("edBody").contains(sel.getRangeAt(0).commonAncestorContainer)) {
-        savedRange = sel.getRangeAt(0).cloneRange();
-      }
+      if (!sel || !sel.rangeCount) return;
+      const node = sel.getRangeAt(0).commonAncestorContainer;
+      if (target.contains(node)) savedRange = sel.getRangeAt(0).cloneRange();
     }
 
     function ensureEditorSelection() {
-      $("edBody").focus();
+      const target = getTargetRichEditor();
+      if (!target) return null;
+      target.focus();
       const sel = window.getSelection();
-      if (savedRange && $("edBody").contains(savedRange.commonAncestorContainer)) {
+      if (savedRange && target.contains(savedRange.commonAncestorContainer)) {
         sel.removeAllRanges();
-        sel.addRange(savedRange);
+        sel.addRange(savedRange.cloneRange());
         return sel;
       }
-      if (!sel.rangeCount || !$("edBody").contains(sel.anchorNode)) {
+      if (!sel.rangeCount || !target.contains(sel.anchorNode)) {
         const r = document.createRange();
-        r.selectNodeContents($("edBody"));
+        r.selectNodeContents(target);
         r.collapse(false);
         sel.removeAllRanges();
         sel.addRange(r);
         savedRange = r.cloneRange();
       }
       return sel;
+    }
+
+    function insertEmojiAtCursor(emoji) {
+      if (!emoji) return;
+      if (document.activeElement === $("edTitle")) {
+        const inp = $("edTitle");
+        const start = inp.selectionStart ?? inp.value.length;
+        const end = inp.selectionEnd ?? inp.value.length;
+        inp.value = inp.value.slice(0, start) + emoji + inp.value.slice(end);
+        const nextPos = start + emoji.length;
+        inp.setSelectionRange(nextPos, nextPos);
+        scheduleAutosave();
+        return;
+      }
+      const target = getTargetRichEditor();
+      if (!target) return;
+      target.focus();
+      const sel = window.getSelection();
+      let range;
+      if (savedRange && target.contains(savedRange.commonAncestorContainer)) {
+        range = savedRange.cloneRange();
+      } else if (sel && sel.rangeCount && target.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+        range = sel.getRangeAt(0).cloneRange();
+      } else {
+        range = document.createRange();
+        range.selectNodeContents(target);
+        range.collapse(false);
+      }
+      range.deleteContents();
+      const node = document.createTextNode(emoji);
+      range.insertNode(node);
+      range.setStartAfter(node);
+      range.collapse(true);
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      savedRange = range.cloneRange();
+      const idx = Number(target.dataset.idx);
+      if (!Number.isNaN(idx) && editorBlocks[idx]) editorBlocks[idx].html = target.innerHTML;
+      updateStats();
+      scheduleAutosave();
+    }
+
+    function renderEmojiPanel() {
+      const tabsEl = $("emojiTabs");
+      const gridEl = $("emojiGrid");
+      if (!tabsEl || !gridEl) return;
+      tabsEl.innerHTML = EMOJI_CATEGORIES.map((cat, i) =>
+        `<button type="button" class="emoji-tab ${i === activeEmojiCategoryIdx ? "active" : ""}" title="${esc(cat.label)}" aria-label="${esc(cat.label)}" data-cat="${i}">${cat.icon}</button>`
+      ).join("");
+      tabsEl.querySelectorAll(".emoji-tab").forEach(btn => {
+        btn.onclick = () => {
+          activeEmojiCategoryIdx = Number(btn.dataset.cat) || 0;
+          renderEmojiPanel();
+        };
+      });
+      const currentCat = EMOJI_CATEGORIES[activeEmojiCategoryIdx] || EMOJI_CATEGORIES[0];
+      const uniqueEmojis = [...new Set(currentCat.emojis)];
+      gridEl.innerHTML = uniqueEmojis.map(em =>
+        `<button type="button" class="emoji-btn" data-em="${esc(em)}">${em}</button>`
+      ).join("");
+      gridEl.querySelectorAll(".emoji-btn").forEach(btn => {
+        btn.onclick = () => insertEmojiAtCursor(btn.dataset.em);
+      });
+    }
+
+    function collectRangeTextSegments(range, root) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      const segments = [];
+      let node;
+
+      while ((node = walker.nextNode())) {
+        if (!node.nodeValue || !node.nodeValue.length) continue;
+
+        const nodeRange = document.createRange();
+        nodeRange.selectNodeContents(node);
+
+        const intersects =
+          range.compareBoundaryPoints(Range.END_TO_START, nodeRange) < 0 &&
+          range.compareBoundaryPoints(Range.START_TO_END, nodeRange) > 0;
+
+        if (!intersects) continue;
+
+        let start = 0;
+        let end = node.nodeValue.length;
+
+        if (range.compareBoundaryPoints(Range.START_TO_START, nodeRange) > 0) {
+          start = range.startContainer === node ? range.startOffset : 0;
+        }
+        if (range.compareBoundaryPoints(Range.END_TO_END, nodeRange) < 0) {
+          end = range.endContainer === node ? range.endOffset : node.nodeValue.length;
+        }
+
+        if (end > start) {
+          segments.push({ node, start, end });
+        }
+      }
+
+      return segments;
+    }
+
+    function applyColorToSelection(cmd, hex) {
+      const target = getTargetRichEditor();
+      if (!target) return;
+
+      const isBg = cmd === "hiliteColor";
+      const cssProp = isBg ? "backgroundColor" : "color";
+      const cssValue = hex || (isBg ? "transparent" : "#09090b");
+
+      const range =
+        savedRange &&
+        target.contains(savedRange.commonAncestorContainer) &&
+        !savedRange.collapsed
+          ? savedRange.cloneRange()
+          : null;
+
+      if (!range) {
+        toast("Selecione um trecho de texto antes de definir a cor");
+        return;
+      }
+
+      const segments = collectRangeTextSegments(range, target);
+      let applied = false;
+      let lastSpan = null;
+
+      if (segments.length) {
+        for (const seg of segments) {
+          const r = document.createRange();
+          r.setStart(seg.node, seg.start);
+          r.setEnd(seg.node, seg.end);
+
+          const span = document.createElement("span");
+          span.dataset.edColor = "1";
+          span.style[cssProp] = cssValue;
+
+          try {
+            r.surroundContents(span);
+            applied = true;
+            lastSpan = span;
+          } catch {
+            const frag = r.extractContents();
+            span.appendChild(frag);
+            r.insertNode(span);
+            applied = true;
+            lastSpan = span;
+          }
+        }
+      }
+
+      if (!applied) {
+        target.focus();
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        try {
+          document.execCommand("styleWithCSS", false, true);
+          document.execCommand(cmd, false, cssValue);
+        } catch {}
+      }
+
+      target.querySelectorAll("span").forEach(sp => {
+        if (!sp.textContent && !sp.querySelector("img")) sp.remove();
+      });
+      target.normalize();
+
+      if (lastSpan && target.contains(lastSpan)) {
+        const after = document.createRange();
+        after.setStartAfter(lastSpan);
+        after.collapse(true);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(after);
+      }
+
+      const idx = Number(target.dataset.idx);
+      if (!Number.isNaN(idx) && editorBlocks[idx]) {
+        editorBlocks[idx].html = target.innerHTML;
+      }
+
+      savedRange = null;
+      updateStats();
+      commitNote({ autosaved: true });
+      $("edStatus").textContent = "Guardado offline";
+      toast(isBg ? "Fundo aplicado" : "Cor aplicada");
+    }
+
+    function insertImageAtCursor(src) {
+      syncBlocksFromDom();
+      const pos = Math.max(0, Math.min(activeTextBlockIdx, editorBlocks.length - 1));
+      const cur = editorBlocks[pos];
+      if (!cur || cur.type !== "text") {
+        editorBlocks.push({ type: "image", src }, { type: "text", html: "" });
+        renderEditorBlocks(editorBlocks.length - 1);
+        return;
+      }
+      const isEmpty = !strip(cur.html);
+      const nextBlocks = editorBlocks.slice(0, pos);
+      if (!isEmpty) nextBlocks.push(cur);
+      nextBlocks.push({ type: "image", src });
+      const tail = editorBlocks.slice(pos + 1);
+      const nextTextIdx = nextBlocks.length;
+      nextBlocks.push({ type: "text", html: "" }, ...tail);
+      editorBlocks = nextBlocks;
+      renderEditorBlocks(nextTextIdx);
     }
 
     function syncFmtButtonsUI() {
@@ -1137,8 +1776,10 @@
     }
 
     function syncFmtToolbarFromSelection() {
+      const target = getTargetRichEditor();
+      if (!target) return;
       const sel = window.getSelection();
-      if (!sel || !sel.rangeCount || !$("edBody").contains(sel.getRangeAt(0).commonAncestorContainer)) return;
+      if (!sel || !sel.rangeCount || !target.contains(sel.getRangeAt(0).commonAncestorContainer)) return;
       if (!sel.isCollapsed) {
         ["bold", "italic", "underline", "strikeThrough", "insertUnorderedList"].forEach(cmd => {
           try { activeTextFormats[cmd] = !!document.queryCommandState(cmd); } catch {}
@@ -1147,9 +1788,22 @@
       syncFmtButtonsUI();
     }
 
+    function applyHighlightCmd(cmd, hex) {
+      const targetColor = hex || "transparent";
+      try {
+        if (document.execCommand(cmd, false, targetColor)) return true;
+      } catch {}
+      if (cmd === "hiliteColor") {
+        try { return document.execCommand("backColor", false, targetColor); } catch {}
+      }
+      return false;
+    }
+
     function execEd(cmd, val = null) {
-      ensureEditorSelection();
-      document.execCommand(cmd, false, val);
+      if (!ensureEditorSelection()) return;
+      if (cmd === "hiliteColor") applyHighlightCmd(cmd, val);
+      else document.execCommand(cmd, false, val);
+      syncBlocksFromDom();
       saveSelection();
       syncFmtToolbarFromSelection();
       updateStats();
@@ -1159,22 +1813,18 @@
     window.execEd = execEd;
     window.toggleFmt = (cmd, btn) => {
       const sel = ensureEditorSelection();
-      const hasSelection = sel && !sel.isCollapsed;
+      if (!sel) return;
+      const hasSelection = !sel.isCollapsed;
       const nextState = hasSelection ? !document.queryCommandState(cmd) : !activeTextFormats[cmd];
-
       document.execCommand(cmd, false, null);
       if (hasSelection) {
         try { activeTextFormats[cmd] = !!document.queryCommandState(cmd); }
         catch { activeTextFormats[cmd] = nextState; }
       } else {
         activeTextFormats[cmd] = nextState;
-        try {
-          if (document.queryCommandState(cmd) !== nextState) {
-            document.execCommand(cmd, false, null);
-          }
-        } catch {}
+        try { if (document.queryCommandState(cmd) !== nextState) document.execCommand(cmd, false, null); } catch {}
       }
-
+      syncBlocksFromDom();
       saveSelection();
       syncFmtButtonsUI();
       if (btn) btn.classList.toggle("active", !!activeTextFormats[cmd]);
@@ -1219,15 +1869,26 @@
 
     window.applyFontSizeSelection = sz => {
       $("sizeBtnLabel").textContent = sz;
-      $("edBody").style.fontSize = `${sz}px`;
+      $("edBlocks").style.fontSize = `${sz}px`;
       document.querySelectorAll("#sizePopover .fmt-pop-btn").forEach(btn => {
         btn.classList.toggle("active", Number(btn.textContent) === Number(sz));
       });
       $("sizePopover").classList.remove("open");
       scheduleAutosave();
     };
-    window.setFont = f => { $("edBody").style.fontFamily = f; scheduleAutosave(); };
-    window.toggleColorSwatch = (cmd, hex) => { ensureEditorSelection(); document.execCommand("foreColor", false, hex || "#09090b"); saveSelection(); scheduleAutosave(); };
+    window.setFont = f => { $("edBlocks").style.fontFamily = f; scheduleAutosave(); };
+    window.toggleColorSwatch = (cmd, hex) => {
+      if (!ensureEditorSelection()) return;
+      if (cmd === "hiliteColor") {
+        applyHighlightCmd("hiliteColor", hex || "transparent");
+      } else {
+        document.execCommand("foreColor", false, hex || "#09090b");
+      }
+      syncBlocksFromDom();
+      saveSelection();
+      updateStats();
+      scheduleAutosave();
+    };
 
     const hsvState = { h: 0, s: 0.9, v: 0.95 };
 
@@ -1284,6 +1945,12 @@
     $("hsvSuggestBtn").onclick = () => $("hsvSuggestions").classList.toggle("open");
 
     window.openColorPicker = (cmd, initialHex, cb) => {
+      const edRoot = $("edBlocks");
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount && edRoot?.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+        const r = sel.getRangeAt(0);
+        if (!r.collapsed) savedRange = r.cloneRange();
+      }
       colorTargetCmd = cmd;
       onColorPickedCallback = cb || null;
       selectedColorHex = normalizeHex(initialHex || recentColors[0] || "#ef4444");
@@ -1318,11 +1985,28 @@
       const cb = onColorPickedCallback;
       onColorPickedCallback = null;
       if (cb) cb(hex);
-      else execEd(colorTargetCmd, hex);
+      else applyColorToSelection(colorTargetCmd, hex);
     };
     $("sizePopover").innerHTML = FONT_SIZES.map(sz =>
       `<button type="button" class="fmt-pop-btn ${sz === 16 ? "active" : ""}" onclick="applyFontSizeSelection(${sz})">${sz}</button>`
     ).join("");
+
+    document.addEventListener("selectionchange", () => {
+      const edRoot = $("edBlocks");
+      if (!edRoot || !$("editor").classList.contains("open")) return;
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      const block = range.commonAncestorContainer.nodeType === 1
+        ? range.commonAncestorContainer.closest?.(".ed-text-block")
+        : range.commonAncestorContainer.parentElement?.closest?.(".ed-text-block");
+      if (block && edRoot.contains(block)) {
+        activeRichEditor = block;
+        const idx = Number(block.dataset.idx);
+        if (!Number.isNaN(idx)) activeTextBlockIdx = idx;
+        savedRange = range.cloneRange();
+      }
+    });
 
     function openShareModal(ctx = "drawing") { shareContext = ctx; $("shareModal").classList.add("open"); }
     function closeShareModal() { $("shareModal").classList.remove("open"); }
@@ -1350,16 +2034,26 @@
       const paper = $("pdfPaper");
       paper.className = `pdf-paper ${orient === "landscape" ? "landscape" : ""} ${margin}`;
 
-      const title = $("edTitle").value.trim() || "Sem título";
-      const cat = $("edCat").value || "Sem categoria";
-      const dateStr = editing?.isoDate || todayISO();
+      const isEditorOpen = $("editor").classList.contains("open");
+      if (isEditorOpen) syncBlocksFromDom();
+
+      const ctxNote = !isEditorOpen && ctxNoteId ? db.notes.find(n => n.id === ctxNoteId) : null;
+      const blocks = isEditorOpen ? editorBlocks : normalizeBlocks(ctxNote || {});
+      const drawSrc = isEditorOpen ? drawingData : (ctxNote?.drawing || "");
+      const title = isEditorOpen ? ($("edTitle").value.trim() || "Sem título") : (ctxNote?.title || "Sem título");
+      const cat = isEditorOpen ? ($("edCat").value || "Sem categoria") : (ctxNote?.category || "Sem categoria");
+      const dateStr = isEditorOpen ? (editing?.isoDate || todayISO()) : (ctxNote?.isoDate || todayISO());
+
       $("pdfDocTitle").textContent = title;
       $("pdfDocMeta").textContent = `${cat} · ${dateStr}`;
 
-      const mediaSrc = shareContext === "drawing" ? dsCanvas.toDataURL("image/png") : (imgData || drawingData || "");
-      const bodyHtml = $("edBody").innerHTML || "";
-      $("pdfDocBody").innerHTML =
-        `${bodyHtml}${buildPdfChecksHtml()}${mediaSrc ? `<img src="${mediaSrc}" alt="Anexo da nota" />` : ""}`;
+      if (shareContext === "drawing") {
+        $("pdfDocBody").innerHTML = `${blocksToHtml(blocks)}<img src="${dsCanvas.toDataURL("image/png")}" alt="Desenho" />${buildPdfChecksHtml()}`;
+        return;
+      }
+
+      const drawHtml = drawSrc ? `<img src="${drawSrc}" alt="Desenho da nota" />` : "";
+      $("pdfDocBody").innerHTML = `${blocksToHtml(blocks)}${drawHtml}${buildPdfChecksHtml()}`;
     }
 
     function openPdfPreview(ctx = "note") {
@@ -1386,7 +2080,7 @@
         body { font-family: system-ui, -apple-system, sans-serif; color: #111827; margin: 0; }
         h1 { font-size: 20px; margin: 0 0 6px; }
         .meta { font-size: 12px; color: #6b7280; margin-bottom: 16px; }
-        img { max-width: 100%; border-radius: 8px; margin-top: 12px; }
+        img { max-width: 100%; border-radius: 8px; margin: 12px 0; }
       </style></head><body>${$("pdfPaper").innerHTML}</body></html>`;
     }
 
@@ -1399,41 +2093,18 @@
       const orient = $("pdfOrient").value;
       const margin = $("pdfMargin").value;
       const marginPt = { normal: 36, narrow: 18, wide: 56 }[margin] ?? 36;
-
       if (!window.jspdf?.jsPDF || !window.html2canvas) return null;
-
       const paper = $("pdfPaper");
-      const canvas = await window.html2canvas(paper, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: "#ffffff"
-      });
-
+      const canvas = await window.html2canvas(paper, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({
-        orientation: orient === "landscape" ? "landscape" : "portrait",
-        unit: "pt",
-        format: "a4"
-      });
-
-      const pageW = doc.internal.pageSize.getWidth();
-      const pageH = doc.internal.pageSize.getHeight();
-      const usableW = pageW - marginPt * 2;
-      const usableH = pageH - marginPt * 2;
-
+      const doc = new jsPDF({ orientation: orient === "landscape" ? "landscape" : "portrait", unit: "pt", format: "a4" });
+      const pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight();
+      const usableW = pageW - marginPt * 2, usableH = pageH - marginPt * 2;
       const imgDataUrl = canvas.toDataURL("image/jpeg", 0.92);
       const imgRatio = canvas.height / canvas.width;
-      let drawW = usableW;
-      let drawH = drawW * imgRatio;
-
-      if (drawH > usableH) {
-        drawH = usableH;
-        drawW = drawH / imgRatio;
-      }
-
-      const x = (pageW - drawW) / 2;
-      const y = marginPt;
-      doc.addImage(imgDataUrl, "JPEG", x, y, drawW, drawH);
+      let drawW = usableW, drawH = drawW * imgRatio;
+      if (drawH > usableH) { drawH = usableH; drawW = drawH / imgRatio; }
+      doc.addImage(imgDataUrl, "JPEG", (pageW - drawW) / 2, marginPt, drawW, drawH);
       return doc.output("blob");
     }
 
@@ -1444,43 +2115,18 @@
 
     $("pdfActShareDrive").onclick = async () => {
       closePdfShareSheet();
-      const title = $("pdfDocTitle").textContent || "Nota";
-      const slug = getPdfSlug();
+      const title = $("pdfDocTitle").textContent || "Nota", slug = getPdfSlug();
       toast("A preparar PDF...");
       const pdfBlob = await createRealPdfBlob();
-
       if (pdfBlob && navigator.share) {
         const file = new File([pdfBlob], `${slug}.pdf`, { type: "application/pdf" });
-        try {
-          if (navigator.canShare?.({ files: [file] })) {
-            await navigator.share({ title, files: [file] });
-            return;
-          }
-        } catch (err) {
-          if (err?.name === "AbortError") return;
-        }
+        try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ title, files: [file] }); return; } }
+        catch (err) { if (err?.name === "AbortError") return; }
       }
-
-      if (pdfBlob) {
-        downloadFile(pdfBlob, `${slug}.pdf`, "application/pdf");
-        toast("PDF baixado — abra no gestor de ficheiros ou Drive");
-        return;
-      }
-
+      if (pdfBlob) { downloadFile(pdfBlob, `${slug}.pdf`, "application/pdf"); toast("PDF baixado"); return; }
       const html = buildPdfExportHtml();
-      const htmlFile = new File([new Blob([html], { type: "text/html" })], `${slug}.html`, { type: "text/html" });
-      if (navigator.share) {
-        try {
-          if (navigator.canShare?.({ files: [htmlFile] })) {
-            await navigator.share({ title, files: [htmlFile] });
-            return;
-          }
-        } catch (err) {
-          if (err?.name === "AbortError") return;
-        }
-      }
       downloadFile(html, `${slug}.html`, "text/html");
-      toast("Ficheiro guardado — envie para o Drive");
+      toast("Ficheiro guardado");
     };
 
     $("pdfActDownload").onclick = async () => {
@@ -1488,90 +2134,406 @@
       const slug = getPdfSlug();
       toast("A gerar PDF...");
       const pdfBlob = await createRealPdfBlob();
-      if (pdfBlob) {
-        downloadFile(pdfBlob, `${slug}.pdf`, "application/pdf");
-        toast("PDF baixado");
-      } else {
-        $("pdfActPrint").click();
-      }
+      if (pdfBlob) { downloadFile(pdfBlob, `${slug}.pdf`, "application/pdf"); toast("PDF baixado"); }
+      else $("pdfActPrint").click();
     };
 
     $("pdfActPrint").onclick = () => {
       closePdfShareSheet();
       const w = window.open("", "_blank");
       const html = buildPdfExportHtml() + `<script>window.onload=()=>{window.print();setTimeout(()=>window.close(),250);};<\/script>`;
-      if (w) { w.document.write(html); w.document.close(); }
-      else window.print();
+      if (w) { w.document.write(html); w.document.close(); } else window.print();
     };
 
     $("shareOptImg").onclick = () => {
       closeShareModal();
-      const src = shareContext === "drawing" ? dsCanvas.toDataURL("image/png") : (imgData || drawingData || "");
+      const isEd = $("editor").classList.contains("open");
+      if (isEd) syncBlocksFromDom();
+      const ctxNote = !isEd && ctxNoteId ? db.notes.find(n => n.id === ctxNoteId) : null;
+      const imgs = isEd ? blocksToImages(editorBlocks) : blocksToImages(normalizeBlocks(ctxNote || {}));
+      const drawSrc = isEd ? drawingData : (ctxNote?.drawing || "");
+      const src = shareContext === "drawing" ? dsCanvas.toDataURL("image/png") : (imgs[0] || drawSrc || "");
       if (src) { const a = document.createElement("a"); a.href = src; a.download = `sistema-${todayISO()}.png`; a.click(); toast("Imagem pronta"); }
       else toast("Nenhuma imagem para exportar");
     };
     $("shareOptPdf").onclick = () => openPdfPreview(shareContext);
     $("shareOptPrint").onclick = () => {
       closeShareModal();
+      const isEd = $("editor").classList.contains("open");
+      if (isEd) syncBlocksFromDom();
+      const ctxNote = !isEd && ctxNoteId ? db.notes.find(n => n.id === ctxNoteId) : null;
+      const blocks = isEd ? editorBlocks : normalizeBlocks(ctxNote || {});
+      const drawSrc = isEd ? drawingData : (ctxNote?.drawing || "");
+      const noteChecks = isEd ? checks : (ctxNote?.checks || []);
+      const title = esc(isEd ? ($("edTitle").value.trim() || "Sistema") : (ctxNote?.title || "Sistema"));
       const w = window.open("", "_blank");
       if (!w) { window.print(); return; }
-      const title = esc($("edTitle").value.trim() || "Sistema");
-      const checksHtml = checks.map(c => `<li>${c.done ? "☑" : "☐"} ${esc(c.text || "")}</li>`).join("");
-      const imgSrc = shareContext === "drawing" ? dsCanvas.toDataURL("image/png") : (imgData || drawingData || "");
-      w.document.write(`<html><body style="font-family:system-ui;padding:24px;"><h2>${title}</h2><div>${$("edBody").innerHTML || ""}</div>${checksHtml ? `<ul>${checksHtml}</ul>` : ""}${imgSrc ? `<img src="${imgSrc}" style="max-width:100%;margin-top:16px;" />` : ""}<script>window.onload=()=>{window.print();window.close();};<\/script></body></html>`);
+      const checksHtml = noteChecks.map(c => `<li>${c.done ? "☑" : "☐"} ${esc(c.text || "")}</li>`).join("");
+      const drawHtml = drawSrc ? `<img src="${drawSrc}" style="max-width:100%;margin:12px 0;border-radius:14px;" />` : "";
+      w.document.write(`<html><body style="font-family:system-ui;padding:24px;"><h2>${title}</h2>${blocksToHtml(blocks)}${drawHtml}${checksHtml ? `<ul>${checksHtml}</ul>` : ""}<script>window.onload=()=>{window.print();setTimeout(()=>window.close(),250);};<\/script></body></html>`);
       w.document.close();
     };
     $("shareOptText").onclick = async () => {
       closeShareModal();
-      const lines = [$("edTitle").value.trim(), strip($("edBody").innerHTML), ...checks.map(c => `${c.done ? "[x]" : "[ ]"} ${c.text || ""}`)].filter(Boolean).join("\n");
+      const isEd = $("editor").classList.contains("open");
+      if (isEd) syncBlocksFromDom();
+      const ctxNote = !isEd && ctxNoteId ? db.notes.find(n => n.id === ctxNoteId) : null;
+      const title = isEd ? $("edTitle").value.trim() : (ctxNote?.title || "");
+      const txt = isEd ? blocksToText(editorBlocks) : noteText(ctxNote || {});
+      const noteChecks = isEd ? checks : (ctxNote?.checks || []);
+      const lines = [title, txt, ...noteChecks.map(c => `${c.done ? "[x]" : "[ ]"} ${c.text || ""}`)].filter(Boolean).join("\n");
       try { await navigator.clipboard.writeText(lines || "Sistema"); toast("Texto copiado"); }
       catch { downloadFile(lines || "Sistema", `sistema-${todayISO()}.txt`, "text/plain"); toast("Texto exportado"); }
     };
     $("shareOptSistema").onclick = () => {
       closeShareModal();
-      commitNote();
+      if ($("editor").classList.contains("open")) commitNote();
       const payload = { app: "Sistema", version: "5.0-offline", exportedAt: new Date().toISOString(), db };
       downloadFile(JSON.stringify(payload, null, 2), `sistema-backup-${todayISO()}.json`);
       toast("Cópia de segurança do Sistema guardada");
     };
 
+    function closeNoteCtxMenu() {
+      $("noteCtxMenu").classList.remove("open");
+      $("noteCtxBackdrop").classList.remove("open");
+    }
+
+    function openNoteCtxMenu(note, clientX, clientY) {
+      if (!note) return;
+      ctxNoteId = note.id;
+      $("ctxPinLabel").textContent = note.pinned ? "Desafixar" : "Fixar";
+      $("ctxLockLabel").textContent = note.password ? "Remover bloqueio" : "Adicionar bloqueio";
+
+      const menu = $("noteCtxMenu");
+      menu.classList.add("open");
+      $("noteCtxBackdrop").classList.add("open");
+
+      const pad = 12;
+      const rect = menu.getBoundingClientRect();
+      const w = rect.width || 224;
+      const h = rect.height || 310;
+      const x = Math.max(pad, Math.min(clientX || pad, window.innerWidth - w - pad));
+      const y = Math.max(64, Math.min(clientY || 120, window.innerHeight - h - pad));
+      menu.style.left = `${x}px`;
+      menu.style.top = `${y}px`;
+    }
+
+    function openLockModal(title, desc, initialVal, cb) {
+      lockCallback = cb;
+      $("lockTitle").textContent = title;
+      $("lockDesc").textContent = desc;
+      $("lockInput").value = initialVal || "";
+      $("lockModal").classList.add("open");
+      setTimeout(() => $("lockInput").focus(), 40);
+    }
+    $("lockCancel").onclick = () => { lockCallback = null; $("lockModal").classList.remove("open"); };
+    $("lockConfirm").onclick = () => {
+      const val = $("lockInput").value;
+      const cb = lockCallback;
+      lockCallback = null;
+      $("lockModal").classList.remove("open");
+      if (cb) cb(val);
+    };
+
+    function syncEditorQuickStates() {
+      const rec = editing?.id ? db.notes.find(n => n.id === editing.id) : editing;
+      const pinned = !!rec?.pinned;
+      const hasRem = !!(rec?.reminder || rec?.reminderAt);
+      const locked = !!rec?.password;
+      $("qPin").classList.toggle("active", pinned);
+      $("qPinLbl").textContent = pinned ? "Desafixar" : "Fixar";
+      $("qRem").classList.toggle("active", hasRem);
+      $("qRemLbl").textContent = hasRem ? "Lembrete ✓" : "Lembrete";
+      $("qLock").classList.toggle("active", locked);
+      $("qLockLbl").textContent = locked ? "Bloqueada" : "Bloquear";
+    }
+
+    function openReminderModal(note) {
+      const target = note || editing;
+      if (!target) return;
+      const cur = target.reminderAt || "";
+      $("reminderInput").value = cur;
+      $("reminderModal").classList.add("open");
+      setTimeout(() => $("reminderInput").focus(), 40);
+    }
+
+    $("reminderClear").onclick = () => {
+      $("reminderModal").classList.remove("open");
+      commitNote({ reminder: false, reminderAt: "" });
+      syncEditorQuickStates();
+      render();
+      toast("Lembrete removido");
+    };
+    $("reminderSave").onclick = () => {
+      const val = $("reminderInput").value;
+      $("reminderModal").classList.remove("open");
+      if (!val) {
+        commitNote({ reminder: false, reminderAt: "" });
+        syncEditorQuickStates();
+        render();
+        toast("Lembrete removido");
+        return;
+      }
+      commitNote({ reminder: true, reminderAt: val });
+      syncEditorQuickStates();
+      render();
+      toast("Lembrete guardado");
+    };
+
+    function askConfirmDelete(title, cb) {
+      confirmDeleteCallback = cb;
+      $("confirmDeleteTitle").textContent = title || "Excluir esta nota?";
+      $("confirmDeleteModal").classList.add("open");
+    }
+    $("confirmDeleteCancel").onclick = () => { confirmDeleteCallback = null; $("confirmDeleteModal").classList.remove("open"); };
+    $("confirmDeleteModal").onclick = e => { if (e.target === $("confirmDeleteModal")) { confirmDeleteCallback = null; $("confirmDeleteModal").classList.remove("open"); } };
+    $("confirmDeleteOk").onclick = () => {
+      const cb = confirmDeleteCallback;
+      confirmDeleteCallback = null;
+      $("confirmDeleteModal").classList.remove("open");
+      if (cb) cb();
+    };
+
+    function openMoveModal(note) {
+      if (!note) return;
+      const cats = ["Sem categoria", ...db.categories.map(c => c.name)];
+      $("moveCatList").innerHTML = cats.map(c => {
+        const active = (note.category || "Sem categoria") === c;
+        return `<button type="button" class="move-opt ${active ? "active" : ""}" data-cat="${esc(c)}"><span>${esc(c)}</span><span>${active ? "✓" : "›"}</span></button>`;
+      }).join("");
+      $("moveCatList").querySelectorAll(".move-opt").forEach(btn => {
+        btn.onclick = () => {
+          note.category = btn.dataset.cat;
+          note.updatedAt = Date.now();
+          save();
+          $("moveModal").classList.remove("open");
+          render();
+          toast(`Movida para ${note.category}`);
+        };
+      });
+      $("moveModal").classList.add("open");
+    }
+    $("closeMoveModal").onclick = () => $("moveModal").classList.remove("open");
+    $("moveModal").onclick = e => { if (e.target === $("moveModal")) $("moveModal").classList.remove("open"); };
+
+    $("noteCtxBackdrop").onclick = closeNoteCtxMenu;
+
+    $("ctxPin").onclick = () => {
+      const note = db.notes.find(n => n.id === ctxNoteId);
+      closeNoteCtxMenu();
+      if (!note) return;
+      note.pinned = !note.pinned;
+      note.updatedAt = Date.now();
+      save();
+      render();
+      toast(note.pinned ? "Nota fixada" : "Nota desafixada");
+    };
+
+    $("ctxLock").onclick = () => {
+      const note = db.notes.find(n => n.id === ctxNoteId);
+      closeNoteCtxMenu();
+      if (!note) return;
+      openLockModal(
+        "NOTIFICAÇÃO · BLOQUEIO",
+        note.password ? "Deixe vazio para remover o bloqueio desta nota." : "Defina uma palavra-passe para proteger esta nota.",
+        note.password || "",
+        pwd => {
+          note.password = (pwd || "").trim();
+          save();
+          render();
+          toast(note.password ? "Bloqueio ativado" : "Bloqueio removido");
+        }
+      );
+    };
+
+    $("ctxDuplicate").onclick = async () => {
+      const note = db.notes.find(n => n.id === ctxNoteId);
+      closeNoteCtxMenu();
+      if (!note) return;
+      const copyId = uid();
+      const copy = {
+        ...JSON.parse(JSON.stringify(note)),
+        id: copyId,
+        title: `${note.title || "Sem título"} (cópia)`,
+        pinned: false,
+        updatedAt: Date.now()
+      };
+      db.notes.unshift(copy);
+      save();
+      const imgs = blocksToImages(normalizeBlocks(copy));
+      if (imgs.length) await idbSavePhotos(copyId, imgs);
+      render();
+      toast("Nota duplicada");
+    };
+
+    $("ctxWidget").onclick = () => {
+      const note = db.notes.find(n => n.id === ctxNoteId);
+      closeNoteCtxMenu();
+      if (!note) return;
+      toast("Dica: use 'Adicionar à tela inicial' no navegador para fixar o app");
+    };
+
+    $("ctxMove").onclick = () => {
+      const note = db.notes.find(n => n.id === ctxNoteId);
+      closeNoteCtxMenu();
+      if (!note) return;
+      openMoveModal(note);
+    };
+
+    $("ctxShare").onclick = () => {
+      const note = db.notes.find(n => n.id === ctxNoteId);
+      closeNoteCtxMenu();
+      if (!note) return;
+      ctxNoteId = note.id;
+      openShareModal("note");
+    };
+
+    $("ctxDelete").onclick = () => {
+      const note = db.notes.find(n => n.id === ctxNoteId);
+      closeNoteCtxMenu();
+      if (!note) return;
+      askConfirmDelete("Excluir esta nota?", () => {
+        if (note.trashed) {
+          db.notes = db.notes.filter(n => n.id !== note.id);
+          idbSavePhotos(note.id, []);
+          toast("Nota excluída permanentemente");
+        } else {
+          note.trashed = true;
+          note.pinned = false;
+          toast("Nota movida para a lixeira");
+        }
+        save();
+        render();
+      });
+    };
+
     function updateCounts() {
       $("cntAll").textContent = `(${db.notes.filter(x => !x.trashed && !x.archived).length})`;
-      $("cntRem").textContent = db.notes.filter(x => !x.trashed && x.reminder).length;
+      $("cntRem").textContent = db.notes.filter(x => !x.trashed && (x.reminder || x.reminderAt)).length;
       $("cntFav").textContent = db.notes.filter(x => !x.trashed && x.favorite).length;
       $("cntArc").textContent = db.notes.filter(x => !x.trashed && x.archived).length;
       $("cntTrash").textContent = db.notes.filter(x => x.trashed).length;
       $("dCatSub").innerHTML = db.categories.map(c => `<button class="d-item d-sub" data-chip="${esc(c.name)}"><span>▭ ${esc(c.name)}</span><span>${db.notes.filter(n => !n.trashed && !n.archived && n.category === c.name).length}</span></button>`).join("");
       $("dCatSub").querySelectorAll("[data-chip]").forEach(b => b.onclick = () => { activeChip = b.dataset.chip; navFilter = "all"; closeDrawer(); render(); });
     }
+
     function render() {
       applyTheme(); updateCounts();
+      $("trashBanner").classList.toggle("open", navFilter === "trash");
       const chips = ["Todos", ...db.categories.filter(c => !c.hidden).map(c => c.name)];
       $("chips").innerHTML = chips.map(c => `<button class="chip ${activeChip === c ? "active" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
       $("chips").querySelectorAll(".chip").forEach(b => b.onclick = () => { activeChip = b.dataset.c; render(); });
-      const list = db.notes.filter(n => navFilter === "trash" ? n.trashed : !n.trashed && (activeChip === "Todos" || n.category === activeChip));
+
+      const list = db.notes
+        .filter(n => navFilter === "trash" ? n.trashed : !n.trashed && (activeChip === "Todos" || n.category === activeChip))
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0));
+
       $("notesList").className = `notes ${db.viewMode}`;
-      $("notesList").innerHTML = list.length ? list.map(n => `<article class="note-card" data-id="${n.id}">${n.image ? `<img class="note-img" src="${n.image}" />` : ""}<div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snip">${esc(strip(n.body) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""))}</div></article>`).join("") : `<div class="empty"><div class="bubble">Toque para adicionar a tua primeira nota</div></div>`;
-      $("notesList").querySelectorAll(".note-card").forEach(el => el.onclick = async () => {
-        const found = db.notes.find(x => x.id === el.dataset.id);
-        if (!found) return;
-        if (!found.image) {
-          const savedPhoto = await idbGetPhoto(found.id);
-          if (savedPhoto) found.image = savedPhoto;
-        }
-        openEditor(found);
+      $("notesList").innerHTML = list.length ? list.map(n => {
+        const cover = getCoverImage(n);
+        const badges = [
+          n.pinned ? "📌 Fixada" : "",
+          (n.reminder || n.reminderAt) ? "⏰ Lembrete" : "",
+          n.password ? "🔒 Bloqueada" : ""
+        ].filter(Boolean);
+        const snippet = n.password
+          ? "Nota protegida por palavra-passe"
+          : esc(noteText(n) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""));
+        return `<article class="note-card ${n.pinned ? "pinned" : ""}" data-id="${n.id}">
+          ${badges.length ? `<div class="note-badges">${badges.join(" · ")}</div>` : ""}
+          ${cover && !n.password ? `<img class="note-img" src="${cover}" />` : ""}
+          <div class="note-title">${esc(n.title || "Sem título")}</div>
+          <div class="note-snip">${snippet}</div>
+        </article>`;
+      }).join("") : `<div class="empty"><div class="bubble">Toque para adicionar a tua primeira nota</div></div>`;
+
+      $("notesList").querySelectorAll(".note-card").forEach(el => {
+        let lpTimer = null;
+        let longPressed = false;
+        let startX = 0, startY = 0;
+
+        const openNote = async () => {
+          const found = db.notes.find(x => x.id === el.dataset.id);
+          if (!found) return;
+          if (found.password) {
+            return openLockModal("DESBLOQUEAR NOTA", "Digite a palavra-passe para abrir.", "", pwd => {
+              if (pwd === found.password) openEditor(found);
+              else toast("Palavra-passe incorreta");
+            });
+          }
+          if (!getCoverImage(found)) {
+            const savedPhotos = await idbGetPhotos(found.id);
+            if (savedPhotos?.length) {
+              found.blocks = [...normalizeBlocks(found), ...savedPhotos.map(src => ({ type: "image", src }))];
+            }
+          }
+          openEditor(found);
+        };
+
+        el.addEventListener("pointerdown", e => {
+          if (e.button === 2) return;
+          longPressed = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          clearTimeout(lpTimer);
+          lpTimer = setTimeout(() => {
+            longPressed = true;
+            const found = db.notes.find(x => x.id === el.dataset.id);
+            openNoteCtxMenu(found, startX, startY);
+          }, 480);
+        });
+
+        el.addEventListener("pointermove", e => {
+          if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) clearTimeout(lpTimer);
+        });
+
+        const clearLp = () => clearTimeout(lpTimer);
+        el.addEventListener("pointerup", clearLp);
+        el.addEventListener("pointercancel", clearLp);
+
+        el.addEventListener("contextmenu", e => {
+          e.preventDefault();
+          clearTimeout(lpTimer);
+          longPressed = true;
+          const found = db.notes.find(x => x.id === el.dataset.id);
+          openNoteCtxMenu(found, e.clientX, e.clientY);
+        });
+
+        el.onclick = () => {
+          if (longPressed) { longPressed = false; return; }
+          openNote();
+        };
       });
       if ($("viewCal").classList.contains("active")) renderCal();
     }
+
+    $("btnEmptyTrash").onclick = () => {
+      askConfirmDelete("Esvaziar a lixeira permanentemente?", () => {
+        db.notes.filter(n => n.trashed).forEach(n => idbSavePhotos(n.id, []));
+        db.notes = db.notes.filter(n => !n.trashed);
+        save();
+        render();
+        toast("Lixeira esvaziada");
+      });
+    };
 
     const openDrawer = () => { $("backdrop").classList.add("open"); $("drawer").classList.add("open"); };
     const closeDrawer = () => { $("backdrop").classList.remove("open"); $("drawer").classList.remove("open"); };
     $("btnMenu").onclick = openDrawer; $("backdrop").onclick = closeDrawer;
     $("dTheme").onclick = () => { db.dark = !db.dark; save(); render(); };
     $("dBackup").onclick = () => downloadFile(JSON.stringify(db, null, 2), `sistema-offline-${todayISO()}.json`);
+    document.querySelectorAll("#drawer .d-item[data-nav]").forEach(btn => {
+      btn.onclick = () => {
+        const nav = btn.dataset.nav;
+        navFilter = nav === "trash" ? "trash" : "all";
+        closeDrawer();
+        render();
+      };
+    });
     $("btnMore").onclick = e => { e.stopPropagation(); $("popover").classList.toggle("open"); };
     document.addEventListener("click", e => {
-      $("popover").classList.remove("open"); $("edMenu").classList.remove("open");
+      if (!e.target.closest("#btnMore, #popover")) $("popover").classList.remove("open");
+      if (!e.target.closest("#edMore, #edMenu")) $("edMenu").classList.remove("open");
       if (!e.target.closest("#btnAlignPop, #alignPopover")) $("alignPopover").classList.remove("open");
       if (!e.target.closest("#btnSizePop, #sizePopover")) $("sizePopover").classList.remove("open");
       if (!e.target.closest("#dsZoomBadge, #dsZoomPop")) $("dsZoomPop").classList.remove("open");
@@ -1592,13 +2554,77 @@
     function renderCats() { $("catRows").innerHTML = db.categories.map((c, i) => `<div class="cat-row"><strong>${esc(c.name)}</strong><button class="mini" onclick="db.categories.splice(${i},1);save();renderCats();render();">✕</button></div>`).join(""); }
     $("btnSearch").onclick = () => { $("searchModal").classList.add("open"); $("searchInput").focus(); };
     $("closeSearch").onclick = () => $("searchModal").classList.remove("open");
-    $("searchInput").oninput = () => { const q = $("searchInput").value.trim().toLowerCase(); $("searchOut").innerHTML = db.notes.filter(n => !n.trashed && ((n.title||"")+" "+strip(n.body)).toLowerCase().includes(q)).map(n => `<div class="note-card" style="margin-bottom:8px;" onclick="$('searchModal').classList.remove('open');openEditor(db.notes.find(x=>x.id==='${n.id}'))"><div class="note-title">${esc(n.title||"Sem título")}</div></div>`).join(""); };
+    $("searchInput").oninput = () => { const q = $("searchInput").value.trim().toLowerCase(); $("searchOut").innerHTML = db.notes.filter(n => !n.trashed && ((n.title||"")+" "+noteText(n)).toLowerCase().includes(q)).map(n => `<div class="note-card" style="margin-bottom:8px;" onclick="$('searchModal').classList.remove('open');openEditor(db.notes.find(x=>x.id==='${n.id}'))"><div class="note-title">${esc(n.title||"Sem título")}</div></div>`).join(""); };
 
     $("btnCal").onclick = $("dCal").onclick = () => { closeDrawer(); $("viewNotes").classList.remove("active"); $("viewCal").classList.add("active"); renderCal(); };
     $("calBack").onclick = () => { $("viewCal").classList.remove("active"); $("viewNotes").classList.add("active"); render(); };
     $("calPrev").onclick = () => { calDate = new Date(calDate.getFullYear(), calDate.getMonth() - 1, 1); renderCal(); };
     $("calNext").onclick = () => { calDate = new Date(calDate.getFullYear(), calDate.getMonth() + 1, 1); renderCal(); };
     $("calToday").onclick = () => { const now = new Date(); calDate = new Date(now.getFullYear(), now.getMonth(), 1); selISO = todayISO(); renderCal(); toast("Hoje selecionado"); };
+
+    function easterDate(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(Date.UTC(year, month - 1, day));
+    }
+    function addDaysISO(utcDate, deltaDays) {
+      const d = new Date(utcDate.getTime() + deltaDays * 86400000);
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+    }
+    const HOLIDAY_CACHE = new Map();
+    function getHolidaysForYear(year) {
+      if (year < 2000 || year > 2190) return {};
+      if (HOLIDAY_CACHE.has(year)) return HOLIDAY_CACHE.get(year);
+      const map = {};
+      const addISO = (iso, name) => {
+        if (!iso.startsWith(`${year}-`)) return;
+        map[iso] = map[iso] ? `${map[iso]} · ${name}` : name;
+      };
+
+      const fixed = [
+        ["01-01", "Confraternização Universal / Ano Novo"],
+        ["04-21", "Tiradentes"],
+        ["04-25", "Dia da Liberdade (PT)"],
+        ["05-01", "Dia do Trabalhador"],
+        ["06-10", "Dia de Portugal"],
+        ["08-15", "Assunção de Nossa Senhora"],
+        ["09-07", "Independência do Brasil"],
+        ["10-05", "Implantação da República (PT)"],
+        ["10-12", "Nossa Senhora Aparecida"],
+        ["11-01", "Todos os Santos"],
+        ["11-02", "Finados"],
+        ["11-15", "Proclamação da República"],
+        ["11-20", "Consciência Negra"],
+        ["12-01", "Restauração da Independência (PT)"],
+        ["12-08", "Imaculada Conceição"],
+        ["12-25", "Natal"]
+      ];
+      fixed.forEach(([mmdd, name]) => addISO(`${year}-${mmdd}`, name));
+
+      const easter = easterDate(year);
+      const movable = [
+        [-47, "Carnaval"],
+        [-2, "Sexta-feira Santa"],
+        [0, "Páscoa"],
+        [60, "Corpus Christi"]
+      ];
+      movable.forEach(([delta, name]) => addISO(addDaysISO(easter, delta), name));
+
+      HOLIDAY_CACHE.set(year, map);
+      return map;
+    }
 
     function renderCal() {
       const y = calDate.getFullYear(), m = calDate.getMonth();
@@ -1607,24 +2633,35 @@
       const total = new Date(y, m + 1, 0).getDate();
       const prevTotal = new Date(y, m, 0).getDate();
       const noteDates = new Set(db.notes.filter(n => !n.trashed && n.isoDate).map(n => n.isoDate));
+      const yearHolidays = getHolidaysForYear(y);
 
       let h = "";
       for (let i = first - 1; i >= 0; i--) h += `<button type="button" class="cal-day muted" disabled>${prevTotal - i}</button>`;
       for (let d = 1; d <= total; d++) {
         const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const cls = ["cal-day", iso === selISO ? "selected" : "", noteDates.has(iso) ? "has-note" : ""].filter(Boolean).join(" ");
-        h += `<button type="button" class="${cls}" data-iso="${iso}">${d}</button>`;
+        const cls = [
+          "cal-day",
+          iso === selISO ? "selected" : "",
+          noteDates.has(iso) ? "has-note" : "",
+          yearHolidays[iso] ? "is-holiday" : ""
+        ].filter(Boolean).join(" ");
+        const titleAttr = yearHolidays[iso] ? ` title="${esc(yearHolidays[iso])}"` : "";
+        h += `<button type="button" class="${cls}" data-iso="${iso}"${titleAttr}>${d}</button>`;
       }
       const trailing = (7 - ((first + total) % 7)) % 7;
       for (let t = 1; t <= trailing; t++) h += `<button type="button" class="cal-day muted" disabled>${t}</button>`;
       $("calDays").innerHTML = h;
       $("calDays").querySelectorAll("[data-iso]").forEach(btn => btn.onclick = () => { selISO = btn.dataset.iso; renderCal(); });
 
+      const selYear = Number(selISO.slice(0, 4));
+      const holidayName = getHolidaysForYear(selYear)[selISO];
+      const holidayHtml = holidayName ? `<div class="cal-holiday-card">🎉 Feriado: ${esc(holidayName)}</div>` : "";
+
       const dayNotes = db.notes.filter(n => !n.trashed && n.isoDate === selISO);
-      $("calItems").innerHTML = `<div class="cal-notes-title">Notas</div>` + (dayNotes.length
+      $("calItems").innerHTML = `<div class="cal-notes-title">Notas</div>` + holidayHtml + (dayNotes.length
         ? dayNotes.map(n => {
             const dt = n.updatedAt ? new Date(n.updatedAt).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) : "";
-            return `<div class="cal-note-card" data-id="${n.id}"><div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snip">${esc(strip(n.body) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""))}</div><div class="cal-note-time">${dt}</div></div>`;
+            return `<div class="cal-note-card" data-id="${n.id}"><div class="note-title">${esc(n.title || "Sem título")}</div><div class="note-snip">${esc(noteText(n) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""))}</div><div class="cal-note-time">${dt}</div></div>`;
           }).join("")
         : `<div style="color:var(--muted);font-size:0.86rem;">Nenhuma nota neste dia.</div>`);
       $("calItems").querySelectorAll(".cal-note-card").forEach(card => card.onclick = () => openEditor(db.notes.find(x => x.id === card.dataset.id)));
@@ -1653,7 +2690,7 @@
           if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); addCheckAt(i + 1, true); }
           else if (e.key === "Backspace" && inp.value === "" && inp.selectionStart === 0) {
             e.preventDefault(); checks.splice(i, 1); renderChecks(-1); scheduleAutosave();
-            if (checks.length > 0) focusCheckInput(Math.max(0, i - 1)); else $("edBody").focus();
+            if (checks.length > 0) focusCheckInput(Math.max(0, i - 1)); else $("edBlocks").querySelector(".ed-text-block")?.focus();
           }
         });
         del.onclick = () => { checks.splice(i, 1); renderChecks(-1); scheduleAutosave(); if (checks.length > 0) focusCheckInput(Math.max(0, i - 1)); };
@@ -1672,34 +2709,47 @@
       $("edDrawingWrap").style.display = drawingData ? "flex" : "none";
     }
 
-    function updateStats() { const t = strip($("edBody").innerHTML); $("edWordCount").textContent = `${t ? t.split(/\s+/).length : 0} palavras · ${t.length} caracteres`; }
+    function updateStats() {
+      const t = blocksToText(editorBlocks);
+      $("edWordCount").textContent = `${t ? t.split(/\s+/).length : 0} palavras · ${t.length} caracteres`;
+    }
     function openEditor(note, isoOverride) {
       editing = note ? { ...note } : { isoDate: isoOverride || selISO };
       $("edCat").innerHTML = ["Sem categoria", ...db.categories.map(c => c.name)].map(c => `<option ${c === (note?.category || "Sem categoria") ? "selected" : ""}>${esc(c)}</option>`).join("");
-      $("edTitle").value = note?.title || ""; $("edBody").innerHTML = note?.body || "";
+      $("edTitle").value = note?.title || "";
+      editorBlocks = normalizeBlocks(note || {});
+      activeTextBlockIdx = 0;
+      activeRichEditor = null;
+      savedRange = null;
+      renderEditorBlocks(-1);
       checks = note?.checks ? JSON.parse(JSON.stringify(note.checks)) : [];
-      drawingData = note?.drawing || ""; drawBgMode = note?.drawBgMode || "blank"; imgData = note?.image || ""; audioData = note?.audio || ""; bgVal = note?.bg || ""; tagsVal = note?.tags ? [...note.tags] : [];
-      $("edImg").src = imgData; $("edImg").style.display = imgData ? "block" : "none";
+      drawingData = note?.drawing || ""; drawBgMode = note?.drawBgMode || "blank";
+      audioData = note?.audio || ""; bgVal = note?.bg || ""; tagsVal = note?.tags ? [...note.tags] : [];
       renderDrawingPreview();
       $("audioCard").classList.toggle("open", !!audioData); $("audioPlayer").src = audioData;
       $("edStatus").textContent = "Guardado offline";
       Object.keys(activeTextFormats).forEach(k => { activeTextFormats[k] = false; });
       syncFmtButtonsUI();
+      syncEditorQuickStates();
+      $("panelEmoji").classList.remove("open");
       renderChecks(-1); updateStats(); $("editor").classList.add("open");
     }
     $("fabNotes").onclick = () => openEditor(null, todayISO());
     $("fabCal").onclick = () => openEditor(null, selISO);
     $("edTitle").oninput = scheduleAutosave;
-    $("edBody").oninput = () => { updateStats(); saveSelection(); scheduleAutosave(); };
-    $("edBody").addEventListener("mouseup", () => { saveSelection(); syncFmtToolbarFromSelection(); });
-    $("edBody").addEventListener("keyup", () => { saveSelection(); syncFmtToolbarFromSelection(); });
     $("edCat").onchange = scheduleAutosave;
 
     function commitNote(extra = {}) {
       clearTimeout(autosaveTimer);
+      syncBlocksFromDom();
       const cleanChecks = checks.filter(c => (c.text || "").trim() !== "" || c.done);
-      const title = $("edTitle").value.trim(), body = $("edBody").innerHTML;
-      if (!title && !strip(body) && !cleanChecks.length && !drawingData && !imgData && !audioData && !editing?.id) return;
+      const title = $("edTitle").value.trim();
+      const blocksCopy = editorBlocks.map(b => ({ ...b }));
+      const body = blocksToHtml(blocksCopy);
+      const imgs = blocksToImages(blocksCopy);
+      const cover = imgs[0] || "";
+      const hasMetaAction = ("pinned" in extra) || ("reminder" in extra) || ("reminderAt" in extra) || ("password" in extra) || ("trashed" in extra);
+      if (!title && !blocksToText(blocksCopy) && !cleanChecks.length && !drawingData && !imgs.length && !audioData && !editing?.id && !hasMetaAction) return;
       const prev = editing?.id ? db.notes.find(x => x.id === editing.id) : null;
       const history = Array.isArray(prev?.history) ? [...prev.history] : [];
       if (prev && !extra.autosaved && (prev.title !== title || prev.body !== body)) {
@@ -1708,42 +2758,100 @@
       }
       const noteId = editing?.id || uid();
       const rec = {
-        id: noteId, title, body, category: $("edCat").value,
-        checks: cleanChecks, drawing: drawingData, drawBgMode, image: imgData,
+        id: noteId, title, body, bodyAfter: "", blocks: blocksCopy, category: $("edCat").value,
+        checks: cleanChecks, drawing: drawingData, drawBgMode,
+        imagesBefore: [], imagesAfter: [], image: cover,
         audio: audioData, bg: bgVal, tags: tagsVal,
+        pinned: prev ? !!prev.pinned : !!editing?.pinned,
+        reminder: prev ? !!prev.reminder : !!editing?.reminder,
+        reminderAt: prev ? (prev.reminderAt || "") : (editing?.reminderAt || ""),
+        password: prev ? (prev.password || "") : (editing?.password || ""),
         isoDate: editing?.isoDate || todayISO(), updatedAt: Date.now(), history, ...extra
       };
       delete rec.autosaved;
       const i = db.notes.findIndex(x => x.id === rec.id);
       if (i >= 0) db.notes[i] = rec; else db.notes.unshift(rec);
       save();
-      idbSavePhoto(noteId, imgData || "");
+      idbSavePhotos(noteId, imgs);
       editing = rec;
     }
 
     $("edSave").onclick = () => { commitNote(); $("editor").classList.remove("open"); render(); toast("Guardado offline"); };
     $("edUndo").onclick = () => execEd("undo"); $("edRedo").onclick = () => execEd("redo");
     $("edShare").onclick = () => openShareModal("note");
-    $("edMore").onclick = e => { e.stopPropagation(); $("edMenu").classList.toggle("open"); };
-    $("tbFont").onclick = () => $("panelFont").classList.toggle("open");
-    $("tbImg").onclick = () => $("imgInput").click();
-    $("imgInput").onchange = e => {
-      const f = e.target.files?.[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        imgData = r.result;
-        $("edImg").src = imgData;
-        $("edImg").style.display = "block";
-        scheduleAutosave();
-        $("edImg").scrollIntoView({ behavior: "smooth", block: "nearest" });
-        toast("Foto adicionada abaixo do texto");
-      };
-      r.readAsDataURL(f);
+    $("edMore").onclick = e => { e.stopPropagation(); syncEditorQuickStates(); $("edMenu").classList.toggle("open"); };
+
+    $("qPin").onclick = e => {
+      e.stopPropagation();
+      $("edMenu").classList.remove("open");
+      const current = editing?.id ? db.notes.find(n => n.id === editing.id) : editing;
+      const nextPinned = !current?.pinned;
+      commitNote({ pinned: nextPinned });
+      syncEditorQuickStates();
+      render();
+      toast(nextPinned ? "Nota fixada" : "Nota desafixada");
     };
-    $("edImg").onclick = () => openViewer(false);
+
+    $("qRem").onclick = e => {
+      e.stopPropagation();
+      $("edMenu").classList.remove("open");
+      commitNote({ autosaved: true });
+      const current = editing?.id ? db.notes.find(n => n.id === editing.id) : editing;
+      openReminderModal(current);
+    };
+
+    $("qLock").onclick = e => {
+      e.stopPropagation();
+      $("edMenu").classList.remove("open");
+      commitNote({ autosaved: true });
+      const current = editing?.id ? db.notes.find(n => n.id === editing.id) : editing;
+      openLockModal(
+        "NOTIFICAÇÃO · BLOQUEIO",
+        current?.password ? "Deixe vazio para remover o bloqueio desta nota." : "Defina uma palavra-passe para proteger esta nota.",
+        current?.password || "",
+        pwd => {
+          const clean = (pwd || "").trim();
+          commitNote({ password: clean });
+          syncEditorQuickStates();
+          render();
+          toast(clean ? "Bloqueio ativado" : "Bloqueio removido");
+        }
+      );
+    };
+
+    $("tbFont").onclick = () => { $("panelEmoji").classList.remove("open"); $("panelFont").classList.toggle("open"); };
+    $("tbEmoji").onclick = () => {
+      saveSelection();
+      $("panelFont").classList.remove("open");
+      const open = !$("panelEmoji").classList.toggle("open");
+      if (open) renderEmojiPanel();
+    };
+    $("tbImg").onclick = () => { saveSelection(); $("imgInput").click(); };
+    $("imgInput").onchange = e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      Promise.all(files.map(f => new Promise(resolve => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.readAsDataURL(f);
+      }))).then(urls => {
+        const valid = urls.filter(Boolean);
+        valid.forEach(src => insertImageAtCursor(src));
+        updateStats();
+        scheduleAutosave();
+        if (valid.length) toast("Foto adicionada");
+      });
+      e.target.value = "";
+    };
     $("edDrawingDel").onclick = () => { drawingData = ""; renderDrawingPreview(); scheduleAutosave(); toast("Desenho removido"); };
-    $("tbList").onclick = () => toggleFmt("insertUnorderedList", $("btnListFmt"));
-    $("mDel").onclick = () => { commitNote({ trashed: true }); $("editor").classList.remove("open"); render(); };
+    $("mDel").onclick = () => {
+      askConfirmDelete("Excluir esta nota?", () => {
+        commitNote({ trashed: true });
+        $("editor").classList.remove("open");
+        render();
+        toast("Nota movida para a lixeira");
+      });
+    };
     $("mPdf").onclick = () => openPdfPreview("note");
     $("mSyncBackup").onclick = () => { commitNote(); $("dBackup").click(); };
 
@@ -1751,6 +2859,30 @@
     const editCtx = editCanvas.getContext("2d");
     let ivBackupSrc = "", ivHistory = [], ivActiveTool = "crop", ivColor = "#ef4444", ivDrawing = false, ivLastPt = null, ivCropDrag = null;
     let ivCropRect = { x: 0, y: 0, w: 0, h: 0 }, ivTextLayers = [], ivSelectedTextId = null, ivEditingTextId = null, ivPendingTextPt = null, ivDragState = null;
+
+    function getActiveViewerImage() {
+      const b = editorBlocks[activeViewerBlockIdx];
+      return b?.type === "image" ? b.src : (blocksToImages(editorBlocks)[0] || "");
+    }
+
+    function setActiveViewerImage(nextSrc) {
+      if (editorBlocks[activeViewerBlockIdx]?.type === "image") {
+        editorBlocks[activeViewerBlockIdx].src = nextSrc;
+        renderEditorBlocks(-1);
+        scheduleAutosave();
+      }
+    }
+
+    function removeActiveViewerImage() {
+      if (editorBlocks[activeViewerBlockIdx]?.type === "image") {
+        editorBlocks.splice(activeViewerBlockIdx, 1);
+        if (!editorBlocks.some(b => b.type === "text")) editorBlocks.push({ type: "text", html: "" });
+        activeViewerBlockIdx = -1;
+        renderEditorBlocks(-1);
+        updateStats();
+        scheduleAutosave();
+      }
+    }
 
     function syncViewerColorBadge() {
       $("viewerColorDot").style.background = ivColor;
@@ -1779,7 +2911,7 @@
     }
 
     function openViewer(edit = false) {
-      const src = imgData;
+      const src = getActiveViewerImage();
       if (!src) return toast("Sem imagem");
       ivTextLayers = []; ivSelectedTextId = null;
       syncViewerColorBadge();
@@ -1805,9 +2937,8 @@
       ivTextLayers = []; ivSelectedTextId = null;
       renderIvTexts();
       if (restore && ivBackupSrc) {
-        imgData = ivBackupSrc;
-        $("edImg").src = imgData;
-        loadEditCanvas(imgData, true);
+        setActiveViewerImage(ivBackupSrc);
+        loadEditCanvas(ivBackupSrc, true);
       }
     }
 
@@ -1973,15 +3104,16 @@
     };
     $("btnCancelEdit").onclick = () => exitIvEdit(true);
     $("btnApplySave").onclick = () => {
-      bakeIvTexts(); imgData = editCanvas.toDataURL("image/png");
-      $("edImg").src = imgData; $("edImg").style.display = "block";
-      exitIvEdit(false); commitNote({ image: imgData }); render(); toast("Guardado");
+      bakeIvTexts();
+      const nextSrc = editCanvas.toDataURL("image/png");
+      setActiveViewerImage(nextSrc);
+      exitIvEdit(false); commitNote(); render(); toast("Guardado");
     };
     $("btnBack").onclick = () => ($("viewer").classList.contains("editing") ? exitIvEdit(true) : $("viewer").classList.remove("open"));
     $("actEnterEdit").onclick = enterIvEdit;
-    $("actSave").onclick = () => { if (!imgData) return toast("Sem imagem"); const a = document.createElement("a"); a.href = imgData; a.download = "imagem-editada.png"; a.click(); toast("Transferência iniciada"); };
+    $("actSave").onclick = () => { const src = getActiveViewerImage(); if (!src) return toast("Sem imagem"); const a = document.createElement("a"); a.href = src; a.download = "imagem-editada.png"; a.click(); toast("Transferência iniciada"); };
     $("actShare").onclick = () => openShareModal("note");
-    $("actDelete").onclick = () => { imgData = ""; $("edImg").removeAttribute("src"); $("edImg").style.display = "none"; $("viewer").classList.remove("open"); scheduleAutosave(); toast("Imagem excluída"); };
+    $("actDelete").onclick = () => { removeActiveViewerImage(); $("viewer").classList.remove("open"); toast("Imagem excluída"); };
 
     const DS_PEN_MODELS = [
       { id: "marker", color: "#7c3aed", width: 14, alpha: 0.9, label: "Caneta aguarela", kind: "marker" },
@@ -2132,6 +3264,7 @@
 
     renderHsvSuggestions();
     renderHsvUi();
+    renderEmojiPanel();
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=5.0").catch(() => {}));
     render();
     initOfflinePersistence();
