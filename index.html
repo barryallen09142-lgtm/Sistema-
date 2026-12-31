@@ -570,9 +570,6 @@
     </div>
     <div class="d-group">
       <button class="d-item" data-nav="reminder"><span>Lembrete</span><span id="cntRem">0</span></button>
-      <button class="d-item" data-nav="favorite"><span>Favoritos</span><span id="cntFav">0</span></button>
-      <button class="d-item" data-nav="tags"><span>Etiquetas</span><span>›</span></button>
-      <button class="d-item" data-nav="archived"><span>Arquivar</span><span id="cntArc">0</span></button>
       <button class="d-item" data-nav="trash"><span>Lixeira</span><span id="cntTrash">0</span></button>
     </div>
     <div class="d-group">
@@ -686,7 +683,7 @@
     <div class="lock-box">
       <div class="lock-head"><span>!</span><span id="lockTitle">NOTIFICAÇÃO · BLOQUEIO</span></div>
       <p id="lockDesc" style="font-size:0.86rem;line-height:1.45;color:#e4e4e7;">Defina uma palavra-passe para proteger esta nota.</p>
-      <input class="lock-input" id="lockInput" type="password" placeholder="Digite a palavra-passe (vazio remove)" />
+      <input class="lock-input" id="lockInput" type="password" placeholder="Digite a palavra-passe" />
       <div class="lock-actions">
         <button type="button" class="lock-btn primary" id="lockConfirm">SIM</button>
         <button type="button" class="lock-btn" id="lockCancel">NÃO</button>
@@ -1082,6 +1079,39 @@
     };
     const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]));
     const strip = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return (d.textContent || "").trim(); };
+
+    const LOCK_MAX_FAILS = 3;
+    const LOCK_COOLDOWN_MS = 30_000;
+    const lockAttempts = new Map();
+
+    function getLockState(noteId) {
+      const k = noteId || "_default";
+      if (!lockAttempts.has(k)) lockAttempts.set(k, { fails: 0, lockedUntil: 0 });
+      return lockAttempts.get(k);
+    }
+
+    function recordLockFailure(noteId) {
+      const st = getLockState(noteId);
+      const now = Date.now();
+      if (st.lockedUntil && now >= st.lockedUntil) { st.fails = 0; st.lockedUntil = 0; }
+      st.fails += 1;
+      if (st.fails >= LOCK_MAX_FAILS) {
+        st.lockedUntil = now + LOCK_COOLDOWN_MS;
+        st.fails = 0;
+        return { lockedOut: true, remainingSec: Math.ceil(LOCK_COOLDOWN_MS / 1000) };
+      }
+      return { lockedOut: false, remainingAttempts: LOCK_MAX_FAILS - st.fails };
+    }
+
+    function clearLockFailures(noteId) {
+      lockAttempts.set(noteId || "_default", { fails: 0, lockedUntil: 0 });
+    }
+
+    function getLockCooldownRemainingSec(noteId) {
+      const st = getLockState(noteId);
+      const rem = (st.lockedUntil || 0) - Date.now();
+      return rem > 0 ? Math.ceil(rem / 1000) : 0;
+    }
 
     function blocksToText(blocks) {
       if (!Array.isArray(blocks)) return "";
@@ -2218,11 +2248,20 @@
       menu.style.top = `${y}px`;
     }
 
-    function openLockModal(title, desc, initialVal, cb) {
+    function openLockModal(title, desc, initialVal, cb, opts = {}) {
+      const noteId = opts.noteId || "_default";
+      const remSec = getLockCooldownRemainingSec(noteId);
+      if (remSec > 0) {
+        toast(`Muitas tentativas. Aguarde ${remSec}s.`);
+        return;
+      }
       lockCallback = cb;
       $("lockTitle").textContent = title;
       $("lockDesc").textContent = desc;
       $("lockInput").value = initialVal || "";
+      $("lockInput").placeholder = opts.placeholder || "Digite a palavra-passe";
+      $("lockConfirm").textContent = opts.confirmText || "SIM";
+      $("lockCancel").textContent = opts.cancelText || "NÃO";
       $("lockModal").classList.add("open");
       setTimeout(() => $("lockInput").focus(), 40);
     }
@@ -2333,17 +2372,45 @@
       const note = db.notes.find(n => n.id === ctxNoteId);
       closeNoteCtxMenu();
       if (!note) return;
-      openLockModal(
-        "NOTIFICAÇÃO · BLOQUEIO",
-        note.password ? "Deixe vazio para remover o bloqueio desta nota." : "Defina uma palavra-passe para proteger esta nota.",
-        note.password || "",
-        pwd => {
-          note.password = (pwd || "").trim();
-          save();
-          render();
-          toast(note.password ? "Bloqueio ativado" : "Bloqueio removido");
-        }
-      );
+      if (note.password) {
+        openLockModal(
+          "REMOVER BLOQUEIO",
+          "Digite a palavra-passe atual para remover o bloqueio desta nota.",
+          "",
+          pwd => {
+            const clean = (pwd || "").trim();
+            if (!clean) return toast("Informe a palavra-passe para remover o bloqueio");
+            if (clean !== note.password) {
+              const fail = recordLockFailure(note.id);
+              return toast(fail.lockedOut
+                ? `Muitas tentativas. Aguarde ${fail.remainingSec}s.`
+                : `Palavra-passe incorreta (${fail.remainingAttempts} tentativa(s) restante(s))`);
+            }
+            clearLockFailures(note.id);
+            note.password = "";
+            save();
+            render();
+            toast("Bloqueio removido");
+          },
+          { noteId: note.id, placeholder: "Palavra-passe atual", confirmText: "REMOVER", cancelText: "CANCELAR" }
+        );
+      } else {
+        openLockModal(
+          "ADICIONAR BLOQUEIO",
+          "Defina uma palavra-passe para proteger esta nota.",
+          "",
+          pwd => {
+            const clean = (pwd || "").trim();
+            if (!clean) return toast("Digite uma palavra-passe válida");
+            clearLockFailures(note.id);
+            note.password = clean;
+            save();
+            render();
+            toast("Bloqueio ativado");
+          },
+          { noteId: note.id, placeholder: "Nova palavra-passe", confirmText: "BLOQUEAR", cancelText: "CANCELAR" }
+        );
+      }
     };
 
     $("ctxDuplicate").onclick = async () => {
@@ -2410,8 +2477,6 @@
     function updateCounts() {
       $("cntAll").textContent = `(${db.notes.filter(x => !x.trashed && !x.archived).length})`;
       $("cntRem").textContent = db.notes.filter(x => !x.trashed && (x.reminder || x.reminderAt)).length;
-      $("cntFav").textContent = db.notes.filter(x => !x.trashed && x.favorite).length;
-      $("cntArc").textContent = db.notes.filter(x => !x.trashed && x.archived).length;
       $("cntTrash").textContent = db.notes.filter(x => x.trashed).length;
       $("dCatSub").innerHTML = db.categories.map(c => `<button class="d-item d-sub" data-chip="${esc(c.name)}"><span>▭ ${esc(c.name)}</span><span>${db.notes.filter(n => !n.trashed && !n.archived && n.category === c.name).length}</span></button>`).join("");
       $("dCatSub").querySelectorAll("[data-chip]").forEach(b => b.onclick = () => { activeChip = b.dataset.chip; navFilter = "all"; closeDrawer(); render(); });
@@ -2456,10 +2521,28 @@
           const found = db.notes.find(x => x.id === el.dataset.id);
           if (!found) return;
           if (found.password) {
-            return openLockModal("DESBLOQUEAR NOTA", "Digite a palavra-passe para abrir.", "", pwd => {
-              if (pwd === found.password) openEditor(found);
-              else toast("Palavra-passe incorreta");
-            });
+            return openLockModal(
+              "DESBLOQUEAR NOTA",
+              "Digite a palavra-passe para abrir.",
+              "",
+              async pwd => {
+                if ((pwd || "").trim() !== found.password) {
+                  const fail = recordLockFailure(found.id);
+                  return toast(fail.lockedOut
+                    ? `Muitas tentativas. Aguarde ${fail.remainingSec}s.`
+                    : `Palavra-passe incorreta (${fail.remainingAttempts} tentativa(s) restante(s))`);
+                }
+                clearLockFailures(found.id);
+                if (!getCoverImage(found)) {
+                  const savedPhotos = await idbGetPhotos(found.id);
+                  if (savedPhotos?.length) {
+                    found.blocks = [...normalizeBlocks(found), ...savedPhotos.map(src => ({ type: "image", src }))];
+                  }
+                }
+                openEditor(found);
+              },
+              { noteId: found.id, placeholder: "Digite a palavra-passe", confirmText: "ABRIR", cancelText: "CANCELAR" }
+            );
           }
           if (!getCoverImage(found)) {
             const savedPhotos = await idbGetPhotos(found.id);
@@ -2805,18 +2888,46 @@
       $("edMenu").classList.remove("open");
       commitNote({ autosaved: true });
       const current = editing?.id ? db.notes.find(n => n.id === editing.id) : editing;
-      openLockModal(
-        "NOTIFICAÇÃO · BLOQUEIO",
-        current?.password ? "Deixe vazio para remover o bloqueio desta nota." : "Defina uma palavra-passe para proteger esta nota.",
-        current?.password || "",
-        pwd => {
-          const clean = (pwd || "").trim();
-          commitNote({ password: clean });
-          syncEditorQuickStates();
-          render();
-          toast(clean ? "Bloqueio ativado" : "Bloqueio removido");
-        }
-      );
+      if (!current) return;
+      if (current.password) {
+        openLockModal(
+          "REMOVER BLOQUEIO",
+          "Digite a palavra-passe atual para remover o bloqueio desta nota.",
+          "",
+          pwd => {
+            const clean = (pwd || "").trim();
+            if (!clean) return toast("Informe a palavra-passe para remover o bloqueio");
+            if (clean !== current.password) {
+              const fail = recordLockFailure(current.id);
+              return toast(fail.lockedOut
+                ? `Muitas tentativas. Aguarde ${fail.remainingSec}s.`
+                : `Palavra-passe incorreta (${fail.remainingAttempts} tentativa(s) restante(s))`);
+            }
+            clearLockFailures(current.id);
+            commitNote({ password: "" });
+            syncEditorQuickStates();
+            render();
+            toast("Bloqueio removido");
+          },
+          { noteId: current.id, placeholder: "Palavra-passe atual", confirmText: "REMOVER", cancelText: "CANCELAR" }
+        );
+      } else {
+        openLockModal(
+          "ADICIONAR BLOQUEIO",
+          "Defina uma palavra-passe para proteger esta nota.",
+          "",
+          pwd => {
+            const clean = (pwd || "").trim();
+            if (!clean) return toast("Digite uma palavra-passe válida");
+            clearLockFailures(current.id);
+            commitNote({ password: clean });
+            syncEditorQuickStates();
+            render();
+            toast("Bloqueio ativado");
+          },
+          { noteId: current.id, placeholder: "Nova palavra-passe", confirmText: "BLOQUEAR", cancelText: "CANCELAR" }
+        );
+      }
     };
 
     $("tbFont").onclick = () => { $("panelEmoji").classList.remove("open"); $("panelFont").classList.toggle("open"); };
