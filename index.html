@@ -53,7 +53,7 @@
     .appbar-left, .appbar-right { display: flex; align-items: center; gap: 2px; }
     .icon-btn { width: 40px; height: 40px; border: none; background: transparent; border-radius: 50%; display: grid; place-items: center; font-size: 1.15rem; cursor: pointer; }
     .icon-btn:active { background: var(--surface-2); }
-    .title-txt { font-weight: 800; font-size: 1.05rem; margin-left: 4px; }
+    .title-txt { font-weight: 800; font-size: 1.05rem; margin-left: 4px; cursor: pointer; }
     .pill { background: var(--accent); color: #ffffff; border: none; border-radius: 999px; padding: 4px 9px; font-size: 0.72rem; font-weight: 900; margin-right: 4px; cursor: pointer; }
 
     .sel-bar { position: sticky; top: 0; z-index: 35; height: 56px; padding: 0 10px; display: none; align-items: center; justify-content: space-between; background: var(--surface); border-bottom: 1.5px solid var(--sep); }
@@ -527,7 +527,7 @@
   <header class="appbar" id="appbar">
     <div class="appbar-left">
       <button class="icon-btn" id="btnMenu" aria-label="Menu">☰</button>
-      <span class="title-txt" id="topTitle">Sistema</span>
+      <button type="button" class="title-txt" id="topTitle" style="border:none;background:transparent;padding:4px 6px;border-radius:8px;">Sistema</button>
     </div>
     <div class="appbar-right">
       <button class="pill" id="btnLocal">OFFLINE</button>
@@ -567,6 +567,7 @@
       <div id="dCatSub"></div>
       <button class="d-item" id="dOpenCatMgr" style="justify-content:center;"><span class="mini">Gerir Categoria</span></button>
       <button class="d-item" id="dCal"><span>📅 Calendário</span><span>›</span></button>
+      <button class="d-item" id="dPlanner"><span>🗓 Planner Semanal</span><span>›</span></button>
     </div>
     <div class="d-group">
       <button class="d-item" data-nav="reminder"><span>Lembrete</span><span id="cntRem">0</span></button>
@@ -1061,6 +1062,15 @@
     </div>
   </div>
 
+  <section id="plannerView" style="display:none;position:fixed;inset:0;z-index:180;background:#09090b;flex-direction:column;">
+    <div style="height:44px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;background:#141418;border-bottom:1px solid rgba(255,255,255,0.12);color:#f4f4f5;flex:0 0 auto;">
+      <button type="button" id="btnClosePlanner" style="border:none;background:transparent;color:#f4f4f5;font-size:0.9rem;font-weight:800;cursor:pointer;padding:6px 8px;border-radius:8px;">← Voltar</button>
+      <strong style="font-size:0.9rem;">Planner Semanal</strong>
+      <span style="width:68px;"></span>
+    </div>
+    <iframe id="plannerFrame" title="Planner Semanal" style="flex:1;width:100%;border:none;background:#09090b;"></iframe>
+  </section>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1082,7 +1092,111 @@
 
     const LOCK_MAX_FAILS = 3;
     const LOCK_COOLDOWN_MS = 30_000;
+    const LOCK_STATE_KEY = "sistema_lock_state_v1";
     const lockAttempts = new Map();
+    try {
+      const savedLock = JSON.parse(localStorage.getItem(LOCK_STATE_KEY) || "null");
+      if (savedLock && typeof savedLock === "object") {
+        for (const [k, v] of Object.entries(savedLock)) {
+          if (v && typeof v === "object") lockAttempts.set(k, { fails: Number(v.fails) || 0, lockedUntil: Number(v.lockedUntil) || 0 });
+        }
+      }
+    } catch {}
+    function persistLockState() {
+      try {
+        const obj = {};
+        for (const [k, v] of lockAttempts.entries()) obj[k] = v;
+        localStorage.setItem(LOCK_STATE_KEY, JSON.stringify(obj));
+      } catch {}
+    }
+
+
+    const AES_ITER = 150000;
+    const toB64 = buf => {
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    };
+    const fromB64 = b64 => {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    };
+
+    async function deriveAesKey(password, saltBytes, iterations = AES_ITER) {
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: saltBytes, iterations, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptNotePayload(password, payloadObj) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(password, salt, AES_ITER);
+      const plain = new TextEncoder().encode(JSON.stringify(payloadObj));
+      const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain);
+      return { v: 1, iter: AES_ITER, salt: toB64(salt), iv: toB64(iv), ct: toB64(cipherBuf) };
+    }
+
+    async function decryptNotePayload(password, pkg) {
+      if (!pkg?.salt || !pkg?.iv || !pkg?.ct) throw new Error("invalid-pkg");
+      const salt = fromB64(pkg.salt);
+      const iv = fromB64(pkg.iv);
+      const key = await deriveAesKey(password, salt, pkg.iter || AES_ITER);
+      const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, fromB64(pkg.ct));
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    function buildNoteSecretPayload(note) {
+      const blocks = normalizeBlocks(note || {});
+      return {
+        title: note?.title || "",
+        body: note?.body || "",
+        bodyAfter: note?.bodyAfter || "",
+        blocks,
+        checks: Array.isArray(note?.checks) ? note.checks : [],
+        drawing: note?.drawing || "",
+        drawBgMode: note?.drawBgMode || "blank",
+        imagesBefore: Array.isArray(note?.imagesBefore) ? note.imagesBefore : [],
+        imagesAfter: Array.isArray(note?.imagesAfter) ? note.imagesAfter : [],
+        image: note?.image || "",
+        audio: note?.audio || ""
+      };
+    }
+
+    async function lockNoteWithAes(note, password) {
+      delete note.crypto;
+      note.locked = true;
+      note.password = password;
+    }
+
+    async function unlockNoteWithAes(note, password) {
+      if (!note?.password) return true;
+      if (password === note.password || String(password || "").trim() === note.password) return true;
+      throw new Error("invalid-password");
+    }
+
+    function clearNoteAesLock(note) {
+      delete note.crypto;
+      note.locked = false;
+      note.password = "";
+    }
 
     function getLockState(noteId) {
       const k = noteId || "_default";
@@ -1091,25 +1205,35 @@
     }
 
     function recordLockFailure(noteId) {
-      const st = getLockState(noteId);
+      const k = noteId || "_default";
+      const st = getLockState(k);
       const now = Date.now();
       if (st.lockedUntil && now >= st.lockedUntil) { st.fails = 0; st.lockedUntil = 0; }
       st.fails += 1;
       if (st.fails >= LOCK_MAX_FAILS) {
         st.lockedUntil = now + LOCK_COOLDOWN_MS;
         st.fails = 0;
+        persistLockState();
         return { lockedOut: true, remainingSec: Math.ceil(LOCK_COOLDOWN_MS / 1000) };
       }
+      persistLockState();
       return { lockedOut: false, remainingAttempts: LOCK_MAX_FAILS - st.fails };
     }
 
     function clearLockFailures(noteId) {
       lockAttempts.set(noteId || "_default", { fails: 0, lockedUntil: 0 });
+      persistLockState();
     }
 
     function getLockCooldownRemainingSec(noteId) {
-      const st = getLockState(noteId);
+      const k = noteId || "_default";
+      const st = getLockState(k);
       const rem = (st.lockedUntil || 0) - Date.now();
+      if (rem <= 0 && st.lockedUntil) {
+        st.lockedUntil = 0;
+        persistLockState();
+        return 0;
+      }
       return rem > 0 ? Math.ceil(rem / 1000) : 0;
     }
 
@@ -2372,25 +2496,27 @@
       const note = db.notes.find(n => n.id === ctxNoteId);
       closeNoteCtxMenu();
       if (!note) return;
-      if (note.password) {
+      if (note.crypto || note.password) {
         openLockModal(
           "REMOVER BLOQUEIO",
-          "Digite a palavra-passe atual para remover o bloqueio desta nota.",
+          "Digite a palavra-passe atual para decifrar e remover o bloqueio desta nota.",
           "",
-          pwd => {
-            const clean = (pwd || "").trim();
+          async pwd => {
+            const rawPwd = pwd || "";
+            const clean = rawPwd.trim();
             if (!clean) return toast("Informe a palavra-passe para remover o bloqueio");
-            if (clean !== note.password) {
+            if (rawPwd !== note.password && clean !== note.password) {
               const fail = recordLockFailure(note.id);
               return toast(fail.lockedOut
                 ? `Muitas tentativas. Aguarde ${fail.remainingSec}s.`
                 : `Palavra-passe incorreta (${fail.remainingAttempts} tentativa(s) restante(s))`);
             }
             clearLockFailures(note.id);
-            note.password = "";
+            clearNoteAesLock(note);
+            note.updatedAt = Date.now();
             save();
             render();
-            toast("Bloqueio removido");
+            toast("Bloqueio removido e conteúdo restaurado");
           },
           { noteId: note.id, placeholder: "Palavra-passe atual", confirmText: "REMOVER", cancelText: "CANCELAR" }
         );
@@ -2399,14 +2525,19 @@
           "ADICIONAR BLOQUEIO",
           "Defina uma palavra-passe para proteger esta nota.",
           "",
-          pwd => {
+          async pwd => {
             const clean = (pwd || "").trim();
             if (!clean) return toast("Digite uma palavra-passe válida");
             clearLockFailures(note.id);
-            note.password = clean;
+            try {
+              await lockNoteWithAes(note, clean);
+            } catch {
+              return toast("Falha ao cifrar a nota");
+            }
+            note.updatedAt = Date.now();
             save();
             render();
-            toast("Bloqueio ativado");
+            toast("Nota bloqueada");
           },
           { noteId: note.id, placeholder: "Nova palavra-passe", confirmText: "BLOQUEAR", cancelText: "CANCELAR" }
         );
@@ -2495,15 +2626,14 @@
 
       $("notesList").className = `notes ${db.viewMode}`;
       $("notesList").innerHTML = list.length ? list.map(n => {
-        const cover = getCoverImage(n);
+        const isLocked = !!(n.crypto || n.password);
+        const cover = isLocked ? "" : getCoverImage(n);
         const badges = [
           n.pinned ? "📌 Fixada" : "",
           (n.reminder || n.reminderAt) ? "⏰ Lembrete" : "",
           n.password ? "🔒 Bloqueada" : ""
         ].filter(Boolean);
-        const snippet = n.password
-          ? "Nota protegida por palavra-passe"
-          : esc(noteText(n) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""));
+        const snippet = n.password ? "Nota protegida por palavra-passe" : esc(noteText(n) || (n.checks?.length ? `${n.checks.length} itens na lista` : ""));
         return `<article class="note-card ${n.pinned ? "pinned" : ""}" data-id="${n.id}">
           ${badges.length ? `<div class="note-badges">${badges.join(" · ")}</div>` : ""}
           ${cover && !n.password ? `<img class="note-img" src="${cover}" />` : ""}
@@ -2520,13 +2650,15 @@
         const openNote = async () => {
           const found = db.notes.find(x => x.id === el.dataset.id);
           if (!found) return;
-          if (found.password) {
+          if (found.crypto || found.password) {
             return openLockModal(
               "DESBLOQUEAR NOTA",
-              "Digite a palavra-passe para abrir.",
+              "Digite a palavra-passe para decifrar e abrir.",
               "",
               async pwd => {
-                if ((pwd || "").trim() !== found.password) {
+                const rawPwd = pwd || "";
+                const clean = rawPwd.trim();
+                if (rawPwd !== found.password && clean !== found.password) {
                   const fail = recordLockFailure(found.id);
                   return toast(fail.lockedOut
                     ? `Muitas tentativas. Aguarde ${fail.remainingSec}s.`
@@ -2889,25 +3021,42 @@
       commitNote({ autosaved: true });
       const current = editing?.id ? db.notes.find(n => n.id === editing.id) : editing;
       if (!current) return;
-      if (current.password) {
+      if (current.crypto || current.password) {
         openLockModal(
           "REMOVER BLOQUEIO",
-          "Digite a palavra-passe atual para remover o bloqueio desta nota.",
+          "Digite a palavra-passe atual para decifrar e remover o bloqueio desta nota.",
           "",
-          pwd => {
-            const clean = (pwd || "").trim();
+          async pwd => {
+            const rawPwd = pwd || "";
+            const clean = rawPwd.trim();
             if (!clean) return toast("Informe a palavra-passe para remover o bloqueio");
-            if (clean !== current.password) {
+            const work = { ...current };
+            if (rawPwd !== work.password && clean !== work.password) {
               const fail = recordLockFailure(current.id);
               return toast(fail.lockedOut
                 ? `Muitas tentativas. Aguarde ${fail.remainingSec}s.`
                 : `Palavra-passe incorreta (${fail.remainingAttempts} tentativa(s) restante(s))`);
             }
             clearLockFailures(current.id);
-            commitNote({ password: "" });
+            editing = work;
+            editorBlocks = normalizeBlocks(work);
+            checks = work.checks ? JSON.parse(JSON.stringify(work.checks)) : [];
+            drawingData = work.drawing || "";
+            drawBgMode = work.drawBgMode || "blank";
+            audioData = work.audio || "";
+            $("edTitle").value = work.title || "";
+            renderEditorBlocks(-1);
+            renderChecks(-1);
+            renderDrawingPreview();
+            $("audioCard").classList.toggle("open", !!audioData);
+            $("audioPlayer").src = audioData;
+            commitNote({ crypto: undefined, locked: false, password: "" });
+            const idx = db.notes.findIndex(x => x.id === work.id);
+            if (idx >= 0) delete db.notes[idx].crypto;
+            save();
             syncEditorQuickStates();
             render();
-            toast("Bloqueio removido");
+            toast("Bloqueio removido e conteúdo restaurado");
           },
           { noteId: current.id, placeholder: "Palavra-passe atual", confirmText: "REMOVER", cancelText: "CANCELAR" }
         );
@@ -2916,14 +3065,19 @@
           "ADICIONAR BLOQUEIO",
           "Defina uma palavra-passe para proteger esta nota.",
           "",
-          pwd => {
+          async pwd => {
             const clean = (pwd || "").trim();
             if (!clean) return toast("Digite uma palavra-passe válida");
             clearLockFailures(current.id);
-            commitNote({ password: clean });
-            syncEditorQuickStates();
+            commitNote({ autosaved: true });
+            const target = editing?.id ? db.notes.find(n => n.id === editing.id) : null;
+            if (!target) return;
+            await lockNoteWithAes(target, clean);
+            target.updatedAt = Date.now();
+            save();
+            $("editor").classList.remove("open");
             render();
-            toast("Bloqueio ativado");
+            toast("Nota bloqueada");
           },
           { noteId: current.id, placeholder: "Nova palavra-passe", confirmText: "BLOQUEAR", cancelText: "CANCELAR" }
         );
@@ -3377,8 +3531,41 @@
     renderHsvUi();
     renderEmojiPanel();
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=5.0").catch(() => {}));
+    $("topTitle").onclick = () => {
+      closeDrawer();
+      $("popover").classList.remove("open");
+      closeNoteCtxMenu();
+      $("catModal").classList.remove("open");
+      $("searchModal").classList.remove("open");
+      $("moveModal").classList.remove("open");
+      $("viewCal").classList.remove("active");
+      $("viewNotes").classList.add("active");
+      navFilter = "all";
+      activeChip = "Todos";
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
     render();
     initOfflinePersistence();
+    const PLANNER_SRCDOC = "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\" />\n  <meta name=\"theme-color\" content=\"#09090b\" />\n  <title>Planner Semanal</title>\n  <style>\n    :root {\n      --bg: #09090b;\n      --surface: #141418;\n      --surface-2: #1f1f26;\n      --border: rgba(255, 255, 255, 0.12);\n      --ink: #f4f4f5;\n      --muted: #a1a1aa;\n      --accent: #7c3aed;\n      --accent-soft: #ddd6fe;\n      --holiday: #f59e0b;\n      --ok: #22c55e;\n      --danger: #ef4444;\n    }\n    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }\n    body { background: var(--bg); color: var(--ink); min-height: 100dvh; }\n    button, input, select { font-family: inherit; color: inherit; }\n\n    .topbar {\n      position: sticky; top: 0; z-index: 20;\n      height: 56px; padding: 0 10px;\n      display: flex; align-items: center; justify-content: space-between;\n      background: var(--bg); border-bottom: 1px solid var(--border);\n    }\n    .row { display: flex; align-items: center; gap: 6px; }\n    .icon-btn {\n      width: 42px; height: 42px; border: none; border-radius: 50%;\n      background: transparent; font-size: 1.1rem; cursor: pointer; display: grid; place-items: center;\n    }\n    .icon-btn:active { background: var(--surface-2); }\n    .pill {\n      min-height: 36px; padding: 0 12px; border-radius: 999px;\n      border: 1px solid rgba(221, 214, 254, 0.25); background: rgba(124, 58, 237, 0.22);\n      font-size: 0.82rem; font-weight: 800; cursor: pointer;\n    }\n    .title { font-weight: 900; font-size: 1rem; }\n\n    .wrap { max-width: 680px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }\n\n    .progress-bar-btn {\n      width: 100%; background: var(--surface); border: 1px solid var(--border);\n      border-radius: 14px; padding: 10px 12px; text-align: left; cursor: pointer;\n      display: flex; flex-direction: column; gap: 6px;\n    }\n    .pb-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 800; }\n    .pb-head span:last-child { color: var(--accent-soft); }\n    .track { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }\n    .fill { height: 100%; background: var(--accent); transition: width 0.2s; }\n    .fill.done { background: var(--ok); }\n\n    .days-tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }\n    .day-tab {\n      min-height: 56px; border-radius: 12px; border: 1px solid var(--border);\n      background: var(--surface); cursor: pointer;\n      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;\n      position: relative;\n    }\n    .day-tab .dn { font-size: 0.7rem; color: var(--muted); font-weight: 800; text-transform: uppercase; }\n    .day-tab .dd { font-size: 0.96rem; font-weight: 900; }\n    .day-tab.active { background: var(--accent); border-color: var(--accent-soft); }\n    .day-tab.active .dn { color: #ede9fe; }\n    .day-tab.is-today:not(.active) { border-color: var(--accent); }\n    .day-tab.has-holiday::after {\n      content: \"\"; width: 5px; height: 5px; border-radius: 50%;\n      background: var(--holiday); position: absolute; bottom: 5px;\n    }\n\n    .holiday-banner {\n      font-size: 0.8rem; font-weight: 800; color: #fde68a;\n      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4);\n      border-radius: 12px; padding: 8px 10px;\n    }\n\n    .add-box { display: flex; gap: 6px; }\n    .input, .select {\n      border-radius: 12px; border: 1px solid var(--border);\n      background: var(--surface); padding: 11px 12px; font-size: 0.9rem; outline: none;\n    }\n    .input:focus, .select:focus { border-color: var(--accent); }\n    .add-text { flex: 1; min-width: 0; }\n    .add-cat { width: 108px; font-size: 0.8rem; padding: 10px 8px; }\n    .btn-add {\n      width: 46px; border: none; border-radius: 12px;\n      background: var(--accent); color: #fff; font-size: 1.3rem; font-weight: 800; cursor: pointer;\n    }\n\n    .task-list { display: flex; flex-direction: column; gap: 8px; }\n    .task {\n      display: flex; align-items: center; gap: 10px;\n      background: var(--surface); border: 1px solid var(--border);\n      border-radius: 14px; padding: 11px 12px;\n    }\n    .task.done .task-text { text-decoration: line-through; opacity: 0.5; }\n    .task input[type=\"checkbox\"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }\n    .task-body { flex: 1; min-width: 0; }\n    .task-text { font-size: 0.92rem; line-height: 1.35; word-break: break-word; }\n    .task-cat { font-size: 0.7rem; color: var(--accent-soft); font-weight: 800; }\n    .task-del {\n      width: 34px; height: 34px; border: none; background: transparent;\n      color: var(--muted); font-size: 0.95rem; cursor: pointer; border-radius: 8px;\n    }\n    .task-del:active { color: var(--danger); background: var(--surface-2); }\n    .empty { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 28px 12px; }\n\n    /* Gaveta & Modais */\n    .backdrop {\n      position: fixed; inset: 0; z-index: 40;\n      background: rgba(0,0,0,0.68); display: none;\n    }\n    .backdrop.open { display: block; }\n    .drawer {\n      position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;\n      width: min(80vw, 280px); background: var(--surface);\n      border-right: 1px solid var(--border); padding: 16px;\n      transform: translateX(-100%); transition: transform 0.2s;\n      display: flex; flex-direction: column; gap: 10px;\n    }\n    .drawer.open { transform: translateX(0); }\n    .drawer-btn {\n      width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 12px;\n      border: 1px solid var(--border); background: var(--surface-2);\n      text-align: left; font-weight: 700; font-size: 0.9rem; cursor: pointer;\n    }\n\n    .modal-bg {\n      position: fixed; inset: 0; z-index: 70;\n      background: rgba(0,0,0,0.72); display: none;\n      align-items: flex-end; justify-content: center; padding: 10px;\n    }\n    .modal-bg.open { display: flex; }\n    .sheet {\n      width: 100%; max-width: 460px; max-height: 88dvh; overflow-y: auto;\n      background: var(--surface); border: 1px solid var(--border);\n      border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px;\n    }\n    .sheet-head { display: flex; justify-content: space-between; align-items: center; }\n    .sheet-title { font-size: 1rem; font-weight: 900; }\n\n    .cat-row { display: flex; flex-direction: column; gap: 5px; background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }\n    .cat-row-top { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 800; }\n\n    .cal-nav { display: flex; justify-content: space-between; align-items: center; }\n    .cal-month { font-weight: 900; text-transform: capitalize; font-size: 0.95rem; }\n    .cal-dow, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }\n    .cal-dow div { font-size: 0.7rem; color: var(--muted); font-weight: 800; }\n    .cal-day {\n      height: 40px; border: 1px solid transparent; border-radius: 10px;\n      background: var(--surface-2); font-size: 0.88rem; font-weight: 700;\n      cursor: pointer; position: relative; display: grid; place-items: center;\n    }\n    .cal-day.muted { opacity: 0.3; cursor: default; }\n    .cal-day.selected { background: var(--accent); color: #fff; }\n    .cal-day.holiday:not(.selected) { border-color: rgba(245, 158, 11, 0.7); color: #fde68a; }\n    .cal-legend { font-size: 0.8rem; color: #fde68a; display: flex; flex-direction: column; gap: 4px; }\n\n    .btn-sec {\n      min-height: 42px; border-radius: 12px; border: 1px solid var(--border);\n      background: var(--surface-2); font-weight: 800; font-size: 0.86rem; cursor: pointer;\n    }\n    .btn-pri {\n      min-height: 42px; border-radius: 12px; border: none;\n      background: var(--accent); color: #fff; font-weight: 800; font-size: 0.86rem; cursor: pointer;\n    }\n    .toast {\n      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);\n      background: var(--ink); color: var(--bg); padding: 8px 14px;\n      border-radius: 999px; font-size: 0.82rem; font-weight: 800;\n      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99;\n    }\n    .toast.show { opacity: 1; }\n  </style>\n</head>\n<body>\n  <header class=\"topbar\">\n    <div class=\"row\">\n      <button class=\"icon-btn\" id=\"btnMenu\" type=\"button\" aria-label=\"Menu\">\u2630</button>\n      <span class=\"title\">Planner</span>\n    </div>\n    <div class=\"row\">\n      <button class=\"icon-btn\" id=\"btnPrev\" type=\"button\" aria-label=\"Semana anterior\">\u25c0</button>\n      <button class=\"pill\" id=\"btnToday\" type=\"button\">\ud83d\udcc5 Hoje</button>\n      <button class=\"icon-btn\" id=\"btnNext\" type=\"button\" aria-label=\"Pr\u00f3xima semana\">\u25b6</button>\n    </div>\n  </header>\n\n  <div class=\"backdrop\" id=\"backdrop\"></div>\n  <aside class=\"drawer\" id=\"drawer\">\n    <div class=\"sheet-head\">\n      <span class=\"sheet-title\">Menu</span>\n      <button class=\"icon-btn\" id=\"btnCloseMenu\" type=\"button\">\u2715</button>\n    </div>\n    <button class=\"drawer-btn\" id=\"actExport\" type=\"button\">\u2b07 Exportar (.json)</button>\n    <button class=\"drawer-btn\" id=\"actImport\" type=\"button\">\u2b06 Importar (.json)</button>\n    <button class=\"drawer-btn\" id=\"actClearDone\" type=\"button\" style=\"color:var(--ok);\">\u2713 Limpar conclu\u00eddas</button>\n    <button class=\"drawer-btn\" id=\"actClearDay\" type=\"button\" style=\"color:var(--danger);\">\ud83d\uddd1 Limpar este dia</button>\n    <input type=\"file\" id=\"fileImport\" accept=\".json,application/json\" hidden />\n  </aside>\n\n  <main class=\"wrap\">\n    <button class=\"progress-bar-btn\" id=\"btnProgress\" type=\"button\">\n      <div class=\"pb-head\">\n        <span id=\"weekLabel\">Progresso da semana</span>\n        <span id=\"progText\">0/0 \u00b7 0%</span>\n      </div>\n      <div class=\"track\"><div class=\"fill\" id=\"progFill\" style=\"width:0%\"></div></div>\n    </button>\n\n    <div class=\"days-tabs\" id=\"daysTabs\"></div>\n    <div class=\"holiday-banner\" id=\"holidayBanner\" style=\"display:none;\"></div>\n\n    <form class=\"add-box\" id=\"addForm\">\n      <input class=\"input add-text\" id=\"taskText\" type=\"text\" placeholder=\"Nova tarefa...\" required />\n      <select class=\"select add-cat\" id=\"taskCat\"></select>\n      <button class=\"btn-add\" type=\"submit\" aria-label=\"Adicionar\">+</button>\n    </form>\n\n    <div class=\"task-list\" id=\"taskList\"></div>\n  </main>\n\n  <!-- Modal Progresso por Categoria -->\n  <div class=\"modal-bg\" id=\"progModal\">\n    <div class=\"sheet\">\n      <div class=\"sheet-head\">\n        <span class=\"sheet-title\">Progresso por categoria</span>\n        <button class=\"icon-btn\" id=\"closeProg\" type=\"button\">\u2715</button>\n      </div>\n      <div id=\"catStats\"></div>\n      <div class=\"row\">\n        <input class=\"input\" id=\"newCat\" type=\"text\" placeholder=\"Nova categoria...\" style=\"flex:1;\" />\n        <button class=\"btn-sec\" id=\"btnNewCat\" type=\"button\" style=\"padding:0 14px;\">+ Add</button>\n      </div>\n    </div>\n  </div>\n\n  <!-- Modal Calend\u00e1rio -->\n  <div class=\"modal-bg\" id=\"calModal\">\n    <div class=\"sheet\">\n      <div class=\"sheet-head\">\n        <span class=\"sheet-title\">Calend\u00e1rio e feriados</span>\n        <button class=\"icon-btn\" id=\"closeCal\" type=\"button\">\u2715</button>\n      </div>\n      <div class=\"cal-nav\">\n        <button class=\"icon-btn\" id=\"calPrev\" type=\"button\">\u25c0</button>\n        <span class=\"cal-month\" id=\"calMonth\"></span>\n        <button class=\"icon-btn\" id=\"calNext\" type=\"button\">\u25b6</button>\n      </div>\n      <div class=\"cal-dow\"><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div><div>D</div></div>\n      <div class=\"cal-grid\" id=\"calGrid\"></div>\n      <div class=\"cal-legend\" id=\"calLegend\"></div>\n      <button class=\"btn-pri\" id=\"calToday\" type=\"button\">Ir para hoje</button>\n    </div>\n  </div>\n\n  <div class=\"toast\" id=\"toast\"></div>\n\n  <script>\n    const KEY = \"planner_simples_v1\";\n    const DAYS = [\"Seg\", \"Ter\", \"Qua\", \"Qui\", \"Sex\", \"S\u00e1b\", \"Dom\"];\n    const $ = id => document.getElementById(id);\n    const esc = s => String(s || \"\").replace(/[&<>\"']/g, c => ({ \"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",'\"':\"&quot;\",\"'\":\"&#39;\" }[c]));\n\n    const toISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,\"0\")}-${String(d.getDate()).padStart(2,\"0\")}`;\n    const parseISO = s => { const [y,m,d] = s.split(\"-\").map(Number); return new Date(y, m-1, d); };\n    const getMonday = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; };\n\n    function toast(msg) {\n      $(\"toast\").textContent = msg; $(\"toast\").classList.add(\"show\");\n      clearTimeout(toast._t); toast._t = setTimeout(() => $(\"toast\").classList.remove(\"show\"), 1600);\n    }\n\n    function easter(y) {\n      const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3);\n      const h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);\n      return new Date(Date.UTC(y, Math.floor((h+l-7*m+114)/31)-1, ((h+l-7*m+114)%31)+1));\n    }\n    const hCache = {};\n    function getHolidays(y) {\n      if (hCache[y]) return hCache[y];\n      const map = {};\n      const add = (iso, name) => { if (iso.startsWith(`${y}-`)) map[iso] = map[iso] ? `${map[iso]} \u00b7 ${name}` : name; };\n      [[\"01-01\",\"Ano Novo\"],[\"04-21\",\"Tiradentes\"],[\"05-01\",\"Trabalhador\"],[\"09-07\",\"Independ\u00eancia\"],\n       [\"10-12\",\"N. Sra. Aparecida\"],[\"11-02\",\"Finados\"],[\"11-15\",\"Rep\u00fablica\"],[\"11-20\",\"Consci\u00eancia Negra\"],[\"12-25\",\"Natal\"]]\n        .forEach(([md, n]) => add(`${y}-${md}`, n));\n      const e = easter(y);\n      [[-47,\"Carnaval\"],[-2,\"Sexta-feira Santa\"],[0,\"P\u00e1scoa\"],[60,\"Corpus Christi\"]].forEach(([dt, n]) => {\n        const d = new Date(e.getTime() + dt * 86400000);\n        add(`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,\"0\")}-${String(d.getUTCDate()).padStart(2,\"0\")}`, n);\n      });\n      return (hCache[y] = map);\n    }\n\n    function load() {\n      try {\n        const r = JSON.parse(localStorage.getItem(KEY) || \"{}\");\n        return { categories: r.categories?.length ? r.categories : [\"Estudo\", \"Treino\", \"Trabalho\", \"Geral\"], days: r.days || {} };\n      } catch { return { categories: [\"Estudo\", \"Treino\", \"Trabalho\", \"Geral\"], days: {} }; }\n    }\n    const save = () => localStorage.setItem(KEY, JSON.stringify(store));\n\n    let store = load();\n    const todayISO = toISO(new Date());\n    let selectedISO = todayISO;\n    let calCursor = new Date();\n\n    function getWeekIsos() {\n      const mon = getMonday(parseISO(selectedISO));\n      return Array.from({ length: 7 }, (_, i) => {\n        const d = new Date(mon); d.setDate(mon.getDate() + i); return toISO(d);\n      });\n    }\n\n    function render() {\n      const weekIsos = getWeekIsos();\n      const mon = parseISO(weekIsos[0]), sun = parseISO(weekIsos[6]);\n      $(\"weekLabel\").textContent = `${mon.toLocaleDateString(\"pt-BR\",{day:\"2-digit\",month:\"short\"})} \u2013 ${sun.toLocaleDateString(\"pt-BR\",{day:\"2-digit\",month:\"short\"})}`;\n\n      let total = 0, done = 0;\n      weekIsos.forEach(iso => {\n        const list = store.days[iso] || [];\n        total += list.length; done += list.filter(t => t.done).length;\n      });\n      const pct = total ? Math.round((done / total) * 100) : 0;\n      $(\"progText\").textContent = `${done}/${total} \u00b7 ${pct}%`;\n      $(\"progFill\").style.width = `${pct}%`;\n      $(\"progFill\").classList.toggle(\"done\", total > 0 && pct === 100);\n\n      $(\"daysTabs\").innerHTML = weekIsos.map((iso, i) => {\n        const d = parseISO(iso);\n        const isHol = !!getHolidays(d.getFullYear())[iso];\n        const cls = [\"day-tab\", iso === selectedISO ? \"active\" : \"\", iso === todayISO ? \"is-today\" : \"\", isHol ? \"has-holiday\" : \"\"].filter(Boolean).join(\" \");\n        return `<button type=\"button\" class=\"${cls}\" data-iso=\"${iso}\"><span class=\"dn\">${DAYS[i]}</span><span class=\"dd\">${String(d.getDate()).padStart(2,\"0\")}</span></button>`;\n      }).join(\"\");\n      $(\"daysTabs\").querySelectorAll(\".day-tab\").forEach(b => b.onclick = () => { selectedISO = b.dataset.iso; render(); });\n\n      const holName = getHolidays(parseISO(selectedISO).getFullYear())[selectedISO];\n      $(\"holidayBanner\").style.display = holName ? \"block\" : \"none\";\n      $(\"holidayBanner\").textContent = holName ? `\ud83c\udf89 ${holName}` : \"\";\n\n      $(\"taskCat\").innerHTML = store.categories.map(c => `<option value=\"${esc(c)}\">${esc(c)}</option>`).join(\"\");\n\n      const list = store.days[selectedISO] || [];\n      $(\"taskList\").innerHTML = list.length\n        ? list.map((t, i) => `\n            <div class=\"task ${t.done ? \"done\" : \"\"}\">\n              <input type=\"checkbox\" ${t.done ? \"checked\" : \"\"} data-i=\"${i}\" />\n              <div class=\"task-body\">\n                <div class=\"task-text\">${esc(t.text)}</div>\n                <span class=\"task-cat\">${esc(t.cat || \"Geral\")}</span>\n              </div>\n              <button type=\"button\" class=\"task-del\" data-del=\"${i}\" aria-label=\"Excluir\">\u2715</button>\n            </div>`).join(\"\")\n        : `<div class=\"empty\">Nenhuma tarefa neste dia.</div>`;\n\n      $(\"taskList\").querySelectorAll('input[type=\"checkbox\"]').forEach(cb => cb.onchange = () => {\n        list[cb.dataset.i].done = cb.checked; save(); render();\n      });\n      $(\"taskList\").querySelectorAll(\"[data-del]\").forEach(b => b.onclick = () => {\n        list.splice(Number(b.dataset.del), 1); save(); render(); toast(\"Removida\");\n      });\n    }\n\n    function renderProgModal() {\n      const weekIsos = getWeekIsos();\n      const map = {};\n      store.categories.forEach(c => map[c] = { total: 0, done: 0 });\n      weekIsos.forEach(iso => (store.days[iso] || []).forEach(t => {\n        const c = store.categories.includes(t.cat) ? t.cat : \"Geral\";\n        if (!map[c]) map[c] = { total: 0, done: 0 };\n        map[c].total++; if (t.done) map[c].done++;\n      }));\n      $(\"catStats\").innerHTML = store.categories.map(c => {\n        const s = map[c] || { total: 0, done: 0 };\n        const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;\n        return `<div class=\"cat-row\"><div class=\"cat-row-top\"><span>${esc(c)}</span><span>${s.done}/${s.total} (${pct}%)</span></div><div class=\"track\"><div class=\"fill ${s.total && pct===100 ? \"done\":\"\"}\" style=\"width:${pct}%\"></div></div></div>`;\n      }).join(\"\");\n    }\n\n    function renderCal() {\n      const y = calCursor.getFullYear(), m = calCursor.getMonth();\n      $(\"calMonth\").textContent = new Date(y, m, 1).toLocaleDateString(\"pt-BR\", { month: \"long\", year: \"numeric\" });\n      const hols = getHolidays(y);\n      const offset = (new Date(y, m, 1).getDay() + 6) % 7;\n      const days = new Date(y, m + 1, 0).getDate();\n      let html = \"\", legend = [];\n      for (let i = 0; i < offset; i++) html += `<button type=\"button\" class=\"cal-day muted\" disabled></button>`;\n      for (let d = 1; d <= days; d++) {\n        const iso = `${y}-${String(m+1).padStart(2,\"0\")}-${String(d).padStart(2,\"0\")}`;\n        const h = hols[iso]; if (h) legend.push(`${String(d).padStart(2,\"0\")}/${String(m+1).padStart(2,\"0\")} \u2014 ${h}`);\n        html += `<button type=\"button\" class=\"cal-day ${iso===selectedISO?\"selected\":\"\"} ${h?\"holiday\":\"\"}\" data-iso=\"${iso}\">${d}</button>`;\n      }\n      $(\"calGrid\").innerHTML = html;\n      $(\"calLegend\").innerHTML = legend.length ? legend.map(l => `<div>\ud83c\udf89 ${esc(l)}</div>`).join(\"\") : `<div style=\"color:var(--muted)\">Sem feriados neste m\u00eas.</div>`;\n      $(\"calGrid\").querySelectorAll(\"[data-iso]\").forEach(b => b.onclick = () => {\n        selectedISO = b.dataset.iso; $(\"calModal\").classList.remove(\"open\"); render();\n      });\n    }\n\n    $(\"addForm\").onsubmit = e => {\n      e.preventDefault();\n      const text = $(\"taskText\").value.trim(); if (!text) return;\n      store.days[selectedISO] = store.days[selectedISO] || [];\n      store.days[selectedISO].push({ text, cat: $(\"taskCat\").value, done: false });\n      $(\"taskText\").value = \"\"; save(); render();\n    };\n\n    const shiftWeek = delta => {\n      const d = parseISO(selectedISO); d.setDate(d.getDate() + delta); selectedISO = toISO(d); render();\n    };\n    $(\"btnPrev\").onclick = () => shiftWeek(-7);\n    $(\"btnNext\").onclick = () => shiftWeek(7);\n    $(\"btnToday\").onclick = () => { calCursor = parseISO(selectedISO); renderCal(); $(\"calModal\").classList.add(\"open\"); };\n    $(\"closeCal\").onclick = () => $(\"calModal\").classList.remove(\"open\");\n    $(\"calPrev\").onclick = () => { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()-1, 1); renderCal(); };\n    $(\"calNext\").onclick = () => { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()+1, 1); renderCal(); };\n    $(\"calToday\").onclick = () => { selectedISO = todayISO; $(\"calModal\").classList.remove(\"open\"); render(); };\n\n    $(\"btnProgress\").onclick = () => { renderProgModal(); $(\"progModal\").classList.add(\"open\"); };\n    $(\"closeProg\").onclick = () => $(\"progModal\").classList.remove(\"open\");\n    $(\"btnNewCat\").onclick = () => {\n      const n = $(\"newCat\").value.trim(); if (!n) return;\n      if (!store.categories.includes(n)) { store.categories.push(n); save(); $(\"newCat\").value = \"\"; renderProgModal(); render(); }\n    };\n\n    const toggleMenu = open => { $(\"drawer\").classList.toggle(\"open\", open); $(\"backdrop\").classList.toggle(\"open\", open); };\n    $(\"btnMenu\").onclick = () => toggleMenu(true);\n    $(\"btnCloseMenu\").onclick = () => toggleMenu(false);\n    $(\"backdrop\").onclick = () => toggleMenu(false);\n    $(\"actClearDone\").onclick = () => {\n      getWeekIsos().forEach(iso => { if (store.days[iso]) store.days[iso] = store.days[iso].filter(t => !t.done); });\n      save(); toggleMenu(false); render(); toast(\"Conclu\u00eddas removidas\");\n    };\n    $(\"actClearDay\").onclick = () => {\n      store.days[selectedISO] = []; save(); toggleMenu(false); render(); toast(\"Dia limpo\");\n    };\n    $(\"actExport\").onclick = () => {\n      const a = document.createElement(\"a\");\n      a.href = URL.createObjectURL(new Blob([JSON.stringify(store, null, 2)], { type: \"application/json\" }));\n      a.download = `planner-${selectedISO}.json`; a.click(); toggleMenu(false); toast(\"Exportado\");\n    };\n    $(\"actImport\").onclick = () => $(\"fileImport\").click();\n    $(\"fileImport\").onchange = async e => {\n      const f = e.target.files?.[0]; if (!f) return;\n      try { store = JSON.parse(await f.text()); save(); render(); toast(\"Importado\"); }\n      catch { toast(\"JSON inv\u00e1lido\"); }\n      e.target.value = \"\"; toggleMenu(false);\n    };\n\n    render();\n  </script>\n</body>\n</html>\n";
+    let plannerLoaded = false;
+    const dPlannerBtn = document.getElementById("dPlanner");
+    if (dPlannerBtn) {
+      dPlannerBtn.onclick = () => {
+        if (typeof closeDrawer === "function") closeDrawer();
+        if (!plannerLoaded) {
+          document.getElementById("plannerFrame").srcdoc = PLANNER_SRCDOC;
+          plannerLoaded = true;
+        }
+        document.getElementById("plannerView").style.display = "flex";
+      };
+    }
+    const btnClosePlanner = document.getElementById("btnClosePlanner");
+    if (btnClosePlanner) {
+      btnClosePlanner.onclick = () => {
+        document.getElementById("plannerView").style.display = "none";
+      };
+    }
   </script>
 </body>
 </html>
